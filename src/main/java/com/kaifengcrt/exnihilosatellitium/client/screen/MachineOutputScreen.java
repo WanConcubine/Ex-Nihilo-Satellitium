@@ -160,13 +160,17 @@ public class MachineOutputScreen extends Screen {
         if (this.autoButton == null) {
             return;
         }
+        // Labels stay pure white: the vanilla button is already light grey, and
+        // dark green / dark grey text on it was hard to read (player report).
+        // "On" is shown by the green outline drawn in render(), not by the text
+        // colour, so both states are equally legible.
         this.autoButton.setMessage(Component.translatable(this.localAuto
                         ? "gui.exnihilosatellitium.output.auto_on"
                         : "gui.exnihilosatellitium.output.auto_off")
-                .withStyle(this.localAuto ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_GRAY));
+                .withStyle(ChatFormatting.WHITE));
         this.faceButtons.forEach((face, button) -> button.setMessage(this.labelFor(face)
                 .copy()
-                .withStyle(this.isOn(face) ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_GRAY)));
+                .withStyle(ChatFormatting.WHITE)));
     }
 
     /** Player-relative name of a face: up/down plus front/back/left/right. */
@@ -229,6 +233,11 @@ public class MachineOutputScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         // Selected faces get a tinted border on top of the vanilla button: the
         // label stays a single word, so no translation can overflow the button.
+        // The master switch gets the same treatment now that its label no longer
+        // changes colour between on and off.
+        if (this.localAuto) {
+            drawSelected(graphics, this.autoButton);
+        }
         this.faceButtons.forEach((face, button) -> {
             if (this.isOn(face)) {
                 drawSelected(graphics, button);

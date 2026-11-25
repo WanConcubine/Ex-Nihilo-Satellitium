@@ -1,8 +1,8 @@
 # 更新记录
 
-## 未发布 — 修复：内能机器的燃料容器被复制
+## 未发布 — 内能机器：燃料容器 / 液体燃料 / 自动输出配置
 
-> 2026-11-25，来自玩家反馈（1.21.1）。**1.20.1 同样受影响**（同一段 `loadFuel()`），两线一起修。
+> 2026-11-25，来自玩家反馈（1.21.1）。**1.20.1 同样受影响**（同一段 `loadFuel()`），两线一起改。
 
 ### 中文
 
@@ -12,11 +12,17 @@
   - 开了**自动输出**时，燃料槽里的空容器也会被推进相邻容器，免得一个空桶把燃料槽永久占住；
   - **真正的燃料永远不被弹出**：煤炭、木炭、木板、还装着熔岩的桶（任何有燃烧值的物品）都留在原处；
   - 只有「燃料槽里还剩另一份燃料、容器没地方放」时，容器才进输出缓存，并且只掉真正没放下的余量。
-- **范围**：只有「燃料本身带容器」的物品会触发（目前就是熔岩桶）；普通燃料不受影响。
-  已经复制出来的空桶无法追回，更新后再烧就只退 1 个。
+- **新：液体燃料**——燃料槽现在也接受「装着可当原版燃料的液体的容器」，**不需要为每个模组写适配**。
+  判定方式是拿该液体的**桶物品**去问原版：「这个桶能不能烧」；能烧就按 `桶燃烧时间 × 液体量 / 1000`
+  折算，一次烧 1000 mB（烧完再取下一桶的量）。已实测 **Mekanism 基础流体储罐装满熔岩**：烧 20000 tick
+  （与熔岩桶一致），储罐被抽空后由自动输出推出。任何把液体桶注册成燃料的模组自动适用；
+  没有桶物品的液体（例如气体）不算燃料。
+- **修复：自动输出配置界面看不清字**——按钮文字原来是深绿 / 深灰，压在浅灰按钮上读不出来；
+  现在一律**纯白**，开关状态改由**绿色描边**表示（主开关和每个面都一致）。
 - **验证**：两线 `build` 通过；两条线 dev server 用 RCON 实测——关自动输出时空桶留在燃料槽（无掉落）；
   开自动输出时进下方箱子、燃料槽清空；8 个煤炭烧掉 1 个仍剩 7 个；空瓷桶同样被推出；
-  装满水的桶按“放错物品”安全网弹到机器上方。
+  1.21.1 空 Mek 储罐被识别为空容器并推出、装满熔岩的 Mek 储罐烧出 20000 tick；
+  1.20.1 瓷桶装 1000 mB 熔岩同样烧 20000 tick 后空桶被推出；装满水的桶按“放错物品”安全网弹到机器上方。
 
 ### English
 
@@ -31,12 +37,20 @@
     with a burn time — stays where it is;
   - only when the fuel slot still holds another fuel item does the container fall back to the output
     buffer, and only the part that really does not fit is dropped.
-- Only fuels that carry a container (lava buckets) were affected; plain fuels are unchanged.
-  Buckets already duplicated cannot be recovered.
+- **New: fluid fuel** — the fuel slot now also accepts containers filled with a fluid that counts as
+  furnace fuel, **without a per-mod adapter**. The check asks vanilla: would this fluid's *bucket*
+  burn? If yes the burn time is `bucket burn time x amount / 1000`, one bucket (1000 mB) per load.
+  Verified with a **Mekanism basic fluid tank full of lava**: 20000 ticks, exactly like a lava bucket;
+  the emptied tank is then pushed out by auto output. Any mod that registers its fluid bucket as fuel
+  works automatically; fluids without a bucket item (gases) do not count.
+- **Fixed: unreadable auto-output labels** — button text was dark green / dark grey on a light grey
+  button; it is now **pure white**, and the on/off state is shown by a **green outline** instead
+  (master switch and every face).
 - **Verified**: `build` on both lines; on both dev servers the container stays in the fuel slot with
   auto output off (nothing dropped) and lands in the chest below with auto output on; 8 coal minus one
-  burned leaves 7 in the slot; an empty porcelain bucket is pushed out the same way; a water bucket is
-  handled by the existing "misplaced item" safety net.
+  burned leaves 7 in the slot; an empty porcelain bucket is pushed out; on 1.21.1 an empty Mekanism
+  tank is recognised as a container and a lava-filled one burns 20000 ticks; on 1.20.1 a porcelain
+  bucket with 1000 mB lava burns 20000 ticks and the empty bucket is pushed out.
 
 
 ## 1.5.1 — 2026-11-20（矿物开关 + 游戏内配置界面）
