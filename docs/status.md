@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-11-13
+> 最后更新：2026-11-25
 > 先看这 20 行；批次叙事在 [history.md](history.md)，设计与取舍在 [DESIGN.md](DESIGN.md)。
 
 ## 一句话
@@ -38,6 +38,22 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 （全装 182）；**装龙之进化 +1**（全装 + Bamboo 183）；再装末影接口各再 +1。
 锤表 88（全装 +ER；装 DE 91）/ 55（无模组）；桶 18（全装）/ 16（缺 Thermal）。
 **下一步**：商店上传 → 一次性画面/手感验收 → P4 JEI 同步 → 修钴差异（见文末）。
+
+## 未发布（2026-11-25）：燃料容器复制
+
+- **玩家反馈**（1.21.1，本条线同样成立）：内能自动锤 / 内能自动筛烧 1 个熔岩桶会出来 **2 个铁桶**。
+- **根因**：`loadFuel()` 把 `fuel.getCraftingRemainingItem()` 交给 `Container#addItem`；`addItem` 是
+  **复制**进槽、**不动传入的栈**并返回余量，旧代码没接返回值，继续按「传入栈还没空」又
+  `popResource` 了一份；空桶留在燃料槽还会被安全网弹出去。与主线同一段代码，一起修。
+- **修法**（所有者定稿）：**空容器留在燃料槽**（像熔炉），`canPlaceInSlot(FUEL_SLOT)` 接受空容器；
+  开自动输出时 `pushSpentContainer()` 把燃料槽里的空容器（铁桶 / 瓷桶 / 其它模组的空储罐，
+  按 `MachineHooks.isEmptyFluidContainer` 的流体能力判据）推进相邻容器；**有燃烧值的燃料绝不弹**。
+- **验证**（本线 dev server，RCON，内能锤 + 铁锤 + 圆石 + 燃料）：旧代码 1 熔岩桶 → 机器上方掉
+  **2 个** `minecraft:bucket`；新代码关自动输出 → 燃料槽留 1 个空桶、无掉落；开自动输出 → 空桶进
+  下方箱子、燃料槽清空；8 个煤炭烧 1 个仍剩 7 个；空瓷桶同样被推出；水桶走“放错物品”安全网。
+  `build` + 纹理守卫 + core 守卫通过。注意：`Block.popResource` 受 `doBlockDrops`
+  （`/gamerule doTileDrops`）管控，关着时看不到掉落物。
+
 
 ## 1.5.0（2026-11-13）
 
