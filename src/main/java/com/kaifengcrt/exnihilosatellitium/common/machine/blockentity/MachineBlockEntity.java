@@ -363,6 +363,40 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Con
         if (changed) {
             this.setChanged();
         }
+        this.pushSpentContainer();
+    }
+
+    /**
+     * Fuel machines keep the container a burn left behind (empty bucket, empty
+     * tank) in the fuel slot, like a furnace does. With auto output on it has to
+     * leave as well, otherwise a single spent bucket would block refuelling
+     * forever. Real fuel items — coal, planks, a bucket that still holds lava —
+     * must stay, so only containers with no burn time and nothing inside move.
+     */
+    private void pushSpentContainer() {
+        if (this.electric || !this.autoOutput || this.outputMask == 0 || this.level == null
+                || this.level.isClientSide) {
+            return;
+        }
+        final ItemStack container = this.inventory.getItem(FUEL_SLOT);
+        if (container.isEmpty()
+                || container.getBurnTime(RecipeType.SMELTING) > 0
+                || !MachineHooks.isEmptyFluidContainer(container)) {
+            return;
+        }
+        for (final Direction direction : Direction.values()) {
+            if (!this.outputsTo(direction)) {
+                continue;
+            }
+            final ItemStack remainder = MachineHooks.insertIntoNeighbour(this.level,
+                    this.worldPosition, direction, container.copy());
+            if (remainder.getCount() == container.getCount()) {
+                continue;
+            }
+            this.inventory.setItem(FUEL_SLOT, remainder.isEmpty() ? ItemStack.EMPTY : remainder);
+            this.setChanged();
+            return;
+        }
     }
 
     /**
@@ -469,18 +503,33 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Con
         if (burnTicks <= 0) {
             return false;
         }
+        // getCraftingRemainingItem() returns a fresh stack (a lava bucket's empty
+        // bucket). Like a furnace, that container stays in the fuel slot instead of
+        // becoming a product; auto output may clear it later (see pushOutputs).
+        // When the slot still holds fuel after the shrink the container cannot
+        // share it, so it falls back to the output buffer and only the real
+        // overflow is dropped. (Container#addItem copies what it stores, so the
+        // old addItem + "still empty?" check used to drop a second copy.)
         final ItemStack remainder = fuel.getCraftingRemainingItem();
         fuel.shrink(1);
-        this.inventory.setItem(FUEL_SLOT, fuel.isEmpty() ? ItemStack.EMPTY : fuel);
+        final boolean slotFreed = fuel.isEmpty();
+        this.inventory.setItem(FUEL_SLOT, slotFreed ? ItemStack.EMPTY : fuel);
         if (!remainder.isEmpty()) {
-            this.inventory.addItem(remainder);
-            if (!remainder.isEmpty() && this.level != null) {
-                Block.popResource(this.level, this.worldPosition, remainder);
+            if (slotFreed) {
+                this.inventory.setItem(FUEL_SLOT, remainder);
+            } else {
+                final ItemStack leftover = this.insertOutput(remainder);
+                if (!leftover.isEmpty() && this.level != null) {
+                    Block.popResource(this.level, this.worldPosition.above(), leftover);
+                }
             }
         }
         this.burnHalfTicks = burnTicks * 2;
         this.burnHalfTotal = this.burnHalfTicks;
         this.setChanged();
+        // Hand a spent container straight to auto output instead of waiting for
+        // the 20 tick retry: the fuel slot is free again for the next refuel.
+        this.pushSpentContainer();
         return true;
     }
 
@@ -697,7 +746,11 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Con
             };
         }
         if (slot == FUEL_SLOT) {
-            return stack.getBurnTime(RecipeType.SMELTING) > 0;
+            // Burnable items, plus an empty container: a spent bucket / tank waits
+            // here like in a furnace instead of being treated as misplaced loot
+            // (auto output clears it again; see pushSpentContainer).
+            return stack.getBurnTime(RecipeType.SMELTING) > 0
+                    || MachineHooks.isEmptyFluidContainer(stack);
         }
         // Output slots are machine-owned: players and pipes may only take from them.
         return false;

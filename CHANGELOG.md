@@ -1,5 +1,44 @@
 # 更新记录
 
+## 未发布 — 修复：内能机器的燃料容器被复制
+
+> 2026-11-25，来自玩家反馈（1.21.1）。**1.20.1 同样受影响**（同一段 `loadFuel()`），两线一起修。
+
+### 中文
+
+- **修复**：内能自动锤 / 内能自动筛烧掉 1 个熔岩桶，会退回 **2 个空桶**（应当只有 1 个）；而且空桶
+  不该被当成产物或“放错的物品”。现在的行为与熔炉一致：
+  - **空容器留在燃料槽**（铁桶、瓷桶、其它模组的水箱 / 储罐都算，按物品的流体能力判断，不写死 id）；
+  - 开了**自动输出**时，燃料槽里的空容器也会被推进相邻容器，免得一个空桶把燃料槽永久占住；
+  - **真正的燃料永远不被弹出**：煤炭、木炭、木板、还装着熔岩的桶（任何有燃烧值的物品）都留在原处；
+  - 只有「燃料槽里还剩另一份燃料、容器没地方放」时，容器才进输出缓存，并且只掉真正没放下的余量。
+- **范围**：只有「燃料本身带容器」的物品会触发（目前就是熔岩桶）；普通燃料不受影响。
+  已经复制出来的空桶无法追回，更新后再烧就只退 1 个。
+- **验证**：两线 `build` 通过；两条线 dev server 用 RCON 实测——关自动输出时空桶留在燃料槽（无掉落）；
+  开自动输出时进下方箱子、燃料槽清空；8 个煤炭烧掉 1 个仍剩 7 个；空瓷桶同样被推出；
+  装满水的桶按“放错物品”安全网弹到机器上方。
+
+### English
+
+- **Fixed**: a fuel machine (auto hammer / auto sieve that burns furnace fuel) turned one lava bucket
+  into **two** empty buckets, and the leftover was treated as a product or as misplaced loot. It now
+  behaves like a furnace:
+  - **the empty container stays in the fuel slot** (iron bucket, porcelain bucket, any modded tank —
+    detected through the item's fluid capability, no hard-coded ids);
+  - with **auto output** on, that empty container is pushed into the neighbouring inventory as well,
+    so a single spent bucket cannot block refuelling forever;
+  - **real fuel is never ejected**: coal, charcoal, planks, a bucket that still holds lava — anything
+    with a burn time — stays where it is;
+  - only when the fuel slot still holds another fuel item does the container fall back to the output
+    buffer, and only the part that really does not fit is dropped.
+- Only fuels that carry a container (lava buckets) were affected; plain fuels are unchanged.
+  Buckets already duplicated cannot be recovered.
+- **Verified**: `build` on both lines; on both dev servers the container stays in the fuel slot with
+  auto output off (nothing dropped) and lands in the chest below with auto output on; 8 coal minus one
+  burned leaves 7 in the slot; an empty porcelain bucket is pushed out the same way; a water bucket is
+  handled by the existing "misplaced item" safety net.
+
+
 ## 1.5.1 — 2026-11-20（矿物开关 + 游戏内配置界面）
 
 ### 中文
