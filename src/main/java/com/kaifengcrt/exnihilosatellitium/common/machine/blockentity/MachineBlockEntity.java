@@ -387,9 +387,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Con
             return;
         }
         final ItemStack container = this.inventory.getItem(FUEL_SLOT);
-        if (container.isEmpty()
-                || ForgeHooks.getBurnTime(container, RecipeType.SMELTING) > 0
-                || !MachineHooks.isEmptyFluidContainer(container)) {
+        if (this.isFuelItem(container) || !MachineHooks.isEmptyFluidContainer(container)) {
             return;
         }
         for (final Direction direction : Direction.values()) {
@@ -506,38 +504,24 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Con
         return true;
     }
 
-    /** Loads one fuel item when the current burn ran out. */
+    /** Loads one fuel item (or one bucket of fuel fluid) when the burn ran out. */
     private boolean loadFuel() {
         final ItemStack fuel = this.inventory.getItem(FUEL_SLOT);
-        final int burnTicks = ForgeHooks.getBurnTime(fuel, RecipeType.SMELTING);
-        if (burnTicks <= 0) {
-            return false;
-        }
-        // getCraftingRemainingItem() returns a fresh stack (a lava bucket's empty
-        // bucket), and Container#addItem copies what it stores instead of
-        // consuming the argument. The old code checked that same argument and
-        // therefore spawned a second container: one lava bucket yielded two
-        // buckets. The container now goes into the output buffer, which reports
-        // exactly what did not fit.
-        // getCraftingRemainingItem() returns a fresh stack (a lava bucket's empty
-        // bucket). Like a furnace, that container stays in the fuel slot instead of
-        // becoming a product; auto output may clear it later (see pushOutputs).
-        // When the slot still holds fuel after the shrink the container cannot
-        // share it, so it falls back to the output buffer and only the real
-        // overflow is dropped.
-        final ItemStack remainder = fuel.getCraftingRemainingItem();
-        fuel.shrink(1);
-        final boolean slotFreed = fuel.isEmpty();
-        this.inventory.setItem(FUEL_SLOT, slotFreed ? ItemStack.EMPTY : fuel);
-        if (!remainder.isEmpty()) {
-            if (slotFreed) {
-                this.inventory.setItem(FUEL_SLOT, remainder);
-            } else {
-                final ItemStack leftover = this.insertOutput(remainder);
-                if (!leftover.isEmpty() && this.level != null) {
-                    Block.popResource(this.level, this.worldPosition.above(), leftover);
-                }
+        final int itemBurn = ForgeHooks.getBurnTime(fuel, RecipeType.SMELTING);
+        final int burnTicks;
+        if (itemBurn > 0) {
+            burnTicks = itemBurn;
+            this.consumeItemFuel(fuel);
+        } else {
+            // No item burn time: the slot may hold a container full of a fluid
+            // that burns in a furnace (lava in a tank). Resolved through the
+            // fluid's bucket item, so no mod needs its own adapter.
+            final MachineHooks.FluidFuel drained = MachineHooks.drainFuelFluid(fuel);
+            if (drained == null) {
+                return false;
             }
+            burnTicks = drained.ticks();
+            this.inventory.setItem(FUEL_SLOT, drained.container());
         }
         this.burnHalfTicks = burnTicks * 2;
         this.burnHalfTotal = this.burnHalfTicks;
@@ -546,6 +530,42 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Con
         // the 20 tick retry: the fuel slot is free again for the next refuel.
         this.pushSpentContainer();
         return true;
+    }
+
+    /**
+     * Takes one item from the fuel slot. getCraftingRemainingItem() returns a fresh
+     * stack (a lava bucket's empty bucket); like a furnace that container stays in
+     * the fuel slot instead of becoming a product, and auto output may clear it
+     * later (see pushSpentContainer). When the slot still holds fuel after the
+     * shrink the container cannot share it and falls back to the output buffer.
+     */
+    private void consumeItemFuel(final ItemStack fuel) {
+        final ItemStack remainder = fuel.getCraftingRemainingItem();
+        fuel.shrink(1);
+        final boolean slotFreed = fuel.isEmpty();
+        this.inventory.setItem(FUEL_SLOT, slotFreed ? ItemStack.EMPTY : fuel);
+        if (remainder.isEmpty()) {
+            return;
+        }
+        if (slotFreed) {
+            this.inventory.setItem(FUEL_SLOT, remainder);
+        } else {
+            final ItemStack leftover = this.insertOutput(remainder);
+            if (!leftover.isEmpty() && this.level != null) {
+                Block.popResource(this.level, this.worldPosition.above(), leftover);
+            }
+        }
+    }
+
+    /**
+     * Item fuel (anything with a burn time) or a container that currently holds a
+     * furnace-fuel fluid. Used by the fuel slot rule, the auto output guard and the
+     * GUI status line so they cannot disagree.
+     */
+    private boolean isFuelItem(final ItemStack stack) {
+        return !stack.isEmpty()
+                && (ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) > 0
+                        || MachineHooks.holdsFuelFluid(stack));
     }
 
     private void completeOperation() {
@@ -747,11 +767,11 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Con
             };
         }
         if (slot == FUEL_SLOT) {
-            // Burnable items, plus an empty container: a spent bucket / tank waits
-            // here like in a furnace instead of being treated as misplaced loot
-            // (auto output clears it again; see pushSpentContainer).
-            return ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) > 0
-                    || MachineHooks.isEmptyFluidContainer(stack);
+            // Item fuel, a container holding a furnace-fuel fluid (lava in a tank),
+            // or an empty container: the latter waits here like in a furnace
+            // instead of being treated as misplaced loot, and auto output clears it
+            // again (see pushSpentContainer).
+            return this.isFuelItem(stack) || MachineHooks.isEmptyFluidContainer(stack);
         }
         // Output slots are machine-owned: players and pipes may only take from them.
         return false;
@@ -832,7 +852,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Con
     }
 
     private boolean hasFuel() {
-        return ForgeHooks.getBurnTime(this.inventory.getItem(FUEL_SLOT), RecipeType.SMELTING) > 0;
+        return this.isFuelItem(this.inventory.getItem(FUEL_SLOT));
     }
 
     @Override

@@ -2,12 +2,18 @@ package com.kaifengcrt.exnihilosatellitium.platform.machine;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -85,5 +91,83 @@ public final class MachineHooks {
             }
         }
         return true;
+    }
+
+    /** Result of draining fuel fluid out of a container: the updated container and the burn it pays for. */
+    public record FluidFuel(ItemStack container, int ticks) {
+    }
+
+    /**
+     * Furnace burn time of one bucket (1000 mB) of this fluid, 0 when the fluid is
+     * not a furnace fuel.
+     *
+     * <p>The fluid's own bucket item is the only portable way to ask vanilla "does
+     * this burn?" - a mod that makes a fluid burnable registers its bucket in the
+     * fuel map, and a fluid without a bucket simply is not a furnace fuel. That
+     * keeps the machine free of per-mod adapters.</p>
+     */
+    public static int fluidFuelTicksPerBucket(final FluidStack fluid) {
+        if (fluid.isEmpty()) {
+            return 0;
+        }
+        final Item bucket = fluid.getFluid().getBucket();
+        if (bucket == Items.AIR) {
+            return 0;
+        }
+        return ForgeHooks.getBurnTime(new ItemStack(bucket), RecipeType.SMELTING);
+    }
+
+    /** True when the container currently holds a fluid that burns in a furnace. */
+    public static boolean holdsFuelFluid(final ItemStack stack) {
+        final IFluidHandlerItem handler = fluidHandler(stack);
+        if (handler == null) {
+            return false;
+        }
+        for (int tank = 0; tank < handler.getTanks(); tank++) {
+            if (fluidFuelTicksPerBucket(handler.getFluidInTank(tank)) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Drains up to one bucket of furnace-fuel fluid out of an item container.
+     *
+     * @return the updated container plus the burn time its fluid pays for, or
+     *         {@code null} when the stack holds no such fluid
+     */
+    public static FluidFuel drainFuelFluid(final ItemStack stack) {
+        final IFluidHandlerItem handler = fluidHandler(stack);
+        if (handler == null) {
+            return null;
+        }
+        for (int tank = 0; tank < handler.getTanks(); tank++) {
+            final FluidStack available = handler.getFluidInTank(tank);
+            if (available.isEmpty() || fluidFuelTicksPerBucket(available) <= 0) {
+                continue;
+            }
+            final int request = Math.min(available.getAmount(), FluidType.BUCKET_VOLUME);
+            final FluidStack taken = handler.drain(new FluidStack(available.getFluid(), request),
+                    IFluidHandler.FluidAction.EXECUTE);
+            if (taken.isEmpty()) {
+                continue;
+            }
+            final int ticks = (int) Math.max(1L,
+                    (long) fluidFuelTicksPerBucket(available) * taken.getAmount()
+                            / FluidType.BUCKET_VOLUME);
+            return new FluidFuel(handler.getContainer(), ticks);
+        }
+        return null;
+    }
+
+    /** Capability lookup on a copy: draining must never touch the caller's stack. */
+    private static IFluidHandlerItem fluidHandler(final ItemStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        final LazyOptional<IFluidHandlerItem> optional =
+                stack.copy().getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
+        return optional.orElse(null);
     }
 }
