@@ -19,6 +19,7 @@ Every material owns a six-piece set:
 - Sift gravel → broken; sift sand → crushed; sift dust (`exnihilosatellitium:dust`) → powdered;
 - 4 pieces → 1 matching ore block (2×2);
 - Hammer ore gravel → crushed (4–6), hammer ore sand → powdered (4–6); the dust block is the end of the hammer chain;
+- **Natural ore blocks** (vanilla iron / gold / copper and supported mods' ores, deepslate variants included) also enter the chain when hammered: 4–6 matching **broken** pieces;
 - Smelt any of the three ore blocks → the material's product (ingot, gem, or crystal, decided by the material).
 
 The resource identity belongs to this chain: we register our own gravel/pieces/powder instead of

@@ -1,0 +1,6 @@
+{
+  "input": "#c:ores/platinum",
+  "result": "exnihilosatellitium:platinum_broken",
+  "min": 4,
+  "max": 6
+}

@@ -155,6 +155,8 @@ saves/<世界名>/datapacks/my_pack/
 | `min` / `max` | ❌ | 1..64，默认 1 |
 
 - 一个方块只能有一条锤规则；标签不会覆盖已有具体规则。
+- 内置表为每种材料带一条 `hammer/<id>_ore_natural.json`，用 `#c:ores/<id>`（1.20.1 `#forge:ores/<id>`）
+  把**原生矿方块**锤成 4–6 个破碎矿；本模组自己的矿砾 / 矿砂 / 矿尘是具体规则，永远优先于标签。
 - 要改已有规则，用 `"patch": true`；要删，用 `"remove": true`。
 
 ## 5. 钩子 `crook/`

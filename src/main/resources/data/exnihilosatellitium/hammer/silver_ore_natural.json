@@ -1,0 +1,6 @@
+{
+  "input": "#c:ores/silver",
+  "result": "exnihilosatellitium:silver_broken",
+  "min": 4,
+  "max": 6
+}

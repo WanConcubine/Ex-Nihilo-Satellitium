@@ -1,5 +1,46 @@
 # 更新记录
 
+## 未发布 — 2026-11-27（蚕掉率 / 侵染 30 秒 / 原生矿锤）
+
+> 两线同步（主线 1.21.1 / 1.20.1）；尚未改版本号、未打 tag。
+
+### 中文
+
+- **蚕的钩表掉率 2% → 5%**：10 张 `crook/*.json` 全部上调；骨钩的 ×1.5 照旧，所以是 **7.5%**。
+- **侵染树叶成熟 100 秒 → 30 秒**：`InfestedLeavesBlockEntity` 改用 600 tick 计数
+  （`TICKS_TO_FULL`），第 600 tick 正好 100%；老存档只存了浮点进度，读档时按 `round(进度 × 600)`
+  反推。扩散规则不变（60% 后、每 100 tick 一次，也就是 18 秒后开始扩散）。
+- **锤子可以锤原生矿方块了**：原版铁 / 金 / 铜（含深板岩 / 下界金矿）和已支持模组的原生矿
+  （Mekanism、Thermal、Create、IE、匠魂、工匠巧思、Extreme Reactors、龙之进化）砸碎后给
+  **4–6 个对应的破碎矿**，直接接上「破碎 ×4 → 矿砾 → 烧锭」的矿链。
+  判定用加载器的公共矿标签（`#c:ores/<材料>` / 1.20.1 `#forge:ores/<材料>`），
+  所以新模组只要按惯例打标签就自动生效；本模组自己的矿砾 / 矿砂 / 矿尘仍走原规则
+  （→ 粉碎 / 粉末 / 自身），不会被标签顶掉。
+- **验证**：两线 `build` 与纹理 / core / data / wiki / branch-sync 守卫通过；RCON 实测
+  `/exnihilo hammer` 与自动锤（铁 5、锇 6、yellorite 4、磷灰石 6 个破碎矿）、侵染 600 tick 满进度、
+  10 张钩表蚕 0.05。**手动左键手感与 JEI 新条目未目视。**
+
+### English
+
+- **Silkworm crook drop 2% → 5%** on all 10 leaf tables; the bone crook's x1.5 still applies,
+  so it is **7.5%**.
+- **Infested leaves mature in 30 s instead of 100 s**: the block entity now counts 600 ticks
+  (`TICKS_TO_FULL`) and derives the progress from it, so tick 600 is exactly 100%. Old saves only
+  stored the float progress; it is converted with `round(progress x 600)` on load. Spreading is
+  unchanged (after 60%, every 100 ticks, i.e. starting at 18 s).
+- **The hammer now crushes natural ore blocks**: vanilla iron / gold / copper (deepslate and nether
+  gold included) and the ores of supported mods (Mekanism, Thermal, Create, Immersive Engineering,
+  Tinkers' Construct, Tinkers' Thinking, Extreme Reactors, Draconic Evolution) drop **4–6 matching
+  broken pieces**, feeding the "4 broken → ore gravel → smelt" chain.
+  Matching goes through the loader's common ore tag (`#c:ores/<material>` on 1.21.1,
+  `#forge:ores/<material>` on 1.20.1), so a mod that follows the convention works automatically;
+  our own ore gravel / sand / dust blocks keep their specific rules (crushed / powdered / itself)
+  and are never overridden by a tag.
+- **Verified**: `build` plus the texture / core / data / wiki / branch-sync guards on both lines;
+  RCON runs of `/exnihilo hammer` and of the auto hammer (iron 5, osmium 6, yellorite 4, apatite 6
+  broken pieces), 600-tick full infestation, and 0.05 silkworm on all 10 crook tables.
+  **Manual left-click feel and the new JEI rows were not inspected in game.**
+
 ## 1.5.2 — 2026-11-26（燃料容器 / 液体燃料 / 自动输出配置）
 
 > 2026-11-25 玩家反馈（1.21.1），2026-11-26 发布。**1.20.1 同样受影响**（同一段 `loadFuel()`），两线一起改。

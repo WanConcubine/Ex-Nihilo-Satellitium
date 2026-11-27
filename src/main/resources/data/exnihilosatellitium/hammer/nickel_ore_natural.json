@@ -1,0 +1,6 @@
+{
+  "input": "#c:ores/nickel",
+  "result": "exnihilosatellitium:nickel_broken",
+  "min": 4,
+  "max": 6
+}

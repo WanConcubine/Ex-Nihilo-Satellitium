@@ -154,6 +154,9 @@ When the mod is absent the **whole file is skipped silently**: the items inside 
 | `min` / `max` | ❌ | 1..64, default 1 |
 
 - A block can have only one hammer rule; tags do not override an existing specific rule.
+- The built-in table has one `hammer/<id>_ore_natural.json` per material that turns **natural ore blocks**
+  into 4–6 broken pieces through `#c:ores/<id>` (1.20.1: `#forge:ores/<id>`); our own ore gravel / sand /
+  dust blocks are specific rules and always win over a tag.
 - To change an existing rule use `"patch": true`; to delete one use `"remove": true`.
 
 ## 5. Crook `crook/`

@@ -89,17 +89,32 @@ ALLOW: list[tuple[str, str, str, str, str]] = [
         "已知缺口：1.20.1 缺钴 1/64（status 待办 9），修好后删除本行",
     ),
     # --- loader-level naming, not content drift ------------------------------
-    # data_target.py 规则：1.21.1 用 c: 标签，1.20.1 用 forge:。
-    ("compost", "default", "#c:*", "main_only", "标签命名空间：c:（1.21.1）"),
-    ("compost", "default", "#forge:*", "branch_only", "标签命名空间：forge:（1.20.1）"),
+    # 标签命名空间（c: / forge:）由 canon() 归一，不再需要逐条 ALLOW；
+    # 这条线团标签连名字都不同：1.21.1 `c:strings`、1.20.1 `forge:string`。
+    ("compost", "default", "#forge:strings*", "main_only", "标签命名：1.21.1 c:strings（归一后）"),
+    ("compost", "default", "#forge:string*", "branch_only", "标签命名：1.20.1 forge:string（单数）"),
     # 1.20.3 把 minecraft:grass 改名为 minecraft:short_grass。
     ("compost", "default", "minecraft:short_grass|", "main_only", "1.20.3 更名：grass -> short_grass"),
     ("compost", "default", "minecraft:grass|", "branch_only", "1.20.3 更名：grass -> short_grass"),
 ]
 
 
+def norm_common(text: str) -> str:
+    """Map the loader's common tag namespace onto one spelling.
+
+    1.21.1 spells common tags `c:` and 1.20.1 spells them `forge:` (see
+    scripts/data_target.py), so the same rule is `#c:ores/iron` on one line and
+    `#forge:ores/iron` on the other. That is a loader detail, not content drift:
+    normalize before comparing keys and values. Name-level differences are still
+    reported (see the `strings` / `string` ALLOW entry).
+    """
+    return text.replace("#c:", "#forge:", 1) if text.startswith("#c:") else text
+
+
 def canon(value: object) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"))
+    """Canonical JSON used for comparison (common tag namespaces normalized)."""
+    text = json.dumps(value, sort_keys=True, separators=(",", ":"))
+    return text.replace('"#c:', '"#forge:')
 
 
 def records(root: Path, table: str) -> dict[tuple[str, str], str]:
@@ -113,9 +128,9 @@ def records(root: Path, table: str) -> dict[tuple[str, str], str]:
         if expand and isinstance(data, dict) and isinstance(data.get(expand), (list, dict)):
             items = data[expand]
             if isinstance(items, list):
-                pairs = ((entry.get("item", "?"), entry) for entry in items)
+                pairs = ((norm_common(entry.get("item", "?")), entry) for entry in items)
             else:  # compost `values` is a mapping
-                pairs = ((key, {"value": value}) for key, value in items.items())
+                pairs = ((norm_common(key), {"value": value}) for key, value in items.items())
             for entry_id, entry in pairs:
                 mod = entry.get("mod", "")
                 out[(path.stem, f"{entry_id}|{mod}")] = canon(entry)

@@ -1,0 +1,7 @@
+{
+  "input": "bigreactors:yellorite_ore",
+  "result": "exnihilosatellitium:yellorium_broken",
+  "min": 4,
+  "max": 6,
+  "mod": "bigreactors"
+}

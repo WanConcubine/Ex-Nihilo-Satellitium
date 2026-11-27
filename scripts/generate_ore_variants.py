@@ -7,19 +7,25 @@ item models, recipes, loot tables and tags. This script only writes what is left
   assets/exnihilosatellitium/textures/item/<m>_<stage>.png   (copied from art/items)
   assets/exnihilosatellitium/textures/item/<m>_ingot.png     (own ingots only)
   data/exnihilosatellitium/hammer/<m>_ore_<kind>.json        (hammer crush table)
+  data/exnihilosatellitium/hammer/<m>_ore_natural.json       (natural ore -> broken)
   lang entries merged into en_us.json / zh_cn.json
 
 `materials.json` stays the single input; adding a material still needs a restart
-(the table decides registration too).
+(the table decides registration too). `--target` picks the common tag namespace:
+`c:` for 1.21.1 (default) and `forge:` for 1.20.1.
 
-    python3 scripts/generate_ore_variants.py [--out DIR]
+    python3 scripts/generate_ore_variants.py [--target 1.20.1] [--out DIR]
 """
 
 import argparse
 import importlib.util
 import json
 import shutil
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import data_target  # noqa: E402  (scripts/ is not a package)
 
 ROOT = Path(__file__).resolve().parents[1]
 # Read-only inputs (materials, art). Writes go to RES; --out redirects them.
@@ -30,6 +36,7 @@ ART_ITEMS = ROOT / "art/items/ore_pieces"
 ART_INGOTS = ROOT / "art/items/ingots"
 MOD_ID = "exnihilosatellitium"
 
+TARGET = data_target.get(data_target.DEFAULT)
 MATERIALS = [m for m in json.load(open(SOURCE / f"{MOD_ID}/materials.json", encoding="utf-8"))["materials"]
              if m.get("enabled", True)]
 STAGES = ("broken", "crushed", "powdered")
@@ -125,13 +132,55 @@ def hammer_table(mid, kind, mod=None):
     return table
 
 
+def natural_hammer_table(mid, mod=None, tag=None):
+    """A world-generated ore block crushes into 4-6 broken pieces of our chain.
+
+    The input is the loader's common ore tag (`c:ores/<id>` / `forge:ores/<id>`),
+    so vanilla iron/gold/copper and every mod that tags its ores are covered
+    without naming blocks. Our own ore gravel/sand/dust blocks are in the same
+    tag; they already have a concrete rule, and a concrete rule always wins over
+    a tag (see HammerRecipes.putIfAbsent), so they keep their own outputs.
+    """
+    table = {"input": "#" + TARGET.common_ref(f"ores/{tag or mid}"),
+             "result": f"{MOD_ID}:{mid}_broken", "min": 4, "max": 6}
+    if mod:
+        table["mod"] = mod
+    return table
+
+
+# Extreme Reactors spells its yellorium ore "yellorite": the blocks live in
+# `ores/yellorite`, not `ores/yellorium` (our own blocks use the material id), so
+# also read the alias tag. Its stone variant is tagged as uranium as well, and the
+# 1.20.1 build does not tag the deepslate variant at all. Concrete rules beat
+# tags, so pin both ores to the yellorium chain instead of letting file order or a
+# missing tag decide.
+TAG_ALIASES = {"yellorium": ("yellorite",)}
+YELLORITE_PINS = (
+    ("bigreactors_yellorite_ore", "bigreactors:yellorite_ore"),
+    ("bigreactors_deepslate_yellorite_ore", "bigreactors:deepslate_yellorite_ore"),
+)
+
+
+def yellorite_pin(block):
+    return {
+        "input": block,
+        "result": f"{MOD_ID}:yellorium_broken",
+        "min": 4,
+        "max": 6,
+        "mod": "bigreactors",
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=None,
                         help="write the resource tree here instead of src/main/resources")
+    parser.add_argument("--target", choices=data_target.TARGETS, default=data_target.DEFAULT,
+                        help="common tag namespace: c: (1.21.1) / forge: (1.20.1)")
     args = parser.parse_args(argv)
 
-    global RES, ASSETS
+    global RES, ASSETS, TARGET
+    TARGET = data_target.get(args.target)
     if args.out is not None:
         RES = args.out
         ASSETS = RES / "assets/exnihilosatellitium"
@@ -181,7 +230,16 @@ def main(argv=None):
                                f"{en} Ore {kind.capitalize()}")
             lang_zh.setdefault(f"block.exnihilosatellitium.{mid}_ore_{kind}",
                                f"{zh}矿{KIND_ZH[kind]}")
+        # A natural (world-generated) ore block, not one of our ore blocks: the
+        # input is the loader's common ore tag, so no new lang key is needed.
+        write_json(RES / f"data/{MOD_ID}/hammer/{mid}_ore_natural.json",
+                   natural_hammer_table(mid, mod))
+        for alias in TAG_ALIASES.get(mid, ()):
+            write_json(RES / f"data/{MOD_ID}/hammer/{mid}_ore_natural_{alias}.json",
+                       natural_hammer_table(mid, mod, tag=alias))
 
+    for name, block in YELLORITE_PINS:
+        write_json(RES / f"data/{MOD_ID}/hammer/{name}.json", yellorite_pin(block))
     write_json(ASSETS / "lang/en_us.json", dict(sorted(lang_en.items())))
     write_json(ASSETS / "lang/zh_cn.json", dict(sorted(lang_zh.items())))
     print(f"generated textures, hammer tables and lang for {len(MATERIALS)} materials")

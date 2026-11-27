@@ -1,0 +1,7 @@
+{
+  "input": "#c:ores/fluorite",
+  "result": "exnihilosatellitium:fluorite_broken",
+  "min": 4,
+  "max": 6,
+  "mod": "mekanism"
+}

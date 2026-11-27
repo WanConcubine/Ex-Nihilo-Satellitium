@@ -1,0 +1,6 @@
+{
+  "input": "#c:ores/uranium",
+  "result": "exnihilosatellitium:uranium_broken",
+  "min": 4,
+  "max": 6
+}

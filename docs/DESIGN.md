@@ -2131,3 +2131,54 @@ T 形锤上不是像镐就是像砖头，是这次返工的主因。
 自动输出与漏斗能从第 9 页（槽 100）抽取、基础页塞满后机器继续往槽 18–20 产出、拆扩容后
 槽 113 并回槽 6、基础页满时高页产物弹出且机器停机；1.20.1 线同步验证。
 **未验**：GUI 翻页按钮、工作台实际合成、JEI 显示。
+
+## 61. 平衡调整：蚕掉率 / 侵染 30 秒 / 原生矿锤（2026-11-27，两版）
+
+**为什么**：所有者按实机手感提的三条调整——蚕太难出（空岛前期的线卡太久）、侵染树叶
+100 秒太长（一片叶子一轮要近两分钟）、以及经典矿链缺了「原矿方块 → 破碎矿」这一环
+（`ex-nihilo-basics.md` §8 一直标着未实现）。
+
+**做法**：
+
+- **蚕**：10 张 `crook/*.json` 的 `silkworm` 概率 **0.02 → 0.05**（骨钩 ×1.5 后 7.5%）。
+  只改数字，掉落判定路径不动。
+- **侵染**：`InfestedLeavesBlockEntity` 从「每 tick +0.0005 的浮点累加」改成
+  **600 tick 计数**（`TICKS_TO_FULL`），进度由 `infestTicks / 600` 换算，第 600 tick 正好到 100%
+  ——浮点累加按 `1/600` 会 601 tick 才满，所以没有沿用累加。进度仍写 `Progress` 组件 / NBT；
+  老存档没有 `InfestTicks` 时按 `round(progress × 600)` 反推。扩散阈值 60%、每 100 tick 一次不变，
+  所以扩散从 18 秒开始。
+- **原生矿锤**：每种材料新增 `hammer/<id>_ore_natural.json`，
+  `input` 是加载器的公共矿标签（1.21.1 `#c:ores/<id>`、1.20.1 `#forge:ores/<id>`），
+  `result` 是 `<id>_broken`、`min/max` 4–6。标签由各模组自己维护（Mek / Thermal / Create /
+  IE / 匠魂 / 工匠巧思 / ER / DE），原版由 NeoForge / Forge 的 `c:` / `forge:` 公共标签补上，
+  所以不用逐个写方块 id，新模组只要按惯例打标签就自动生效。
+  - **具体规则优先**：`HammerRecipes` 先读具体文件再展开标签、标签用 `putIfAbsent`，
+    所以本模组自己的矿砾 / 矿砂 / 矿尘（→ 粉碎 / 粉末 / 自身）不会被标签顶掉。
+  - **ER 的钇矿有几个坑**：它的矿方块叫 `yellorite`（标签 `ores/yellorite`），材料 id 是
+    `yellorium`；石制变种同时被 ER 标进 `ores/uranium`，而 1.20.1 的 ER 又**没有**给深板岩变种
+    打任何标签。因此额外写了一条别名标签规则 `yellorium_ore_natural_yellorite.json`
+    （`#c:ores/yellorite` → 破碎钇矿）和两条具体规则（`bigreactors_yellorite_ore.json`、
+    `bigreactors_deepslate_yellorite_ore.json`），把两种 yellorite 都钉在钇链上。
+  - **生成器**：`scripts/generate_ore_variants.py` 增加 `--target`（`c:` / `forge:`）并负责写这批文件；
+    1.20.1 线用同一份脚本的 `--target 1.20.1` 输出。
+
+**验证**（两线 dev server + RCON）：
+
+- 1.21.1（Mek + ER）：`[hammer] loaded 88 recipes (19 tag files)`；
+  `/exnihilo hammer` 依次给出 `minecraft:iron_ore` / `deepslate_gold_ore` / `nether_gold_ore` /
+  `mekanism:osmium_ore` / `fluorite_ore` / `bigreactors:yellorite_ore` / `deepslate_yellorite_ore`
+  → `<id>_broken x4-6`；本模组 `iron_ore_gravel / sand / dust` 仍是粉碎 / 粉末 / 自身。
+- 自动锤实跑：铁原矿 → **5** 破碎铁、锇原矿 → **6** 破碎锇、yellorite 矿 → **4** 破碎钇（均在 4–6）。
+- 侵染树叶：`InfestTicks` 在 30 秒后为 **600**、`Progress=1.0`，再等仍是 600（不越界）。
+- 钩表：`/exnihilo dump crook` 10 张表的蚕都是 **0.05**。
+- 1.20.1（无科技模组）：`[hammer] loaded 62 recipes (14 tag files)`，原版三种矿同样 4–6，
+  本模组矿块规则不变；钩表 0.05、侵染 600 tick 同样通过。
+- 1.20.1 + `-PtechMods`（Mek / Thermal / Create / IE / 匠魂 / TiT / ER）：`[materials] 25`、
+  `[hammer] 144 recipes (26 tag files)`；`thermal:tin_ore` / `apatite_ore` / `ruby_ore` /
+  `deepslate_sapphire_ore`、`immersiveengineering:ore_aluminum` / `deepslate_ore_lead`、
+  `create:zinc_ore`、`tconstruct:cobalt_ore`、`tinkers_thinking:ardite_ore` / `chlorophyll_ore`、
+  `bigreactors:yellorite_ore` / `deepslate_yellorite_ore` 都是 `x4-6` 破碎矿；
+  自动锤实跑磷灰石矿 → **6** 破碎磷灰石；本模组自己的矿砾 / 矿砂仍走粉碎 / 粉末。
+- 两线 `build`、纹理 / core / data / wiki / branch-sync 守卫通过。
+- **未验**：手动左键锤原矿的实机手感（走的是同一条 `HammerRules → BlockDropsEvent` 路径，
+  已由自动锤 + 命令验证）、JEI 锤子页新增的原矿条目。

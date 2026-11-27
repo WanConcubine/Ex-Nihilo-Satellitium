@@ -1,0 +1,6 @@
+{
+  "input": "#c:ores/iron",
+  "result": "exnihilosatellitium:iron_broken",
+  "min": 4,
+  "max": 6
+}

@@ -228,7 +228,8 @@ Provider：`compat/jade/BarrelComponentProvider.java`；只读已同步的 BE，
 ```
 筛 砂砾 → 破碎矿   筛 沙子 → 粉碎矿   筛 尘土 → 粉末
 破碎 ×4 → 矿砾方块  粉碎 ×4 → 矿砂方块  粉末 ×4 → 矿尘方块
-锤 矿砾 → 粉碎矿    锤 矿砂 → 粉末    熔炼 矿砾/矿砂/矿尘 → 锭
+锤 矿砾 → 粉碎矿    锤 矿砂 → 粉末    锤 原生矿方块 → 破碎矿（4–6）
+熔炼 矿砾/矿砂/矿尘 → 锭
 ```
 
 ### 位置
@@ -712,15 +713,32 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
 }
 ```
 
+```json
+{
+  "input": "#c:ores/iron",
+  "result": "exnihilosatellitium:iron_broken",
+  "min": 4,
+  "max": 6
+}
+```
+
 - `input` 是方块 id；`result` 是物品 id；原方块不保留。
 - `min` / `max`（可选，默认都是 1）是**包含端点**的掉落数量区间，均匀随机。
   上限 64；`min < 1` 或 `max < min` 的文件会警告并跳过。
 - **锤子只有左键（正常破坏）一条路径**，没有右键快捷方式（经典 Ex Nihilo 也没有）。
-- 当前 73 条：
+- 当前基线 69 条（全开 120，见 `scripts/table-sizes.py`）：
   - 圆石→砂砾、砂砾→沙子、沙子→`exnihilosatellitium:dust`（各 1 个）；
   - 8 种砂岩（含红砂岩）→沙子 / 红沙（各 1 个）；
   - 各材料的矿砾→粉碎、矿砂→粉末（各 **4–6 个**）；
-  - 各材料的矿物粉尘→**它自己**（不再降档，1 个；防止锤子把粉尘方块敲没）。
+  - 各材料的矿物粉尘→**它自己**（不再降档，1 个；防止锤子把粉尘方块敲没）；
+  - **原生矿方块 → 破碎矿 ×4–6**：每种材料一条 `hammer/<id>_ore_natural.json`，
+    `input` 用公共矿标签（1.21.1 `#c:ores/<id>`、1.20.1 `#forge:ores/<id>`），
+    原版铁 / 金 / 铜与已支持模组的原生矿（含深板岩变种）都自动覆盖；
+    **具体规则优先**，所以本模组自己的矿砾 / 矿砂 / 矿尘不会被标签顶掉。
+    ER 的 yellorite 矿额外处理：别名规则 `yellorium_ore_natural_yellorite.json` 读
+    `#c:ores/yellorite`（ER 把钇矿写成 yellorite），具体规则 `bigreactors_yellorite_ore.json` /
+    `bigreactors_deepslate_yellorite_ore.json` 把两种变种固定为 `yellorium_broken`
+    （石制变种还被 ER 标进 `ores/uranium`，1.20.1 深板岩变种没有标签）。
 - 未知/重复输入、非法数量区间打 `[hammer]` 警告并跳过。
 
 ### 钩子表
@@ -733,7 +751,7 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
   "drops": [
     { "item": "minecraft:oak_sapling", "chance": 0.25 },
     { "item": "minecraft:apple", "chance": 0.05 },
-    { "item": "exnihilosatellitium:silkworm", "chance": 0.02 }
+    { "item": "exnihilosatellitium:silkworm", "chance": 0.05 }
   ]
 }
 ```

@@ -1,0 +1,6 @@
+{
+  "input": "#c:ores/gold",
+  "result": "exnihilosatellitium:gold_broken",
+  "min": 4,
+  "max": 6
+}
