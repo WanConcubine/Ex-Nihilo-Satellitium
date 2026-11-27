@@ -635,7 +635,10 @@ public class CompressorBlockEntity extends BlockEntity implements MenuProvider, 
             return false;
         }
         if (slot >= INPUT_START) {
-            return CompressRecipes.ruleFor(stack) != null;
+            // Slots past the active input pages are the reserved gap before the
+            // output buffer; reject them so a hopper cannot park items in a page
+            // that is not live yet.
+            return slot < this.inputEnd() && CompressRecipes.ruleFor(stack) != null;
         }
         return switch (this.power) {
             case FUEL -> slot == FUEL_SLOT
