@@ -615,9 +615,9 @@ JEI 看不到，加一条转化要改 Java；`compost` 虽然数据驱动，但 
 - 锤子不是镐/锹：锤表内方块靠 `PlayerEvent.HarvestCheck` 标记为可收获、
   `BreakSpeed` 给 6.0 速度（接近经典锤的 0.75× 效率），否则 `playerDestroy` 的
   `canHarvestBlock` 闸门会让方块直接掉空。锤表外方块不加速。
-- **创造模式不经过 `BlockDropsEvent`**（`ServerPlayerGameMode.destroyBlock` 走
-  `removeBlock` 直接返回），所以另挂 `BlockEvent.BreakEvent` 给创造模式补掉落，
-  方便在创造测试世界里敲方块。生存模式仍只走 `BlockDropsEvent`，不会双掉。
+- **创造模式不经过 `BlockDropsEvent`**（`ServerPlayerGameMode.destroyBlock` 走 `removeBlock`
+  直接返回）。M3 时曾另挂 `BlockEvent.BreakEvent` 给创造模式补锤子掉落、方便测试；
+  2026-11-27 所有者要求创造模式不要再掉（和空手一致），该 hook 已删除，生存仍只走 `BlockDropsEvent`。
 - 尘土方块贴图用更浅的灰米色；原版 `gray_concrete_powder` 会和沙子视觉混淆。
 
 ## 16. M3 收尾：粘土 / 砂岩 / 熟蚕（2026-10-30）
@@ -2205,11 +2205,14 @@ T 形锤上不是像镐就是像砖头，是这次返工的主因。
   石头 / 平滑石头 → 圆石石子；花岗岩 / 闪长岩 / 安山岩及其磨制变种 → 同种石子；
   深板岩 / 深板岩圆石 / 磨制深板岩 → 深板岩石子。**不动**圆石→砂砾→沙子→尘土，
   否则经典链会断。锤表基线 69 → **80**、全开 120 → **131**。
-- **机器内容物（复核，未改）**：`MachineBlock.playerWillDestroy` 有 `Containers.dropContents`，
-  外面套着 `!player.isCreative()`；也就是说生存破坏会掉内容物，**创造模式故意不掉**——和工具不耗耐久、
-  种子/孢子不消耗一样，属于「创造模式不产生消耗/掉落杂物」的约定。一度删掉这个判断让创造也掉，
-  所有者反馈后回退：**保持生存掉、创造不掉**。（木桶 / 筛子没有这个判断，创造会掉内容物；
-  是否统一留给所有者决定。）
+- **机器内容物**：`MachineBlock.playerWillDestroy` 一直有 `Containers.dropContents`，但外面套了
+  `!player.isCreative()`，所以创造模式挖机器会吞掉内容物。按所有者「创造挖机器当然也要掉」的要求，
+  删掉创造判断：**生存和创造都掉**（机器本体仍按原版创造规则不掉）。木桶 / 筛子本来就不判断创造。
+- **锤 / 钩创造模式不掉落**：原版创造破坏没有掉落；主线曾用 `BlockEvent.BreakEvent` 给锤子补掉落
+  （方便测试），1.20.1 线则在 `BreakEvent` 里手动掉。按所有者要求改掉：
+  - 主线删除 `ToolEvents.onCreativeBreak`；
+  - 1.20.1 线在 `onBreak` 开头 `if (player.isCreative()) return;`，让原版创造破坏自己处理；
+  - 结果：创造模式拿锤子 / 钩子敲方块和空手一样，不掉东西、不连锁、不扣耐久。
 
 **验证**（两线 dev server + 临时 FakePlayer 探针命令，验完已删除）：
 
@@ -2218,7 +2221,9 @@ T 形锤上不是像镐就是像砖头，是这次返工的主因。
 - 孢子：草方块 → 菌丝（消耗 1）、泥土 → 菌丝、圆石 → `PASS` 不消耗。
 - 石头锤：`/exnihilo hammer` 11 个方块全部 `x4-4` 正确石子；圆石仍是 `gravel x1`、砂砾仍是 `sand x1`；
   自动锤放石头 → 槽里 4 个圆石石子。
-- 机器：FakePlayer 挖带铁锤 / 铁原矿 / 煤 / 钻石的燃料锤，**生存掉出全部四件、创造一件不掉**
-  （回退后复核）。
+- 机器：FakePlayer 挖带铁锤 / 铁原矿 / 煤 / 钻石的燃料锤，**生存和创造都掉出全部四件**
+  （创造下机器本体不掉，符合原版）。
+- 锤子：FakePlayer（GameType 真正切创造 / 生存）拿铁锤敲圆石 —— **创造零掉落，生存掉砂砾**；
+  钩子同一条 `BreakEvent` 分支在创造也零掉落。
 - 两线 `build`、纹理 / core / data / branch-sync / wiki 守卫通过。
 - **未验**：真实玩家右键（探针直接调 `Item#use` / `useOn`）、JEI 新增石子条目、瓷桶倒出后的镜头手感。

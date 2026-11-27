@@ -35,7 +35,7 @@ import net.minecraft.world.Containers;
  * power tier (electric / fuel) are fixed at registration.
  *
  * <p>Right-click opens the machine menu. Contents are dropped when the block is
- * broken outside creative, so a machine full of meshes is never lost.</p>
+ * broken, in creative too, so a machine full of meshes is never lost.</p>
  */
 public class MachineBlock extends BaseEntityBlock {
 
@@ -176,7 +176,7 @@ public class MachineBlock extends BaseEntityBlock {
     @Override
     public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state,
                                         final Player player) {
-        if (!level.isClientSide && !player.isCreative()
+        if (!level.isClientSide
                 && level.getBlockEntity(pos) instanceof MachineBlockEntity machine) {
             Containers.dropContents(level, pos, machine.getInventory());
         }

@@ -726,6 +726,7 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
 - `min` / `max`（可选，默认都是 1）是**包含端点**的掉落数量区间，均匀随机。
   上限 64；`min < 1` 或 `max < min` 的文件会警告并跳过。
 - **锤子只有左键（正常破坏）一条路径**，没有右键快捷方式（经典 Ex Nihilo 也没有）。
+  **创造模式不掉落**：创造破坏不触发 `BlockDropsEvent`，也不替换掉落（和空手一致）。
 - 当前基线 80 条（全开 131，见 `scripts/table-sizes.py`）：
   - 圆石→砂砾、砂砾→沙子、沙子→`exnihilosatellitium:dust`（各 1 个）；
   - 8 种砂岩（含红砂岩）→沙子 / 红沙（各 1 个）；

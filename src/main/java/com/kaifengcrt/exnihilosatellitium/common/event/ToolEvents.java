@@ -13,12 +13,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
 
 import java.util.List;
 
@@ -62,26 +60,6 @@ public final class ToolEvents {
             return;
         }
         event.setNewSpeed(Math.max(event.getNewSpeed(), HAMMER_SPEED));
-    }
-
-    /**
-     * Creative mode never reaches {@link BlockDropsEvent}, so drop the hammer
-     * result here instead. Classic Ex Nihilo also gave the result in creative,
-     * which keeps the tool testable in a creative test world.
-     */
-    @SubscribeEvent
-    public static void onCreativeBreak(final BlockEvent.BreakEvent event) {
-        final Player player = event.getPlayer();
-        if (!player.isCreative() || !(player.getMainHandItem().getItem() instanceof HammerTool)) {
-            return;
-        }
-        final HammerRecipes.Rule rule = HammerRecipes.ruleFor(event.getState());
-        if (rule == null || !(event.getLevel() instanceof ServerLevel level)) {
-            return;
-        }
-        for (final ItemStack result : HammerRolls.roll(event.getState(), 0, level.random)) {
-            Block.popResource(level, event.getPos(), result);
-        }
     }
 
     @SubscribeEvent
