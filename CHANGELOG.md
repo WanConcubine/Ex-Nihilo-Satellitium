@@ -28,10 +28,10 @@
 - **石头也能锤了**：石头 / 平滑石头 → 4 个圆石石子；花岗岩 / 闪长岩 / 安山岩（含磨制）→
   4 个同种石子；深板岩 / 深板岩圆石 / 磨制深板岩 → 4 个深板岩石子。
   圆石→砂砾、砂砾→沙子→尘土的经典链不变。锤表基线 80 / 全开 131。
-- **机器被挖掉不再吞内容物**：以前**创造模式**挖机器会把工具 / 输入 / 燃料 / 产物一起吞掉
-  （生存是掉的）；现在和木桶 / 筛子 / 箱子一致，创造也照常掉。
+- **机器内容物（复核，未改）**：生存挖掉会掉出工具 / 输入 / 燃料 / 产物；**创造模式不掉**
+  （代码里本来就有 `isCreative()` 判断，所有者确认保持原样）。
 - **验证**：两线 `build` + 守卫；临时 FakePlayer 探针实测瓷桶满桶倒出 / 半桶不放 / 对准容器不放、
-  草方块与泥土都变菌丝、11 条石子规则 + 自动锤、机器两种模式都掉内容物。
+  草方块与泥土都变菌丝、11 条石子规则 + 自动锤、机器内容物（生存掉 / 创造不掉）。
 
 ### English
 
@@ -64,12 +64,12 @@
   (polished included) → 4 matching pebbles; deepslate / cobbled deepslate / polished deepslate →
   4 deepslate pebbles. The classic cobblestone → gravel → sand → dust chain is unchanged.
   Hammer table: 80 baseline / 131 total.
-- **Machines no longer eat their contents when mined**: breaking one **in creative** used to void the
-  tool / input / fuel / output (survival already dropped them); it now drops them in both modes like
-  barrels, sieves and vanilla chests.
+- **Machine contents (reviewed, unchanged)**: breaking a machine in survival drops the tool / input /
+  fuel / output; **creative mode drops nothing** (the existing `isCreative()` check stays, as the
+  owner confirmed).
 - **Verified**: `build` plus the guards on both lines; temporary FakePlayer probes for bucket
   pour-out / partial / container refusal, grass and dirt spores, the 11 pebble rules plus the auto
-  hammer, and machine contents dropping in both modes.
+  hammer, and machine contents (survival drops, creative does not).
 
 ## 1.5.2 — 2026-11-26（燃料容器 / 液体燃料 / 自动输出配置）
 
