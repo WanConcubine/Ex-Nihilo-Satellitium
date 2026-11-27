@@ -40,6 +40,10 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 桶 18（全装）/ 16（缺 Thermal）。
 **下一步**：商店上传 → 一次性画面/手感验收 → P4 JEI 同步 → 修钴差异（见文末）。
 
+> 2026-11-27：主线新增**压缩机三件套**（内能 / 电动 / 光能，`compress/*.json` 4→1）。
+> 本线**尚未移植**；主线 `docs/DESIGN.md` §63 有实现记录，移植时注意本线没有 GUI layer，
+> 自动输出要接 `MachineOutputPanel`。
+
 ## 2026-11-27 平衡改动（未发版，与主线同步）
 
 - **蚕的钩表掉率 2% → 5%**（10 张 `crook/*.json`；骨钩 7.5%）。
