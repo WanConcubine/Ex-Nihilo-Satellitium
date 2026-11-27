@@ -16,11 +16,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Ancient Spores (古代孢子, M6): the in-world route to mycelium, and the mycelium
- * route to witch water. Right-click dirt to turn it into mycelium; right-click a
- * cow to turn it into a mooshroom (which drops mushrooms and can be milked).
+ * route to witch water. Right-click dirt or grass to turn it into mycelium;
+ * right-click a cow to turn it into a mooshroom (which drops mushrooms and can
+ * be milked).
  *
  * <p>Ancient Spores come from sieving sand, like the original 1/128 entry.</p>
  */
@@ -34,7 +36,8 @@ public class AncientSporesItem extends Item {
     public InteractionResult useOn(final UseOnContext context) {
         final Level level = context.getLevel();
         final BlockPos pos = context.getClickedPos();
-        if (!level.getBlockState(pos).is(Blocks.DIRT)) {
+        final BlockState clicked = level.getBlockState(pos);
+        if (!clicked.is(Blocks.DIRT) && !clicked.is(Blocks.GRASS_BLOCK)) {
             return InteractionResult.PASS;
         }
         final Player player = context.getPlayer();
