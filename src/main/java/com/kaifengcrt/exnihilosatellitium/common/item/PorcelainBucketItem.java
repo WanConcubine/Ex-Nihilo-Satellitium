@@ -16,12 +16,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlockContainer;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.fluids.FluidActionResult;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
 
 import java.util.List;
 
@@ -32,7 +36,9 @@ import java.util.List;
  * <p>The contents live in the {@code exnihilosatellitium:fluid_contents} data
  * component and the block capability ({@link PorcelainBucketFluidHandler}) lets
  * buckets, barrels and pipes fill or drain it. Right-clicking a fluid source
- * scoops 1000 mB while the bucket is empty.</p>
+ * scoops 1000 mB while the bucket is empty; a full bucket pours its source back
+ * into the world like a vanilla bucket. A partial bucket cannot place a source
+ * block and has to be drained into a container instead.</p>
  */
 public class PorcelainBucketItem extends Item {
 
@@ -72,8 +78,9 @@ public class PorcelainBucketItem extends Item {
     public InteractionResultHolder<ItemStack> use(final Level level, final Player player,
                                                   final InteractionHand hand) {
         final ItemStack stack = player.getItemInHand(hand);
-        if (!fluidOf(stack).isEmpty()) {
-            return InteractionResultHolder.pass(stack);
+        final FluidStack contents = fluidOf(stack);
+        if (!contents.isEmpty()) {
+            return emptyIntoWorld(level, player, hand, stack, contents);
         }
         final BlockHitResult hit = BucketItem.getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
         if (hit.getType() != HitResult.Type.BLOCK) {
@@ -98,6 +105,47 @@ public class PorcelainBucketItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
+    /**
+     * Pours the bucket out. A source block needs a whole bucket, so only a full
+     * 1000 mB can be placed; a partial bucket is left alone for the targeted
+     * block's own fluid handler (our barrels / crucibles, other mods' tanks).
+     */
+    private static InteractionResultHolder<ItemStack> emptyIntoWorld(final Level level, final Player player,
+                                                                     final InteractionHand hand, final ItemStack stack,
+                                                                     final FluidStack contents) {
+        if (contents.getAmount() < CAPACITY) {
+            return InteractionResultHolder.pass(stack);
+        }
+        final BlockHitResult hit = BucketItem.getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
+        if (hit.getType() != HitResult.Type.BLOCK) {
+            return InteractionResultHolder.pass(stack);
+        }
+        final BlockPos pos = hit.getBlockPos();
+        if (!level.mayInteract(player, pos)) {
+            return InteractionResultHolder.pass(stack);
+        }
+        final BlockState state = level.getBlockState(pos);
+        // Liquid containers (cauldrons) are filled at the clicked position; any
+        // other block with a fluid handler has already had its chance to take the
+        // fluid, so do not dump it next to the block when that handler refused it.
+        final boolean liquidContainer = state.getBlock() instanceof LiquidBlockContainer;
+        if (!liquidContainer && FluidUtil.getFluidHandler(level, pos, hit.getDirection()).isPresent()) {
+            return InteractionResultHolder.pass(stack);
+        }
+        final BlockPos target = state.canBeReplaced() || liquidContainer
+                ? pos
+                : pos.relative(hit.getDirection());
+        if (level.isClientSide) {
+            return InteractionResultHolder.success(stack);
+        }
+        final FluidActionResult result = FluidUtil.tryPlaceFluid(player, level, hand, target, stack, contents);
+        if (!result.isSuccess()) {
+            return InteractionResultHolder.pass(stack);
+        }
+        player.setItemInHand(hand, result.getResult());
+        return InteractionResultHolder.success(player.getItemInHand(hand));
+    }
+
     @Override
     public void appendHoverText(final ItemStack stack, final TooltipContext context,
                                 final List<Component> tooltip, final TooltipFlag flag) {
@@ -106,7 +154,5 @@ public class PorcelainBucketItem extends Item {
             tooltip.add(Component.translatable("item.exnihilosatellitium.porcelain_bucket.contents",
                     fluid.getHoverName(), fluid.getAmount()).withStyle(ChatFormatting.GRAY));
         }
-        tooltip.add(Component.translatable("item.exnihilosatellitium.porcelain_bucket.hint")
-                .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

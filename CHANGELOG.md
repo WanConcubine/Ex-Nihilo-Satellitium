@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布 — 2026-11-27（蚕掉率 / 侵染 30 秒 / 原生矿锤）
+## 未发布 — 2026-11-27（蚕 / 侵染 / 原生矿锤 / 瓷桶 / 孢子 / 石头锤 / 机器掉落）
 
 > 两线同步（主线 1.21.1 / 1.20.1）；尚未改版本号、未打 tag。
 
@@ -19,6 +19,19 @@
 - **验证**：两线 `build` 与纹理 / core / data / wiki / branch-sync 守卫通过；RCON 实测
   `/exnihilo hammer` 与自动锤（铁 5、锇 6、yellorite 4、磷灰石 6 个破碎矿）、侵染 600 tick 满进度、
   10 张钩表蚕 0.05。**手动左键手感与 JEI 新条目未目视。**
+
+**同日晚些的第二批**
+
+- **瓷桶能倒出来了**：装满 **1000 mB** 时右键方块会像水桶一样放出源方块；**不满 1000 mB** 时
+  不能放方块，只能倒进容器（木桶 / 坩埚 / 其它模组储罐）。工具提示里的「可装熔岩与巫水」删除。
+- **古代孢子**：右键**草方块**也能变菌丝（原来只认泥土）。
+- **石头也能锤了**：石头 / 平滑石头 → 4 个圆石石子；花岗岩 / 闪长岩 / 安山岩（含磨制）→
+  4 个同种石子；深板岩 / 深板岩圆石 / 磨制深板岩 → 4 个深板岩石子。
+  圆石→砂砾、砂砾→沙子→尘土的经典链不变。锤表基线 80 / 全开 131。
+- **机器被挖掉不再吞内容物**：以前**创造模式**挖机器会把工具 / 输入 / 燃料 / 产物一起吞掉
+  （生存是掉的）；现在和木桶 / 筛子 / 箱子一致，创造也照常掉。
+- **验证**：两线 `build` + 守卫；临时 FakePlayer 探针实测瓷桶满桶倒出 / 半桶不放 / 对准容器不放、
+  草方块与泥土都变菌丝、11 条石子规则 + 自动锤、机器两种模式都掉内容物。
 
 ### English
 
@@ -40,6 +53,23 @@
   RCON runs of `/exnihilo hammer` and of the auto hammer (iron 5, osmium 6, yellorite 4, apatite 6
   broken pieces), 600-tick full infestation, and 0.05 silkworm on all 10 crook tables.
   **Manual left-click feel and the new JEI rows were not inspected in game.**
+
+**Second batch, same day**
+
+- **The porcelain bucket can pour now**: with a full **1000 mB** it places a source block like a
+  vanilla bucket; with **less than 1000 mB** it cannot place a block and only drains into a container
+  (barrel, crucible, other mods' tanks). The "Holds lava and witch water" tooltip line is gone.
+- **Ancient spores** also turn **grass blocks** into mycelium (previously only dirt).
+- **Stone is hammerable**: stone / smooth stone → 4 cobblestone pebbles; granite / diorite / andesite
+  (polished included) → 4 matching pebbles; deepslate / cobbled deepslate / polished deepslate →
+  4 deepslate pebbles. The classic cobblestone → gravel → sand → dust chain is unchanged.
+  Hammer table: 80 baseline / 131 total.
+- **Machines no longer eat their contents when mined**: breaking one **in creative** used to void the
+  tool / input / fuel / output (survival already dropped them); it now drops them in both modes like
+  barrels, sieves and vanilla chests.
+- **Verified**: `build` plus the guards on both lines; temporary FakePlayer probes for bucket
+  pour-out / partial / container refusal, grass and dirt spores, the 11 pebble rules plus the auto
+  hammer, and machine contents dropping in both modes.
 
 ## 1.5.2 — 2026-11-26（燃料容器 / 液体燃料 / 自动输出配置）
 
