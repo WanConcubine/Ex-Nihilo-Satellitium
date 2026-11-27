@@ -72,6 +72,11 @@ public final class ToolEvents {
         if (player.level().isClientSide || !(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
+        if (player.isCreative()) {
+            // Vanilla creative breaks drop nothing; do not replace the drops (or
+            // chain-mine) just because the held tool is a hammer or a crook.
+            return;
+        }
         final ItemStack tool = player.getMainHandItem();
         final BlockPos pos = event.getPos();
         final BlockState state = event.getState();
