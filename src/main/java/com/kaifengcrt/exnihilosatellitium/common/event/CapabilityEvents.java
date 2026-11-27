@@ -6,6 +6,7 @@ import com.kaifengcrt.exnihilosatellitium.common.platform.Platform;
 import com.kaifengcrt.exnihilosatellitium.platform.barrel.BarrelItemHandler;
 import com.kaifengcrt.exnihilosatellitium.platform.machine.MachineEnergy;
 import com.kaifengcrt.exnihilosatellitium.platform.machine.MachineItemHandler;
+import com.kaifengcrt.exnihilosatellitium.platform.machine.CompressorItemHandler;
 import com.kaifengcrt.exnihilosatellitium.registry.ModBlockEntities;
 import com.kaifengcrt.exnihilosatellitium.registry.ModItems;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -40,6 +41,8 @@ public final class CapabilityEvents {
                 (machine, side) -> new MachineItemHandler(machine));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FUEL_MACHINE.get(),
                 (machine, side) -> new MachineItemHandler(machine));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.COMPRESSOR.get(),
+                (compressor, side) -> new CompressorItemHandler(compressor));
         // Only electric machines expose an energy buffer; fuel machines return null.
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.ELECTRIC_MACHINE.get(),
                 (machine, side) -> machine.getEnergyBuffer() == null
@@ -47,6 +50,9 @@ public final class CapabilityEvents {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.FUEL_MACHINE.get(),
                 (machine, side) -> machine.getEnergyBuffer() == null
                         ? null : new MachineEnergy(machine.getEnergyBuffer()));
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.COMPRESSOR.get(),
+                (compressor, side) -> compressor.getEnergyBuffer() == null
+                        ? null : new MachineEnergy(compressor.getEnergyBuffer()));
 
         // Optional DE hammers: hand their module host / OP storage to DE's own
         // capability tokens. The class lives in the optional `de` source set.

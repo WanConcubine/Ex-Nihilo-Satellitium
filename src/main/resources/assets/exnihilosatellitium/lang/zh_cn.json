@@ -405,5 +405,14 @@
   "exnihilosatellitium.config.machine.energy_capacity": "机器内部电量缓冲（FE）",
   "exnihilosatellitium.config.machine.burn_per_operation": "内能机器每次消耗的燃烧值",
   "exnihilosatellitium.config.ores.hide_unprovided": "隐藏没有模组提供的矿",
-  "exnihilosatellitium.config.ores.keep": "保留的矿 id 列表"
+  "exnihilosatellitium.config.ores.keep": "保留的矿 id 列表",
+  "block.exnihilosatellitium.electric_compressor": "电动压缩机",
+  "block.exnihilosatellitium.fuel_compressor": "内能压缩机",
+  "block.exnihilosatellitium.solar_compressor": "光能压缩机",
+  "gui.exnihilosatellitium.compressor.input": "输入",
+  "gui.exnihilosatellitium.compressor.output": "输出",
+  "gui.exnihilosatellitium.compressor.light": "光照：%s / 15",
+  "gui.exnihilosatellitium.status.too_dark": "光照不足",
+  "gui.exnihilosatellitium.slot.speed_2": "速度插件（上限 2）",
+  "gui.exnihilosatellitium.slot.capacity_4": "扩容插件（上限 4）"
 }

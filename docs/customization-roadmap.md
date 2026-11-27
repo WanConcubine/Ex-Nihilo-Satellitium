@@ -21,12 +21,17 @@
 | 桶转化 | ✅ | ✅ 脚本 API（两版） | ✅ 脚本 API（两版） |
 | 堆肥 | ✅ | ✅ 脚本 API + `ServerEvents.tags`（两版） | ✅ 脚本 API（两版） |
 | 坩埚熔点 / 热源 | ✅ | ✅ 脚本 API（两版） | ✅ 脚本 API（两版） |
+| 压缩机 `compress/`（2026-11-27） | ✅ JSON + `/reload` | ❌ | ❌ |
 | `#tag` 输入 | ✅ | ✅ 脚本与 JSON 都接受 | ✅ 脚本与 JSON 都接受 |
 | `mod` 条件 | ✅ | ✅ overlay 根级 `mod` 生效 | ✅ overlay 根级 `mod` 生效 |
 | 原版合成 / 熔炼 | 只能加，不能删 | ✅ add / remove | ✅ add / remove |
 | 注册新物品 / 方块 | ❌ | ✅（KJS 自己的内容） | ❌ |
 | 新增材料（`materials.json`） | ❌ | ❌ | ❌ |
 | 专用服客户端 JEI 同步 | ❌ | ❌ | ❌ |
+
+**2026-11-27 缺口：** 新增的 `compress/` 表（压缩机 4→1）目前只有数据包 JSON + reload，
+**没有**进 `TableId` / snapshot / `dump` / KubeJS / CraftTweaker / JEI；补齐时按七张表同样做
+add / remove / replace 与 fixture。在那之前不要在玩家文档里写“压缩机配方可用脚本改”。
 
 **结论：** 数据包、KubeJS、CraftTweaker 两版都有七张表入口
 （KJS：`SieveEvents` / `HammerEvents` / …；CT：`mods.exnihilosatellitium.Sieve` / …）；

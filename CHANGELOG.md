@@ -1,8 +1,8 @@
 # 更新记录
 
-## 未发布 — 2026-11-27（蚕 / 侵染 / 原生矿锤 / 瓷桶 / 孢子 / 石头锤 / 机器掉落）
+## 未发布 — 2026-11-27（蚕 / 侵染 / 原生矿锤 / 瓷桶 / 孢子 / 石头锤 / 机器掉落 / 压缩机）
 
-> 两线同步（主线 1.21.1 / 1.20.1）；尚未改版本号、未打 tag。
+> 前两批两线同步（主线 1.21.1 / 1.20.1）；压缩机三件套目前仅主线。尚未改版本号、未打 tag。
 
 ### 中文
 
@@ -34,6 +34,18 @@
 - **验证**：两线 `build` + 守卫；临时 FakePlayer 探针实测瓷桶满桶倒出 / 半桶不放 / 对准容器不放、
   草方块与泥土都变菌丝、11 条石子规则 + 自动锤、机器内容物（生存 / 创造都掉）、
   创造模式锤子敲方块零掉落。
+
+**压缩机三件套（同日，仅主线；1.20.1 待移植）**
+
+- **新增三台机器**：`fuel_compressor` / `electric_compressor` / `solar_compressor`。
+  把 4 个一组的碎料 / 石子压成对应方块（输入、输出各 6×4 格）。
+  - 内能：1 秒/次，燃料刻是内能筛/锤的 **1/8**，扩容最多 4（输入/输出各 5 页）。
+  - 电动：1 秒/次，FE/t 是电动筛/锤的 **1/8**，速度最多 2、扩容最多 8（9 页）。
+  - 光能：4 秒/次，机器上方亮度 **> 7** 才工作，不能放升级。
+- 三台都接自动输出配置；配方表 `data/<ns>/compress/*.json`（默认 83 条，4→1），`/reload` 重读。
+- 暂时没有 JEI 页面，也没接 KubeJS / CraftTweaker / `/exnihilo dump`（见路线图缺口）。
+- **验证**：RCON 实测功率（1 煤 2 次共 10 burn、500→450 FE / 50 FE 次）、光能明暗、5/9 页、
+  拆容量回收、自动输出；GUI / JEI / 真实右键未目视。
 
 ### English
 
@@ -74,6 +86,23 @@
 - **Verified**: `build` plus the guards on both lines; temporary FakePlayer probes for bucket
   pour-out / partial / container refusal, grass and dirt spores, the 11 pebble rules plus the auto
   hammer, machine contents (dropping in both modes), and a creative hammer break dropping nothing.
+
+**Compressor trio (same day)**
+
+- **Three new machines**: `fuel_compressor` / `electric_compressor` / `solar_compressor`.
+  They compress four matching pieces/pebbles into one block (6x4 input and 6x4 output buffers).
+  - Fuel: 1 s/operation, burn/tick is **1/8** of the fuel sieve/hammer, up to 4 capacity upgrades
+    (5 input pages and 5 output pages).
+  - Electric: 1 s/operation, FE/t is **1/8** of the electric sieve/hammer, up to 2 speed and
+    8 capacity upgrades (9 pages).
+  - Solar: 4 s/operation, needs light **> 7** above the block, accepts no upgrades.
+- All three support the auto-output drawer; recipes live in `data/<ns>/compress/*.json`
+  (83 default 4->1 rules) and reload with `/reload`.
+- No JEI category yet, and the table is not wired into KubeJS / CraftTweaker / `/exnihilo dump`
+  (tracked on the roadmap).
+- **Verified** with RCON: power draw (1 coal = 2 operations / 10 burn; 500 -> 450 FE, 50 FE each),
+  solar light cutoff, 5/9 pages, capacity-removal merge, auto output. GUI / JEI / real right-click
+  not inspected.
 
 ## 1.5.2 — 2026-11-26（燃料容器 / 液体燃料 / 自动输出配置）
 

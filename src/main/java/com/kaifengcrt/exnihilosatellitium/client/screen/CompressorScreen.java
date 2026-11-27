@@ -1,0 +1,223 @@
+package com.kaifengcrt.exnihilosatellitium.client.screen;
+
+import com.kaifengcrt.exnihilosatellitium.client.GuiLayers;
+import com.kaifengcrt.exnihilosatellitium.common.machine.compressor.CompressorBlockEntity;
+import com.kaifengcrt.exnihilosatellitium.common.machine.menu.CompressorMenu;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+
+/**
+ * Compressor screen: 6x4 input and output grids, a page selector, and a power
+ * gauge (FE / fuel / light) in the middle column.
+ *
+ * <p>Drawn with plain fills instead of a GUI texture: the grids are much taller
+ * than the M10 machine texture and every slot is the same vanilla 18x18 square,
+ * so a texture would only add maintenance. The auto-output drawer is the shared
+ * {@link MachineOutputScreen}.</p>
+ */
+public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
+
+    private static final int GAUGE_X = 84;
+    private static final int GAUGE_Y = 30;
+    private static final int GAUGE_W = 8;
+    private static final int GAUGE_H = 100;
+    private static final int PROGRESS_X = 8;
+    private static final int PROGRESS_Y = 138;
+    private static final int PROGRESS_W = 72;
+    private static final int PROGRESS_H = 4;
+    private static final int PAGE_PREV_X = 100;
+    private static final int PAGE_NEXT_X = 156;
+    private static final int PAGE_Y = 140;
+    private static final int PAGE_BUTTON_W = 12;
+    private static final int PAGE_BUTTON_H = 14;
+    private static final int TAB_Y = 110;
+
+    private Button prevPageButton;
+    private Button nextPageButton;
+
+    public CompressorScreen(final CompressorMenu menu, final Inventory playerInventory,
+                            final Component title) {
+        super(menu, playerInventory, title);
+        this.imageWidth = CompressorMenu.IMAGE_WIDTH;
+        this.imageHeight = CompressorMenu.IMAGE_HEIGHT;
+        this.titleLabelX = 8;
+        this.titleLabelY = 6;
+        this.inventoryLabelX = 8;
+        this.inventoryLabelY = 178;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.addRenderableWidget(new OutputConfigButton(
+                this.leftPos - OutputConfigButton.TAB_WIDTH, this.topPos + TAB_Y,
+                () -> this.menu.data().get(CompressorBlockEntity.DATA_AUTO_OUTPUT) != 0,
+                Component.translatable("gui.exnihilosatellitium.output.button"),
+                button -> this.openOutputConfig()));
+        this.prevPageButton = this.addRenderableWidget(Button
+                .builder(Component.literal("<"), button -> this.turnPage(-1))
+                .bounds(this.leftPos + PAGE_PREV_X, this.topPos + PAGE_Y,
+                        PAGE_BUTTON_W, PAGE_BUTTON_H)
+                .build());
+        this.prevPageButton.setTooltip(Tooltip.create(
+                Component.translatable("gui.exnihilosatellitium.page.prev")));
+        this.nextPageButton = this.addRenderableWidget(Button
+                .builder(Component.literal(">"), button -> this.turnPage(1))
+                .bounds(this.leftPos + PAGE_NEXT_X, this.topPos + PAGE_Y,
+                        PAGE_BUTTON_W, PAGE_BUTTON_H)
+                .build());
+        this.nextPageButton.setTooltip(Tooltip.create(
+                Component.translatable("gui.exnihilosatellitium.page.next")));
+    }
+
+    private void turnPage(final int delta) {
+        final int target = this.menu.page() + delta;
+        if (target < 0 || target >= this.menu.pages()) {
+            return;
+        }
+        this.menu.setPage(target);
+        if (this.minecraft != null && this.minecraft.gameMode != null) {
+            this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, target);
+        }
+    }
+
+    private void openOutputConfig() {
+        final CompressorBlockEntity compressor = this.menu.owner();
+        if (compressor != null) {
+            final Direction facing = this.minecraft.player != null
+                    ? this.minecraft.player.getDirection() : Direction.NORTH;
+            GuiLayers.push(this.minecraft, new MachineOutputScreen(this.menu.data(),
+                    compressor.getBlockPos(), facing, this.imageWidth, this.imageHeight));
+        }
+    }
+
+    @Override
+    protected void renderBg(final GuiGraphics graphics, final float partialTick,
+                            final int mouseX, final int mouseY) {
+        drawPanel(graphics);
+        // Slot backgrounds are normally part of the GUI texture; draw them here.
+        for (final Slot slot : this.menu.slots) {
+            drawSlot(graphics, this.leftPos + slot.x - 1, this.topPos + slot.y - 1);
+        }
+        this.drawGauge(graphics);
+        this.drawProgress(graphics);
+        if (this.menu.pages() > 1) {
+            graphics.drawCenteredString(this.font,
+                    Component.translatable("gui.exnihilosatellitium.page.label",
+                            this.menu.page() + 1, this.menu.pages()),
+                    this.leftPos + (PAGE_PREV_X + PAGE_BUTTON_W + PAGE_NEXT_X) / 2,
+                    this.topPos + PAGE_Y + 3, 0x404040);
+        }
+        this.drawLabels(graphics);
+    }
+
+    private void drawLabels(final GuiGraphics graphics) {
+        graphics.drawCenteredString(this.font,
+                Component.translatable("gui.exnihilosatellitium.compressor.input"),
+                this.leftPos + CompressorMenu.INPUT_X + 36,
+                this.topPos + 16, 0x404040);
+        graphics.drawCenteredString(this.font,
+                Component.translatable("gui.exnihilosatellitium.compressor.output"),
+                this.leftPos + CompressorMenu.OUTPUT_X + 36,
+                this.topPos + 16, 0x404040);
+        final int status = this.menu.data().get(CompressorBlockEntity.DATA_STATUS);
+        final Component text = switch (status) {
+            case CompressorBlockEntity.STATUS_NO_INPUT ->
+                    Component.translatable("gui.exnihilosatellitium.status.no_input");
+            case CompressorBlockEntity.STATUS_OUTPUT_FULL ->
+                    Component.translatable("gui.exnihilosatellitium.status.output_full");
+            case CompressorBlockEntity.STATUS_NO_ENERGY ->
+                    Component.translatable("gui.exnihilosatellitium.status.no_energy");
+            case CompressorBlockEntity.STATUS_NO_FUEL ->
+                    Component.translatable("gui.exnihilosatellitium.status.no_fuel");
+            case CompressorBlockEntity.STATUS_TOO_DARK ->
+                    Component.translatable("gui.exnihilosatellitium.status.too_dark");
+            default -> Component.translatable("gui.exnihilosatellitium.status.running");
+        };
+        graphics.drawString(this.font, text, this.leftPos + 8, this.topPos + 148,
+                status == CompressorBlockEntity.STATUS_RUNNING ? 0xFF2E7D32 : 0xFFB3261E,
+                false);
+    }
+
+    private void drawPanel(final GuiGraphics graphics) {
+        final int x0 = this.leftPos;
+        final int y0 = this.topPos;
+        final int x1 = x0 + this.imageWidth;
+        final int y1 = y0 + this.imageHeight;
+        graphics.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, 0xFF000000);
+        graphics.fill(x0, y0, x1, y1, 0xFFC6C6C6);
+        graphics.fill(x0, y0, x1 - 1, y0 + 1, 0xFFFFFFFF);
+        graphics.fill(x0, y0, x0 + 1, y1 - 1, 0xFFFFFFFF);
+        graphics.fill(x0 + 1, y1 - 1, x1, y1, 0xFF555555);
+        graphics.fill(x1 - 1, y0 + 1, x1, y1, 0xFF555555);
+    }
+
+    private void drawSlot(final GuiGraphics graphics, final int x, final int y) {
+        graphics.fill(x, y, x + 18, y + 18, 0xFF373737);
+        graphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
+        graphics.fill(x + 1, y + 1, x + 17, y + 2, 0xFFFFFFFF);
+        graphics.fill(x + 1, y + 1, x + 2, y + 17, 0xFFFFFFFF);
+    }
+
+    private void drawGauge(final GuiGraphics graphics) {
+        final int x = this.leftPos + GAUGE_X;
+        final int y = this.topPos + GAUGE_Y;
+        graphics.fill(x - 1, y - 1, x + GAUGE_W + 1, y + GAUGE_H + 1, 0xFF373737);
+        graphics.fill(x, y, x + GAUGE_W, y + GAUGE_H, 0xFF5A5A5A);
+        final int max = Math.max(1, this.menu.data().get(CompressorBlockEntity.DATA_POWER_MAX));
+        final int value = Math.max(0, Math.min(max, this.menu.data().get(CompressorBlockEntity.DATA_POWER)));
+        final int filled = value * GAUGE_H / max;
+        final int color = switch (this.menu.power()) {
+            case ELECTRIC -> 0xFF3D7BD9;
+            case FUEL -> 0xFFD97B2E;
+            case SOLAR -> value >= 8 ? 0xFFE8C34A : 0xFF8A5A3A;
+        };
+        if (filled > 0) {
+            graphics.fill(x, y + GAUGE_H - filled, x + GAUGE_W, y + GAUGE_H, color);
+        }
+    }
+
+    private void drawProgress(final GuiGraphics graphics) {
+        final int ticks = Math.max(1, this.menu.data().get(CompressorBlockEntity.DATA_TICKS));
+        final int work = this.menu.data().get(CompressorBlockEntity.DATA_WORK);
+        final int x = this.leftPos + PROGRESS_X;
+        final int y = this.topPos + PROGRESS_Y;
+        graphics.fill(x, y, x + PROGRESS_W, y + PROGRESS_H, 0xFF5A5A5A);
+        final int filled = Math.min(PROGRESS_W, work * PROGRESS_W / ticks);
+        if (filled > 0) {
+            graphics.fill(x, y, x + filled, y + PROGRESS_H, 0xFF2E7D32);
+        }
+    }
+
+    @Override
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY,
+                       final float partialTick) {
+        final boolean paged = this.menu.pages() > 1;
+        this.prevPageButton.visible = paged;
+        this.nextPageButton.visible = paged;
+        this.prevPageButton.active = paged && this.menu.page() > 0;
+        this.nextPageButton.active = paged && this.menu.page() < this.menu.pages() - 1;
+        super.render(graphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(graphics, mouseX, mouseY);
+        if (this.isHovering(GAUGE_X, GAUGE_Y, GAUGE_W, GAUGE_H, mouseX, mouseY)) {
+            final Component hint = switch (this.menu.power()) {
+                case ELECTRIC -> Component.translatable("gui.exnihilosatellitium.energy",
+                        this.menu.data().get(CompressorBlockEntity.DATA_POWER),
+                        this.menu.data().get(CompressorBlockEntity.DATA_POWER_MAX));
+                case FUEL -> Component.translatable("gui.exnihilosatellitium.burn",
+                        this.menu.data().get(CompressorBlockEntity.DATA_POWER),
+                        this.menu.data().get(CompressorBlockEntity.DATA_POWER_MAX));
+                case SOLAR -> Component.translatable("gui.exnihilosatellitium.compressor.light",
+                        this.menu.data().get(CompressorBlockEntity.DATA_LIGHT));
+            };
+            graphics.renderTooltip(this.font, hint, mouseX, mouseY);
+        }
+    }
+
+}

@@ -3,6 +3,9 @@
     "exnihilosatellitium:electric_sieve",
     "exnihilosatellitium:electric_hammer",
     "exnihilosatellitium:fuel_sieve",
-    "exnihilosatellitium:fuel_hammer"
+    "exnihilosatellitium:fuel_hammer",
+    "exnihilosatellitium:electric_compressor",
+    "exnihilosatellitium:fuel_compressor",
+    "exnihilosatellitium:solar_compressor"
   ]
 }

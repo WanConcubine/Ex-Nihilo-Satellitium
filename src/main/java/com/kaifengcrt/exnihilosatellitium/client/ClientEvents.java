@@ -13,6 +13,7 @@ import com.kaifengcrt.exnihilosatellitium.registry.ModItems;
 import com.kaifengcrt.exnihilosatellitium.registry.ModMenuTypes;
 import com.kaifengcrt.exnihilosatellitium.client.screen.ElectricMachineScreen;
 import com.kaifengcrt.exnihilosatellitium.client.screen.FuelMachineScreen;
+import com.kaifengcrt.exnihilosatellitium.client.screen.CompressorScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -50,6 +51,7 @@ public final class ClientEvents {
     public static void registerScreens(final net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
         event.register(ModMenuTypes.ELECTRIC_MACHINE.get(), ElectricMachineScreen::new);
         event.register(ModMenuTypes.FUEL_MACHINE.get(), FuelMachineScreen::new);
+        event.register(ModMenuTypes.COMPRESSOR.get(), CompressorScreen::new);
     }
 
     /** Item model predicate: the porcelain bucket switches to the filled model. */

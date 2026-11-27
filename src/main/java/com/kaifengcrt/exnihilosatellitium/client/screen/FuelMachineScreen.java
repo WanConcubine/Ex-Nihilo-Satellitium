@@ -70,7 +70,8 @@ public class FuelMachineScreen extends AbstractContainerScreen<FuelMachineMenu> 
             final Direction facing = this.minecraft.player != null
                     ? this.minecraft.player.getDirection() : Direction.NORTH;
             GuiLayers.push(this.minecraft,
-                    new MachineOutputScreen(this.menu, machine.getBlockPos(), facing));
+                    new MachineOutputScreen(this.menu.data(), machine.getBlockPos(), facing,
+                            this.imageWidth, this.imageHeight));
         }
     }
 

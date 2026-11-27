@@ -28,6 +28,7 @@ from pathlib import Path
 TABLES = (
     ("sieve", "筛表"),
     ("hammer", "锤表"),
+    ("compress", "压缩表"),
     ("crook", "钩表"),
     ("barrel", "桶表"),
     ("crucible_melt", "熔点"),

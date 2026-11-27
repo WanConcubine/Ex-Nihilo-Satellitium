@@ -405,5 +405,14 @@
   "exnihilosatellitium.config.machine.energy_capacity": "Machine energy buffer (FE)",
   "exnihilosatellitium.config.machine.burn_per_operation": "Burn value per operation",
   "exnihilosatellitium.config.ores.hide_unprovided": "Hide ores no mod supplies",
-  "exnihilosatellitium.config.ores.keep": "Ore keep list"
+  "exnihilosatellitium.config.ores.keep": "Ore keep list",
+  "block.exnihilosatellitium.electric_compressor": "Electric Compressor",
+  "block.exnihilosatellitium.fuel_compressor": "Fuel Compressor",
+  "block.exnihilosatellitium.solar_compressor": "Solar Compressor",
+  "gui.exnihilosatellitium.compressor.input": "Input",
+  "gui.exnihilosatellitium.compressor.output": "Output",
+  "gui.exnihilosatellitium.compressor.light": "Light: %s / 15",
+  "gui.exnihilosatellitium.status.too_dark": "Too dark",
+  "gui.exnihilosatellitium.slot.speed_2": "Speed upgrade (max 2)",
+  "gui.exnihilosatellitium.slot.capacity_4": "Capacity upgrade (max 4)"
 }

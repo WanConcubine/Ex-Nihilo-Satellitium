@@ -3,6 +3,7 @@ package com.kaifengcrt.exnihilosatellitium.registry;
 import com.kaifengcrt.exnihilosatellitium.ExNihiloSatellitium;
 import com.kaifengcrt.exnihilosatellitium.common.machine.menu.ElectricMachineMenu;
 import com.kaifengcrt.exnihilosatellitium.common.machine.menu.FuelMachineMenu;
+import com.kaifengcrt.exnihilosatellitium.common.machine.menu.CompressorMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
@@ -23,6 +24,10 @@ public final class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<FuelMachineMenu>> FUEL_MACHINE =
             MENUS.register("fuel_machine",
                     () -> IMenuTypeExtension.create(FuelMachineMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<CompressorMenu>> COMPRESSOR =
+            MENUS.register("compressor",
+                    () -> IMenuTypeExtension.create(CompressorMenu::new));
 
     private ModMenuTypes() {
     }

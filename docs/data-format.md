@@ -1118,6 +1118,54 @@ data merge block 0 120 0 {AutoOutput:0b}
 | `ItemHandler.BLOCK` | 输入/工具/插件格可插，输出活动页只抽不放（槽数随扩容变化） | 同左（固定 1 页 12 格只抽不放） |
 | `EnergyStorage.BLOCK` | `MachineEnergy`（只进不出） | `null`（没有能力） |
 
+## 15b. 压缩机三件套（2026-11-27，主线；1.20.1 待移植）
+
+三台机器共用一套逻辑：`fuel_compressor` / `electric_compressor` / `solar_compressor`。
+
+### 配方表 `compress/`
+
+**路径**：`data/<namespace>/compress/*.json`，一个文件一条规则。
+
+```json
+{
+  "input": "exnihilosatellitium:iron_broken",
+  "result": "exnihilosatellitium:iron_ore_gravel"
+}
+```
+
+- 机器固定**消耗 4 个 `input`、产出 1 个 `result`**（4→1），输入可以分散在多个槽里。
+- `input` 可以是物品 id 或 `#物品标签`；`mod` 根字段为真时整份文件只在模组在场时生效
+  （宝石材料就是这么门控的）。
+- `/reload` 重读；标签在 `TagsUpdatedEvent` 后再展开一次。
+- **注意**：这张表目前是独立 reload，**不**在 `TableId` / `/exnihilo dump` / snapshot /
+  KubeJS / CraftTweaker / JEI 里（见 [customization-roadmap.md](customization-roadmap.md)）。
+
+### 槽位与 NBT
+
+| 槽 | 物理索引 | 说明 |
+|---|---|---|
+| 燃料 | `0` | 仅内能压缩机；规则同内能机器（物品 / 可烧液体容器） |
+| 速度 | `1` | 仅电动压缩机；最多 2 个 |
+| 扩容 | `2` | 内能最多 4、电动最多 8；每件给输入/输出**各** +1 页 |
+| 输入页 | `3 + page*24 .. +24` | 6 行 × 4 列 |
+| 输出页 | `219 + page*24 .. +24` | 6 行 × 4 列；`219 = 3 + 24*9` |
+
+- NBT：`Items` 的 `Slot` 是 **short**（435 个物理槽超出 byte），`Work` / `Active` /
+  `BurnMilli`（燃料，1/1000 tick）/ `BurnTotalMilli` / `EnergyDebt` / `AutoOutput` /
+  `OutputMask` / `Energy`（仅电动）。
+- 页只是 GUI 视图：管道 / 漏斗 / 自动输出看到的是全部活动页的平铺列表
+  （`CompressorItemHandler#getSlots()` = `outputEnd`）。
+- 拆扩容：高页物品先并回活动页，放不下才掉在机器上方。
+- 自动输出与 M10 共用 `AutoOutputHost` / `MachineOutputScreen` / 同一个网络包。
+
+### 工作参数
+
+| 机器 | 每次 | 能耗 | 升级 |
+|---|---:|---|---|
+| 内能 | 20 tick（1 秒） | 燃料刻 = 内能筛/锤的 1/8（默认 0.25 burn/t，煤约 320 次） | 扩容 ×4 |
+| 电动 | 20 tick（1 秒） | FE/t = 电动筛/锤的 1/8（默认 2.5 FE/t，50 FE/次） | 速度 ×2、扩容 ×8 |
+| 光能 | 80 tick（4 秒） | 无 | 无；需要机器上方亮度 **> 7** |
+
 ## 16. 版本相关的数据目录（P2，2026-11-01）
 
 自定义表（`sieve/` `hammer/` `crook/` `barrel/` `compost/` `crucible_melt/` `crucible_heat/`）

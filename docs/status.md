@@ -30,7 +30,7 @@ worktree `../Ex-Nihilo-Satellitium-1.20.1`）；M1–M10、datagen、三路径 P
   ER 的 yellorite 矿只标在 `ores/yellorite`（石制变种另被标进 `ores/uranium`，1.20.1 的深板岩
   变种没打任何标签），所以另用 `yellorium_ore_natural_yellorite.json` 读别名标签，并用两条具体规则
   （`bigreactors_yellorite_ore` / `bigreactors_deepslate_yellorite_ore`）固定为 `yellorium_broken`。
-- **表尺**：锤表基线 **69**、全开 **120**（筛 / 钩 / 桶 / 堆肥 / 坩埚不变）。
+- **表尺**：见下方「表尺」（随后加入石头规则后锤表为 **80 / 131**）。
 - **守卫**：`check-branch-sync.py` 现在把 `#c:` / `#forge:` 归一后比较（原来靠两条通配 ALLOW
   掩盖，也会盖住 `c:strings` / `forge:string` 这种名字差异）；1.20.1 线的数据已同步。
 - **验证**：见下方验证表（RCON 实测原矿掉落 4–6、侵染 600 tick 成熟、钩表 5 %）。
@@ -50,6 +50,31 @@ worktree `../Ex-Nihilo-Satellitium-1.20.1`）；M1–M10、datagen、三路径 P
   不替换掉落」，所以在创造里用锤子 / 钩子敲方块和空手一样，不掉东西。
 - **表尺**：锤表基线 **80**、全开 **131**（+11 条石子规则）。
 
+## 2026-11-27 压缩机三件套（未发版，**主线；1.20.1 待移植**）
+
+新增三台 4→1 压缩机（`fuel_compressor` / `electric_compressor` / `solar_compressor`），
+共用 `CompressorBlock` + `CompressorBlockEntity` + `CompressorMenu` / `CompressorScreen`：
+
+- **形状**：输入 / 输出各 **6 行 × 4 列 = 24 格**；每个扩容升级给**输入和输出各加一页**。
+  - 内能：扩容上限 **4**（5 页），燃料刻消耗是内能筛/锤的 **1/8**，每次 **1 秒**（20 tick）。
+  - 电动：速度上限 **2**、扩容量上限 **8**（9 页），FE/t 是电动筛/锤的 **1/8**，每次 **1 秒**。
+  - 光能：**亮度 > 7** 才工作，每次 **4 秒**（80 tick），**不能放任何升级**。
+  - 三台都接自动输出配置（复用 `MachineOutputScreen`，`AutoOutputHost` 接口）。
+- **配方表**：`data/<ns>/compress/*.json`（`input` → `result`，机器固定消耗 4 个、产出 1 个），
+  默认 **83 条**：26 种材料的破碎/粉碎/粉末 → 对应矿砾/矿砂/矿尘，加 5 种石子 → 对应方块。
+  宝石条目按支持模组 `mod` 门控。`/reload` 重读。
+  **暂未接入** `TableId` / `/exnihilo dump` / snapshot / KubeJS / CraftTweaker / JEI（见
+  [customization-roadmap.md](customization-roadmap.md) 的缺口记录）。
+- **实现**：`common/compress/CompressRecipes`（独立 reload）、`common/machine/compressor/`（power / block /
+  BE / 输入输出页）、`platform/machine/CompressorItemHandler`、`CompressorMenu` / `CompressorScreen`、
+  共享 `AutoOutputHost` + 泛化后的 `MachineOutputScreen`。GUI 用纯绘制（没有新 GUI 贴图），
+  方块模型复用机器压机几何 + 3 张新侧面纹理和一张压盘顶面。
+- **验证**（RCON + 临时手动 tick 命令，验完已删）：内能 8 破碎 → 2 矿砾、1 煤耗 5 burn（2 次共 10）；
+  电动 500 FE 起 1 次后 450（50 FE/次，20/8×20）；光能露天 4 破碎 → 1 矿砾、盖住后不工作；
+  5 页（4 扩容）/ 9 页（8 扩容）的输入页可工作；拆扩容量时高页物品并回当前页（槽 411 → 219）；
+  自动输出把产物推进下方箱子；三台都能正常加载（本机 Mek+ER 为 `[compress] 59`，全开理论 83）。
+  **GUI 画面 / JEI / 真实玩家右键未目视。**
+
 ## 表尺（唯一出处）
 
 2026-11-27 重算（锤表），其余 2026-11-14；口径写在 `scripts/table-sizes.py` 头部；加条目 / 改门控后重跑它，别手算。
@@ -59,12 +84,13 @@ worktree `../Ex-Nihilo-Satellitium-1.20.1`）；M1–M10、datagen、三路径 P
 |---|---:|---:|---|
 | 筛表 | 119 | 116 | 热力 +18、ER +9、AE2 +4、Mekanism +3、末影接口 +1、龙之进化 +1；匠魂 +4（1.20.1 +12）、工匠巧思 +1；BambooMod 仅 1.20.1 +19 |
 | 锤表 | 80 | 80 | 热力 +24、ER +15、Mekanism +4、工匠巧思 +4、龙之进化 +4 |
+| 压缩表 | 47 | 47 | 热力 +18、ER +9、Mekanism +3、工匠巧思 +3、龙之进化 +3；全开 83 |
 | 钩表 | 10 | 10 | — |
 | 桶表 | 16 | 16 | 热力 +2（狂风 / 暴雪人偶） |
 | 堆肥 | 67（含 12 个标签） | 67 | — |
 | 坩埚 | 39 熔点 / 9 热源 | 39 / 9 | — |
 
-「全开」= 基线 + 全部增量：筛表 160 / 184，锤表 131 / 131。这是理论值；热力的增量只在装了
+「全开」= 基线 + 全部增量：筛表 160 / 184，锤表 131 / 131，压缩表 83 / 83。这是理论值；热力的增量只在装了
 Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线算。
 
 ## 1.5.0（2026-11-13）
@@ -375,6 +401,7 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 | 锤 / 钩 | ⚠️ | 6 基础锤 / 2 钩、左键唯一路径、耐久与 4–6 掉落逻辑就位；手感与 JEI 未验 |
 | 锤原生矿（2026-11-27） | ✅ / ⚠️ | 两线 RCON：`/exnihilo hammer` 对 `minecraft:iron_ore` / `deepslate_gold_ore` / `nether_gold_ore` / `mekanism:osmium_ore` / `fluorite_ore` / `bigreactors:yellorite(+deepslate)` / Thermal·IE·Create·匠魂·TiT 各种原生矿都给出 4–6 破碎矿；自动锤实跑铁 5 / 锇 6 / yellorite 4 / 磷灰石 6；本模组矿砾 / 矿砂 / 矿尘规则不变。1.21.1 `[hammer] 88`（Mek+ER）、1.20.1 `-PtechMods` `[hammer] 144`；**手动左键手感和 JEI 未目视** |
 | 石头锤 / 瓷桶 / 孢子 / 机器内容物（2026-11-27） | ✅ / ⚠️ | 两线 RCON + 临时 FakePlayer：石头 / 平滑石头 / 三种石头（含磨制）/ 深板岩三种 → `x4-4` 对应石子，自动锤石头出 4 圆石石子，圆石→砂砾、砂砾→沙子不变；瓷桶 1000 mB 右键石头把熔岩放成源方块并清空，500 mB 不放，对准石桶不放（留给容器交互）；古代孢子右键草方块 / 泥土 → 菌丝，圆石 PASS；机器内容物：生存 / 创造都掉（创造原来是跳过的）；创造模式用锤子 / 钩子敲方块不掉落（与空手一致）。**JEI 新条目、真实玩家右键未目视** |
+| 压缩机三件套（2026-11-27） | ✅ / ⚠️ | RCON：内能 8 破碎 → 2 矿砾（1 煤 2 次共 10 burn）、电动 500→450 FE（50 FE/次）、光能露天工作 / 盖住不工作；输入页 1..9（容量）可工作；拆容量后高页物品并回（槽 411→219）；自动输出推进下方箱子；`[compress] 83`。**GUI / JEI / 真实右键未目视** |
 | 材质锤（主线） | ⚠️ | 9 把金属锤：`build` + 纹理 / 数据 / 核心守卫通过（当前数字见上方守卫行）；RCON `summon item` 9/9 注册且名字正确；**未进游戏**验合成、耐久、JEI |
 | DE 锤（主线） | ✅ | `wyvern_hammer` / `draconic_hammer` / `chaotic_hammer`：真装 DE 3.1.4.633 后三把注册；模块 GUI / 能量模块可用；手锤与自动锤均 256/次扣电、空电停机；作者实机确认。聚合实际合成 / AOE / JEI 未目视 |
 | 材质锤（1.20.1） | ⚠️ | +3 把 Bamboo 宝石锤（2048，条件注册）：`build` + 分支纹理守卫通过（316 模型 / 214 纹理）；`-PtechMods` 真装 BambooMod 后 RCON `summon item` 樱/枫/银杏 + 锡/铜/铂 全部注册；未验合成 / 耐久 / JEI |
@@ -441,7 +468,9 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
    M8 月光魔法联动占位。
 8. **更多 supported mods**：AE2 充能赛特斯 / 天石粉（若所有者要）、TiT 其它矿（锆/锆石）、
    IE 1.21.1、其它科技模组；按 [data-format.md](data-format.md) §8 加候选/补丁（只接基础资源）。
-9. **修 1.20.1 分支筛表钴差异**：沙/砂砾/尘土各缺 1 条 1/64（基表 116 vs 119），
+9. **把压缩机三件套移植到 1.20.1**：方块 / BE / 菜单 / 屏幕 / 自动输出面板 / 数据表 / 文档；
+   分支没有 GUI-layer，屏幕要接 `MachineOutputPanel`。
+10. **修 1.20.1 分支筛表钴差异**：沙/砂砾/尘土各缺 1 条 1/64（基表 116 vs 119），
    决定是补生成器还是手工对齐。
 
 ## 已拍板的决策

@@ -43,15 +43,16 @@ public final class ModNetwork {
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (!(player.level().getBlockEntity(payload.pos()) instanceof MachineBlockEntity machine)) {
+            if (!(player.level().getBlockEntity(payload.pos())
+                    instanceof com.kaifengcrt.exnihilosatellitium.common.machine.AutoOutputHost host)) {
                 return;
             }
             // Same 8 block reach as the open GUI; a stale screen cannot reconfigure
             // a machine the player already walked away from.
-            if (!machine.stillValid(player)) {
+            if (!host.stillValid(player)) {
                 return;
             }
-            machine.setOutputConfig(payload.mask(), payload.autoOutput());
+            host.setOutputConfig(payload.mask(), payload.autoOutput());
         });
     }
 

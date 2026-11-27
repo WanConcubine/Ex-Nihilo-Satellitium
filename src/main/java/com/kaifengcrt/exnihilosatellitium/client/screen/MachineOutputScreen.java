@@ -1,7 +1,6 @@
 package com.kaifengcrt.exnihilosatellitium.client.screen;
 
 import com.kaifengcrt.exnihilosatellitium.common.machine.blockentity.MachineBlockEntity;
-import com.kaifengcrt.exnihilosatellitium.common.machine.menu.AbstractMachineMenu;
 import com.kaifengcrt.exnihilosatellitium.common.network.MachineOutputPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,6 +10,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -39,14 +39,14 @@ public class MachineOutputScreen extends Screen {
 
     private static final int PANEL_WIDTH = 132;
     private static final int PANEL_HEIGHT = 168;
-    private static final int GUI_WIDTH = 176;
-    private static final int GUI_HEIGHT = 186;
     private static final int FACE_WIDTH = 58;
     private static final int FACE_HEIGHT = 18;
 
-    private final AbstractMachineMenu menu;
+    private final ContainerData data;
     private final BlockPos pos;
     private final Direction front;
+    private final int guiWidth;
+    private final int guiHeight;
     private final Direction[] faces = new Direction[6];
     private final Map<Direction, Button> faceButtons = new EnumMap<>(Direction.class);
 
@@ -60,12 +60,14 @@ public class MachineOutputScreen extends Screen {
     private int syncedMask = Integer.MIN_VALUE;
     private boolean syncedAuto;
 
-    public MachineOutputScreen(final AbstractMachineMenu menu, final BlockPos pos,
-                               final Direction front) {
+    public MachineOutputScreen(final ContainerData data, final BlockPos pos,
+                               final Direction front, final int guiWidth, final int guiHeight) {
         super(Component.translatable("gui.exnihilosatellitium.output.title"));
-        this.menu = menu;
+        this.data = data;
         this.pos = pos;
         this.front = front;
+        this.guiWidth = guiWidth;
+        this.guiHeight = guiHeight;
         // three pairs: vertical, depth, lateral
         this.faces[0] = Direction.UP;
         this.faces[1] = Direction.DOWN;
@@ -77,13 +79,13 @@ public class MachineOutputScreen extends Screen {
 
     @Override
     protected void init() {
-        final int guiLeft = (this.width - GUI_WIDTH) / 2;
-        final int guiTop = (this.height - GUI_HEIGHT) / 2;
+        final int guiLeft = (this.width - this.guiWidth) / 2;
+        final int guiTop = (this.height - this.guiHeight) / 2;
         this.left = Math.max(2, guiLeft - PANEL_WIDTH);
         this.top = Math.max(2, Math.min(guiTop + 9, this.height - PANEL_HEIGHT - 4));
 
-        this.localMask = this.menu.data().get(MachineBlockEntity.DATA_OUTPUT_MASK);
-        this.localAuto = this.menu.data().get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0;
+        this.localMask = this.data.get(MachineBlockEntity.DATA_OUTPUT_MASK);
+        this.localAuto = this.data.get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0;
         this.syncedMask = this.localMask;
         this.syncedAuto = this.localAuto;
         this.faceButtons.clear();
@@ -119,8 +121,8 @@ public class MachineOutputScreen extends Screen {
     public void tick() {
         // Only adopt server values when they actually changed; this keeps an
         // optimistic click alive until the server round-trip lands.
-        final int serverMask = this.menu.data().get(MachineBlockEntity.DATA_OUTPUT_MASK);
-        final boolean serverAuto = this.menu.data().get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0;
+        final int serverMask = this.data.get(MachineBlockEntity.DATA_OUTPUT_MASK);
+        final boolean serverAuto = this.data.get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0;
         if (serverMask != this.syncedMask || serverAuto != this.syncedAuto) {
             this.syncedMask = serverMask;
             this.syncedAuto = serverAuto;

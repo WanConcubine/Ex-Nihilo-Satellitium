@@ -2227,3 +2227,37 @@ T 形锤上不是像镐就是像砖头，是这次返工的主因。
   钩子同一条 `BreakEvent` 分支在创造也零掉落。
 - 两线 `build`、纹理 / core / data / branch-sync / wiki 守卫通过。
 - **未验**：真实玩家右键（探针直接调 `Item#use` / `useOn`）、JEI 新增石子条目、瓷桶倒出后的镜头手感。
+
+## 63. 压缩机三件套（2026-11-27，主线）
+
+**为什么**：M10 的机器能自动筛 / 锤，但「4 个碎料 / 石子 → 1 个方块」这一步还得手合成；
+所有者要一条能挂机、能接管道、还能给内能 / 电动 / 光能三种供能的压缩线，规格是
+**输入/输出各 6×4、四合一、1 秒（光能 4 秒）、功率是筛锤的 1/8**。
+
+**做法**：
+
+- **共用一套**：`CompressorPower`（FUEL / ELECTRIC / SOLAR）决定槽位、升级上限、耗时和供能；
+  `CompressorBlock` 只带 tier，`CompressorBlockEntity` 一个类管三台，`CompressorMenu` /
+  `CompressorScreen` 一个菜单 / 屏幕按 tier 画燃料 / FE / 光照条。
+- **槽位**：0 燃料（仅内能）、1 速度（仅电动）、2 扩容、输入页 `3+24p`、输出页 `219+24p`；
+  物理库存 435 格（9 页 × 24 × 2 + 3），`Slot` 用 **short** 保存（byte 装不下）。
+- **4→1**：`CompressRecipes` 只做 `input -> result` 映射，机器固定消耗 4、产出 1；
+  输入允许跨槽聚合（2+2 也能压），不会因为堆在别的格子而卡住。
+- **功率**：内能每 tick 的 burn = 内能筛/锤的 1/8（`burnMilli` 千分位累加），电动 FE/t = 1/8
+  （`energyDebt` 处理 2.5 的小数），光能要求机器上方亮度 > 7；速度升级沿用 M10 的递减叠加。
+- **页**：容量升级给输入和输出**各** +1 页；管道 / 漏斗 / 自动输出只看平铺的活动页
+  （`CompressorItemHandler#getSlots()` = `outputEnd`），GUI 页只是视图。拆容量时高页物品
+  并回活动页，放不下掉在机器上方（`trimInactivePages`；扫描到物理末尾，避免高页被 NBT 注入后
+  卡在不可达页）。
+- **自动输出**：把「自动输出配置」从 M10 机器里抽成 `AutoOutputHost` 接口，
+  `MachineOutputScreen` 改成吃 `ContainerData` + GUI 尺寸，压缩机和筛 / 锤共用抽屉与网络包。
+- **配方表**：`data/<ns>/compress/*.json`，默认 83 条（材料破碎/粉碎/粉末 → 三档矿块，
+  5 种石子 → 方块），宝石条目 `mod` 门控。**暂未**进 `TableId` / snapshot / KubeJS / CT / JEI，
+  见 roadmap 的缺口。
+- **美术**：复用机器压机几何 + 3 张新侧面（按 tier 换色带）和一张压盘顶面；
+  `art/blocks/compressor/generate.py` 生成。GUI 用纯绘制，没有新 GUI 贴图。
+
+**验证**（RCON + 临时手动 tick，验完已删）：内能 8 破碎 → 2 矿砾，1 煤烧 2 次共 10 burn；
+电动 500 FE → 450（50 FE/次）；光能露天工作、上方盖石头后不工作；5 页 / 9 页输入页可工作；
+拆容量后槽 411 的物品并回 219；自动输出推进下方箱子；`/reload` 后 `[compress]` 重载。
+**未目视**：GUI 画面、JEI（未接）、真实玩家右键。

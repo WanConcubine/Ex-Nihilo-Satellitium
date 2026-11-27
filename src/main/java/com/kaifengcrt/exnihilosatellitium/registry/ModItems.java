@@ -242,8 +242,19 @@ public final class ModItems {
             ITEMS.register("fuel_hammer", () -> new BlockItem(ModBlocks.FUEL_HAMMER.get(),
                     new Item.Properties()));
 
+    public static final DeferredHolder<Item, Item> ELECTRIC_COMPRESSOR =
+            ITEMS.register("electric_compressor", () -> new BlockItem(
+                    ModBlocks.ELECTRIC_COMPRESSOR.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> FUEL_COMPRESSOR =
+            ITEMS.register("fuel_compressor", () -> new BlockItem(
+                    ModBlocks.FUEL_COMPRESSOR.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> SOLAR_COMPRESSOR =
+            ITEMS.register("solar_compressor", () -> new BlockItem(
+                    ModBlocks.SOLAR_COMPRESSOR.get(), new Item.Properties()));
+
     public static final List<DeferredHolder<Item, Item>> MACHINES = List.of(
-            ELECTRIC_SIEVE, ELECTRIC_HAMMER, FUEL_SIEVE, FUEL_HAMMER);
+            ELECTRIC_SIEVE, ELECTRIC_HAMMER, FUEL_SIEVE, FUEL_HAMMER,
+            ELECTRIC_COMPRESSOR, FUEL_COMPRESSOR, SOLAR_COMPRESSOR);
 
     public static final DeferredHolder<Item, Item> SPEED_UPGRADE_1 =
             registerUpgrade("speed_upgrade_1", UpgradeType.SPEED, 1);
