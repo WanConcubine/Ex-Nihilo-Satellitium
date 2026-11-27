@@ -36,8 +36,23 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 沙/砂砾/尘土比主线少 3 条钴，历史差异）；装末影接口 +1（117）；+AE2 120；
 全装 +TiT 150、再加 AE2 154；装 ER 各 +9（159 / 163）；**装 BambooMod +19**
 （全装 182）；**装龙之进化 +1**（全装 + Bamboo 183）；再装末影接口各再 +1。
-锤表 88（全装 +ER；装 DE 91）/ 55（无模组）；桶 18（全装）/ 16（缺 Thermal）。
+锤表 **全开 120 / 基线 69**（2026-11-27 加原生矿锤；无模组实载 62，因为 `gems` 门控条目缺席；
+本机 `-PtechMods` 实载 144）；桶 18（全装）/ 16（缺 Thermal）。
 **下一步**：商店上传 → 一次性画面/手感验收 → P4 JEI 同步 → 修钴差异（见文末）。
+
+## 2026-11-27 平衡改动（未发版，与主线同步）
+
+- **蚕的钩表掉率 2% → 5%**（10 张 `crook/*.json`；骨钩 7.5%）。
+- **侵染树叶成熟 100 秒 → 30 秒**：`InfestedLeavesBlockEntity` 改成 600 tick 计数
+  （`TICKS_TO_FULL`），第 600 tick 到 100%；老存档按 `round(progress × 600)` 反推；
+  扩散仍是 60% 后每 100 tick 一次（18 秒后开始）。
+- **锤原生矿方块 → 4–6 个破碎矿**：`hammer/<id>_ore_natural.json` 用 `#forge:ores/<id>` 匹配
+  （1.21.1 是 `#c:ores/<id>`），覆盖原版铁 / 金 / 铜和 Mek / Thermal / Create / IE / 匠魂 / TiT /
+  ER / DE 的原生矿；具体规则优先，本模组矿砾 / 矿砂 / 矿尘仍走原表。
+  ER 的 yellorite 石制 / 深板岩变种用两条具体规则钉在钇链上（1.20.1 的 ER 没给深板岩变种打标签）。
+- **验证**（本线）：RCON `/exnihilo hammer` 遍历 thermal/IE/create/tconstruct/TiT/ER 原生矿都是
+  `x4-6` 破碎矿；自动锤磷灰石矿 → 6；`InfestTicks=600` 时 `Progress=1.0`；钩表 0.05。
+  `[hammer] 144`（`-PtechMods`）。**手动左键手感与 JEI 未目视。**
 
 ## 1.5.2（2026-11-26）：燃料容器 / 液体燃料 / 自动输出配置
 
@@ -405,7 +420,8 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 | M10 机器 | ✅ | 电动/内能 × 筛/锤、插件、漏斗、自动输出 RCON 全过；JEI 箭头点击已修 |
 | 桶 / 堆肥 / 固化 | ✅ | RCON：堆肥成土、满桶固化、牛奶史莱姆、比较器/雨水 |
 | 坩埚 / 巫水 / 瓷桶 | ✅ | 39+9 表、篝火/熔炉速率、巫水发酵与转化、瓷桶 capability |
-| 蚕 / 人偶 | ✅ | 侵染进度/扩散、8 种人偶（含热力 2 只、村民）生成与和平掉落 RCON 验过 |
+| 蚕 / 人偶 | ✅ | 侵染进度/扩散、8 种人偶（含热力 2 只、村民）生成与和平掉落 RCON 验过；2026-11-27：600 tick（30 秒）成熟、钩表蚕 0.05 |
+| 原生矿锤（2026-11-27） | ✅ / ⚠️ | RCON：Thermal / IE / Create / 匠魂 / TiT / ER 原生矿 → 4–6 破碎矿，本模组矿块规则不变；自动锤磷灰石矿 → 6；`[hammer] 144`（`-PtechMods`）；**手动左键与 JEI 未目视** |
 | 热力人偶 | ✅ / ⚠️ | `[barrel] 18`、dump 两条规则（`thermal:blitz` / `thermal:blizz`，和平 `thermal:*_rod`）、`/summon` 两物品通过；配方经 `/reload` 解析探测；合成 / 右键 / JEI 未实测 |
 | 村民 / 蜂蜜 | ✅ / ⚠️ | 两个新物品 `/summon` 正常、配方由 datagen 生成；data merge 验证 30 秒换液、蜜蜂生成（`PersistenceRequired`）；流体有 source block + 桶，桶内改四面盒渲染；脑白金已改为 `EntityInteract`（免 Shift）；真实右键 / 玻璃瓶抽取 / JEI 未测 |
 | 客户端画面 | ✅ / ⚠️ | 1.4.0 机器 GUI 压暗已由作者实机确认；其余新物品/流体、热力人偶、TiT/AE2 物品、自动输出抽屉、JEI 页仍未目视 |

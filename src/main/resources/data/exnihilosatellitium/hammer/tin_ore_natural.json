@@ -1,0 +1,6 @@
+{
+  "input": "#forge:ores/tin",
+  "result": "exnihilosatellitium:tin_broken",
+  "min": 4,
+  "max": 6
+}

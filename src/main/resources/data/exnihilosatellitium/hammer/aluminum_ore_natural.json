@@ -1,0 +1,6 @@
+{
+  "input": "#forge:ores/aluminum",
+  "result": "exnihilosatellitium:aluminum_broken",
+  "min": 4,
+  "max": 6
+}

@@ -1,0 +1,7 @@
+{
+  "input": "#forge:ores/cinnabar",
+  "result": "exnihilosatellitium:cinnabar_broken",
+  "min": 4,
+  "max": 6,
+  "mod": "thermal_foundation"
+}

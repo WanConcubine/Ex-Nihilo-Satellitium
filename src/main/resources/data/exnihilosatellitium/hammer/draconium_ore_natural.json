@@ -1,0 +1,7 @@
+{
+  "input": "#forge:ores/draconium",
+  "result": "exnihilosatellitium:draconium_broken",
+  "min": 4,
+  "max": 6,
+  "mod": "draconicevolution"
+}

@@ -1,0 +1,7 @@
+{
+  "input": "#forge:ores/ruby",
+  "result": "exnihilosatellitium:ruby_broken",
+  "min": 4,
+  "max": 6,
+  "mod": "thermal_foundation"
+}

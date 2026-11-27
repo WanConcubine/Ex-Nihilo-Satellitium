@@ -1,0 +1,7 @@
+{
+  "input": "#forge:ores/yellorium",
+  "result": "exnihilosatellitium:yellorium_broken",
+  "min": 4,
+  "max": 6,
+  "mod": "bigreactors"
+}

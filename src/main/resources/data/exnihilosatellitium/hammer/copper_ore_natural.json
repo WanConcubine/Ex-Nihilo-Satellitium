@@ -1,0 +1,6 @@
+{
+  "input": "#forge:ores/copper",
+  "result": "exnihilosatellitium:copper_broken",
+  "min": 4,
+  "max": 6
+}

@@ -835,3 +835,16 @@ JEI 工具页 / 左键手感未单独验。
 **验证（RCON）**：8 扩容时第 9 页槽 113 物品保留；`AutoOutput=1/OutputMask=1` 把槽 100
 的钻石推进下方箱子；漏斗从槽 100 抽走绿宝石；电动锤基础页 `6..17` 塞满 64 石头时继续在
 槽 18 产出砂砾；拆掉扩容后槽 113 的钻石并回槽 6。**GUI 翻页按钮、工作台合成、JEI 未目视。**
+
+## 平衡调整：蚕 / 侵染 30 秒 / 原生矿锤（2026-11-27，与主线同步）
+
+- **蚕**：10 张 `crook/*.json` 的 `silkworm` 概率 0.02 → 0.05（骨钩 ×1.5 = 7.5%）。
+- **侵染**：`InfestedLeavesBlockEntity` 用 600 tick 计数（`TICKS_TO_FULL`）代替浮点累加，
+  600 tick 正好 100%；老存档按 `round(progress × 600)` 反推；扩散阈值 / 间隔不变。
+- **原生矿锤**：每种材料一条 `hammer/<id>_ore_natural.json`，输入 `#forge:ores/<id>`
+  （1.21.1 `#c:ores/<id>`），输出 `<id>_broken` ×4–6。具体规则优先，本模组矿砾 / 矿砂 / 矿尘
+  仍走原表。ER 的 `yellorite_ore` / `deepslate_yellorite_ore` 用两条具体规则钉到 `yellorium_broken`
+  （1.20.1 的 ER 没给深板岩变种打标签）。
+- **验证**：`-PtechMods` 服务端 `[hammer] 144`；RCON `/exnihilo hammer` 覆盖 thermal/IE/create/
+  tconstruct/TiT/ER 原生矿均为 `x4-6`；自动锤磷灰石矿 → 6 破碎磷灰石；`InfestTicks=600` 时
+  `Progress=1.0`；钩表 0.05。**手动左键手感与 JEI 未目视。**

@@ -1,0 +1,7 @@
+{
+  "input": "#forge:ores/benitoite",
+  "result": "exnihilosatellitium:benitoite_broken",
+  "min": 4,
+  "max": 6,
+  "mod": "bigreactors"
+}

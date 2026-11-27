@@ -1,0 +1,6 @@
+{
+  "input": "#forge:ores/zinc",
+  "result": "exnihilosatellitium:zinc_broken",
+  "min": 4,
+  "max": 6
+}

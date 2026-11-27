@@ -24,19 +24,21 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Infested leaves (M6): remembers the leaf block it replaced, crawls towards
- * white over {@link #PROGRESS_PER_TICK}, spreads to neighbouring leaves once it
- * is past {@link #SPREAD_THRESHOLD}, and drops string when broken.
+ * white over {@link #TICKS_TO_FULL}, spreads to neighbouring leaves once it is
+ * past {@link #SPREAD_THRESHOLD}, and drops string when broken.
  */
 public class InfestedLeavesBlockEntity extends BlockEntity {
 
-    /** 0.0005 per tick: 2000 ticks (100 s) to fully infest, like the original. */
-    public static final float PROGRESS_PER_TICK = 0.0005F;
+    /** 600 ticks (30 s) to fully infest; classic Ex Nihilo took 100 s. */
+    public static final int TICKS_TO_FULL = 600;
     /** Spreading only starts after 60 % progress, then every 100 ticks. */
     public static final float SPREAD_THRESHOLD = 0.6F;
     private static final int SPREAD_INTERVAL = 100;
 
     private BlockState mimic = Blocks.OAK_LEAVES.defaultBlockState();
     private float progress;
+    /** Ticks spent infesting; progress is derived from it so 600 ticks is exact. */
+    private int infestTicks;
     private int spreadTimer;
 
     public InfestedLeavesBlockEntity(final BlockPos pos, final BlockState state) {
@@ -53,6 +55,7 @@ public class InfestedLeavesBlockEntity extends BlockEntity {
 
     public void setProgress(final float progress) {
         this.progress = Math.max(0.0F, Math.min(1.0F, progress));
+        this.infestTicks = Math.round(this.progress * TICKS_TO_FULL);
         this.setChanged();
         this.sync();
     }
@@ -67,7 +70,8 @@ public class InfestedLeavesBlockEntity extends BlockEntity {
     public static void serverTick(final Level level, final BlockPos pos, final BlockState state,
                                   final InfestedLeavesBlockEntity leaves) {
         if (leaves.progress < 1.0F) {
-            leaves.progress = Math.min(1.0F, leaves.progress + PROGRESS_PER_TICK);
+            leaves.infestTicks = Math.min(TICKS_TO_FULL, leaves.infestTicks + 1);
+            leaves.progress = Math.min(1.0F, (float) leaves.infestTicks / TICKS_TO_FULL);
         }
         if (leaves.progress > SPREAD_THRESHOLD && ++leaves.spreadTimer >= SPREAD_INTERVAL) {
             leaves.spreadTimer = level.random.nextInt(10);
@@ -139,6 +143,7 @@ public class InfestedLeavesBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         tag.put("Mimic", NbtUtils.writeBlockState(this.mimic));
         tag.putFloat("Progress", this.progress);
+        tag.putInt("InfestTicks", this.infestTicks);
         tag.putInt("SpreadTimer", this.spreadTimer);
     }
 
@@ -150,6 +155,10 @@ public class InfestedLeavesBlockEntity extends BlockEntity {
                     tag.getCompound("Mimic"));
         }
         this.progress = tag.getFloat("Progress");
+        // Older saves only stored the float; derive the counter from it.
+        this.infestTicks = tag.contains("InfestTicks")
+                ? tag.getInt("InfestTicks")
+                : Math.round(this.progress * TICKS_TO_FULL);
         this.spreadTimer = tag.getInt("SpreadTimer");
     }
 
