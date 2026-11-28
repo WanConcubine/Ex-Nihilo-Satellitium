@@ -28,12 +28,12 @@ public final class CompressorMenu extends AbstractContainerMenu {
 
     public static final int INPUT_X = 8;
     public static final int OUTPUT_X = 100;
-    public static final int GRID_Y = 28;
-    public static final int CONTROLS_Y = 156;
-    public static final int INVENTORY_Y = 188;
-    public static final int HOTBAR_Y = 242;
+    public static final int GRID_Y = 18;
+    public static final int CONTROLS_Y = 144;
+    public static final int INVENTORY_Y = 176;
+    public static final int HOTBAR_Y = 230;
     public static final int IMAGE_WIDTH = 176;
-    public static final int IMAGE_HEIGHT = 262;
+    public static final int IMAGE_HEIGHT = 248;
 
     private final CompressorBlockEntity owner;
     private final Container machine;
