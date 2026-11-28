@@ -15,12 +15,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * Compressor screen: 6x4 input and output grids, a page selector, and a power
+ * Compressor screen: 5x5 input and output grids, a page selector, and a power
  * gauge (FE / fuel / light) in the middle column.
  *
- * <p>Drawn with plain fills instead of a GUI texture: the grids are much taller
- * than the M10 machine texture and every slot is the same vanilla 18x18 square,
- * so a texture would only add maintenance. The auto-output drawer is the shared
+ * <p>Uses the vanilla slot sprite plus the shared M10 arrow/gauge textures; the
+ * arrow sits between the two 5x5 buffers, and the gauge has a dark frame so it
+ * stays visible when empty. The auto-output drawer is the shared
  * {@link MachineOutputScreen}.</p>
  */
 public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
@@ -36,19 +36,19 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
     private static final ResourceLocation SOLAR_FILL = gui("solar_fill");
     private static final ResourceLocation SOLAR_ICON = gui("solar_icon");
 
-    private static final int GAUGE_X = 84;
-    private static final int GAUGE_Y = 14;
+    private static final int GAUGE_X = 111;
+    private static final int GAUGE_Y = 48;
     private static final int GAUGE_W = 10;
     private static final int GAUGE_H = 44;
-    private static final int GAUGE_ICON_X = 85;
-    private static final int GAUGE_ICON_Y = 31;
-    private static final int PROGRESS_X = 8;
-    private static final int PROGRESS_Y = 124;
+    private static final int GAUGE_ICON_X = 112;
+    private static final int GAUGE_ICON_Y = 66;
+    private static final int PROGRESS_X = 104;
+    private static final int PROGRESS_Y = 26;
     private static final int PROGRESS_W = 24;
     private static final int PROGRESS_H = 16;
-    private static final int PAGE_PREV_X = 100;
-    private static final int PAGE_NEXT_X = 156;
-    private static final int PAGE_Y = 124;
+    private static final int PAGE_PREV_X = 134;
+    private static final int PAGE_NEXT_X = 190;
+    private static final int PAGE_Y = 108;
     private static final int PAGE_BUTTON_W = 12;
     private static final int PAGE_BUTTON_H = 14;
     private static final int TAB_Y = 80;
@@ -69,7 +69,7 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
         this.titleLabelX = 8;
         this.titleLabelY = 4;
         this.inventoryLabelX = 8;
-        this.inventoryLabelY = 140;
+        this.inventoryLabelY = 138;
     }
 
     @Override
@@ -153,7 +153,7 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
                     Component.translatable("gui.exnihilosatellitium.status.too_dark");
             default -> Component.translatable("gui.exnihilosatellitium.status.running");
         };
-        graphics.drawString(this.font, text, this.leftPos + 36, this.topPos + 128,
+        graphics.drawString(this.font, text, this.leftPos + 8, this.topPos + 128,
                 status == CompressorBlockEntity.STATUS_RUNNING ? 0xFF2E7D32 : 0xFFB3261E,
                 false);
     }
@@ -186,6 +186,14 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
             case FUEL -> FUEL_ICON;
             case SOLAR -> SOLAR_ICON;
         };
+        // The M10 texture supplies the gauge frame; this screen has no texture,
+        // so draw a visible dark track even when the buffer is empty.
+        graphics.fill(this.leftPos + GAUGE_X - 1, this.topPos + GAUGE_Y - 1,
+                this.leftPos + GAUGE_X + GAUGE_W + 1, this.topPos + GAUGE_Y + GAUGE_H + 1,
+                0xFF373737);
+        graphics.fill(this.leftPos + GAUGE_X, this.topPos + GAUGE_Y,
+                this.leftPos + GAUGE_X + GAUGE_W, this.topPos + GAUGE_Y + GAUGE_H,
+                0xFF5A5A5A);
         if (filled > 0) {
             graphics.blit(fill, this.leftPos + GAUGE_X, this.topPos + GAUGE_Y + GAUGE_H - filled,
                     0, GAUGE_H - filled, GAUGE_W, filled);
@@ -219,7 +227,7 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
                 && this.menu.power().hasUpgradeSlots()) {
             return Component.translatable("gui.exnihilosatellitium.slot.capacity");
         }
-        final int pageSlots = 24;
+        final int pageSlots = 25;
         if (index >= CompressorBlockEntity.INPUT_START
                 && index < CompressorBlockEntity.INPUT_START + this.menu.pages() * pageSlots) {
             return Component.translatable("gui.exnihilosatellitium.compressor.input");

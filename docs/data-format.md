@@ -1147,15 +1147,16 @@ data merge block 0 120 0 {AutoOutput:0b}
 | 燃料 | `0` | 仅内能压缩机；规则同内能机器（物品 / 可烧液体容器） |
 | 速度 | `1` | 仅电动压缩机；最多 2 个 |
 | 扩容 | `2` | 内能最多 4、电动最多 8；每件给输入/输出**各** +1 页 |
-| 输入页 | `3 + page*24 .. +24` | 6 行 × 4 列 |
-| 输出页 | `219 + page*24 .. +24` | 6 行 × 4 列；`219 = 3 + 24*9` |
+| 输入页 | `3 + page*25 .. +25` | 5 行 × 5 列 |
+| 输出页 | `228 + page*25 .. +25` | 5 行 × 5 列；`228 = 3 + 25*9` |
 
-- NBT：`Items` 的 `Slot` 是 **short**（435 个物理槽超出 byte），`Work` / `Active` /
+- NBT：`Items` 的 `Slot` 是 **short**（453 个物理槽超出 byte），`Layout` 记录布局版本（2 = 5×5），`Work` / `Active` /
   `BurnMilli`（燃料，1/1000 tick）/ `BurnTotalMilli` / `EnergyDebt` / `AutoOutput` /
   `OutputMask` / `Energy`（仅电动）。
 - 页只是 GUI 视图：管道 / 漏斗 / 自动输出看到的是全部活动页的平铺列表
   （`CompressorItemHandler#getSlots()` = `outputEnd`）。
 - 拆扩容：高页物品先并回活动页，放不下才掉在机器上方。
+- 旧 6×4 存档没有 `Layout` 标签；载入时按页内顺序重映射到 5×5（输出 219→228）。
 - 自动输出与 M10 共用 `AutoOutputHost` / `MachineOutputScreen` / 同一个网络包。
 
 ### 工作参数
