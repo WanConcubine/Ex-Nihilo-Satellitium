@@ -57,7 +57,7 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
   方块位置），`MachineOutputMsg` 的 handler 改查 `AutoOutputHost`。
 - **验证**（本线 dev server + RCON）：`[compress] 47`（无模组）；内能 4 破碎 → 1 矿砾、
   1 煤 1 次耗 5 burn；电动 500→450 FE（50 FE/次）；光能露天工作；第 9 页输入可工作；
-  拆容量后槽 411 并回 219；自动输出推进下方箱子。**GUI 画面 / JEI / 真实右键未目视。**
+  拆容量后槽 411 并回 219；自动输出推进下方箱子。**1.20.1 客户端已启动并进世界**，但压缩机界面/内联自动输出面板尚未逐项目视（JEI 无页；窗口 854×508 时 GUI scale 3 会裁切，调试时临时把 `run/options.txt` 的 guiScale 设为 2）。
 
 ## 2026-11-27 平衡改动（未发版，与主线同步）
 
