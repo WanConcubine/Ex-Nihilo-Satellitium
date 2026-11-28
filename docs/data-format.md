@@ -558,14 +558,15 @@ data remove block 0 120 0 Items[{Slot:4b}]
 | 燃料 | `0` | 仅内能；`ForgeHooks.getBurnTime` + 可烧液体容器 |
 | 速度 | `1` | 仅电动；最多 2 个 |
 | 扩容 | `2` | 内能最多 4、电动最多 8；每件给输入/输出各 +1 页 |
-| 输入页 | `3 + page*24` | 6×4 |
-| 输出页 | `219 + page*24` | 6×4 |
+| 输入页 | `3 + page*25` | 5×5 |
+| 输出页 | `228 + page*25` | 5×5 |
 
-- `Items` 的 `Slot` 用 **short**（435 个物理槽超过 byte；1.20.1 读档兼容旧的 byte 写法）。
+- `Items` 的 `Slot` 用 **short**（453 个物理槽超过 byte；1.20.1 读档兼容旧的 byte 写法），`Layout` 记录布局版本（2 = 5×5）。
 - `Work` / `Active` / `BurnMilli` / `BurnTotalMilli` / `EnergyDebt` / `AutoOutput` / `OutputMask` /
   `Energy`。
 - 1.20.1 的物品 NBT 用 `Count`（byte），`/data merge` 少写 `Count` 会得到空物品。
 - 自动输出走 `AutoOutputHost` + 本线的内联 `MachineOutputPanel`（没有 GUI layer）。
+- 旧 6×4 存档没有 `Layout` 标签，载入时按页内顺序重映射到 5×5（输出 219→228）。
 
 ### 参数
 

@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Menu of the three compressors.
  *
- * <p>One page shows 6x4 input slots on the left and 6x4 output slots on the
+ * <p>One page shows 5x5 input slots on the left and 5x5 output slots on the
  * right. The page selector is local to the menu; pipes and hoppers see all
  * active pages through the block entity. Fuel / speed / capacity slots sit in a
  * single row under the grids (solar has none).</p>
@@ -27,12 +27,12 @@ import net.minecraft.world.item.ItemStack;
 public final class CompressorMenu extends AbstractContainerMenu {
 
     public static final int INPUT_X = 8;
-    public static final int OUTPUT_X = 100;
+    public static final int OUTPUT_X = 134;
     public static final int GRID_Y = 14;
-        public static final int INVENTORY_Y = 150;
-    public static final int HOTBAR_Y = 204;
-    public static final int IMAGE_WIDTH = 204;
-    public static final int IMAGE_HEIGHT = 222;
+        public static final int INVENTORY_Y = 148;
+    public static final int HOTBAR_Y = 202;
+    public static final int IMAGE_WIDTH = 232;
+    public static final int IMAGE_HEIGHT = 220;
 
     private final CompressorBlockEntity owner;
     private final Container machine;
@@ -68,17 +68,17 @@ public final class CompressorMenu extends AbstractContainerMenu {
         int count = 0;
         if (power == CompressorPower.FUEL) {
             this.addSlot(new CompressorSlot(this.machine, CompressorBlockEntity.FUEL_SLOT,
-                    178, 14, this));
+                    8, 108, this));
             count++;
             this.addSlot(new CompressorSlot(this.machine, CompressorBlockEntity.CAPACITY_SLOT,
-                    178, 32, this));
+                    30, 108, this));
             count++;
         } else if (power == CompressorPower.ELECTRIC) {
             this.addSlot(new CompressorSlot(this.machine, CompressorBlockEntity.SPEED_SLOT,
-                    178, 14, this));
+                    8, 108, this));
             count++;
             this.addSlot(new CompressorSlot(this.machine, CompressorBlockEntity.CAPACITY_SLOT,
-                    178, 32, this));
+                    30, 108, this));
             count++;
         }
 

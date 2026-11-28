@@ -43,7 +43,7 @@ import java.util.List;
 /**
  * Shared block entity for the three compressors.
  *
- * <p>Input and output are two independent 6x4 buffers (24 slots per page). A
+ * <p>Input and output are two independent 5x5 buffers (24 slots per page). A
  * capacity upgrade adds one page to <em>both</em> buffers; the GUI page selector
  * switches the visible page. Every active page stays addressable by pipes and
  * hoppers, the same "pages are a view, IO is flat" rule the M10 machines use.</p>
@@ -63,8 +63,8 @@ public class CompressorBlockEntity extends BlockEntity implements MenuProvider, 
     /** Capacity upgrade slot (fuel max four, electric max eight). */
     public static final int CAPACITY_SLOT = 2;
     public static final int INPUT_START = 3;
-    public static final int PAGE_COLS = 4;
-    public static final int PAGE_ROWS = 6;
+    public static final int PAGE_COLS = 5;
+    public static final int PAGE_ROWS = 5;
     public static final int PAGE_SLOTS = PAGE_COLS * PAGE_ROWS;
     /** Largest page count (base + eight capacity upgrades). */
     public static final int MAX_PAGES = 9;
@@ -791,6 +791,7 @@ public class CompressorBlockEntity extends BlockEntity implements MenuProvider, 
             }
         }
         tag.put("Items", items);
+        tag.putInt("Layout", 2);
         tag.putInt("Work", this.work);
         tag.putBoolean("Active", this.active);
         tag.putLong("BurnMilli", this.burnMilli);
@@ -810,13 +811,17 @@ public class CompressorBlockEntity extends BlockEntity implements MenuProvider, 
             this.inventory.setItem(slot, ItemStack.EMPTY);
         }
         final ListTag items = tag.getList("Items", Tag.TAG_COMPOUND);
+        final boolean legacy = tag.getInt("Layout") < 2;
         for (int i = 0; i < items.size(); i++) {
             final CompoundTag entry = items.getCompound(i);
             // Tolerate byte slots written by /data merge; our own saves use shorts.
-            final int slot = entry.contains("Slot", Tag.TAG_SHORT)
+            int slot = entry.contains("Slot", Tag.TAG_SHORT)
                     ? entry.getShort("Slot") & 0xFFFF
                     : entry.getByte("Slot") & 255;
-            if (slot < this.inventory.getContainerSize()) {
+            if (legacy) {
+                slot = migrateLegacySlot(slot);
+            }
+            if (slot >= 0 && slot < this.inventory.getContainerSize()) {
                 this.inventory.setItem(slot, ItemStack.of(entry));
             }
         }
@@ -830,6 +835,28 @@ public class CompressorBlockEntity extends BlockEntity implements MenuProvider, 
         if (this.energy != null) {
             this.energy.setStored(tag.getInt("Energy"));
         }
+    }
+
+    /**
+     * Maps the old 5x5 / 24-slot page layout (output at 219) to the 5x5 /
+     * 25-slot layout (output at 228). Save files without a Layout tag are from
+     * the first compressor build; the slots are remapped once on load.
+     */
+    private static int migrateLegacySlot(final int oldSlot) {
+        final int legacyInputStart = 3;
+        final int legacyOutputStart = 219;
+        final int legacyPageSlots = 24;
+        if (oldSlot < legacyInputStart) {
+            return oldSlot;
+        }
+        final int base = oldSlot >= legacyOutputStart ? legacyOutputStart : legacyInputStart;
+        final int relative = oldSlot - base;
+        final int page = relative / legacyPageSlots;
+        final int position = relative % legacyPageSlots;
+        final int newBase = base == legacyOutputStart ? OUTPUT_START : INPUT_START;
+        // Pages are flat buffers, not coordinate grids: keep the page and the
+        // slot order, drop the old 5x5 row/column shape.
+        return newBase + page * PAGE_SLOTS + position;
     }
 
     @Override
