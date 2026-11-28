@@ -8,6 +8,8 @@ import com.kaifengcrt.exnihilosatellitium.common.block.InfestedLeavesBlock;
 import com.kaifengcrt.exnihilosatellitium.common.block.SieveBlock;
 import com.kaifengcrt.exnihilosatellitium.common.block.UnfiredCrucibleBlock;
 import com.kaifengcrt.exnihilosatellitium.common.machine.MachineKind;
+import com.kaifengcrt.exnihilosatellitium.common.machine.compressor.CompressorBlock;
+import com.kaifengcrt.exnihilosatellitium.common.machine.compressor.CompressorPower;
 import com.kaifengcrt.exnihilosatellitium.common.machine.block.MachineBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -163,6 +165,19 @@ public final class ModBlocks {
             BLOCKS.register("fuel_hammer", () -> new MachineBlock(
                     BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3.5F, 6.0F),
                     MachineKind.HAMMER, false));
+
+    public static final RegistryObject<Block> ELECTRIC_COMPRESSOR =
+            BLOCKS.register("electric_compressor", () -> new CompressorBlock(
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK),
+                    CompressorPower.ELECTRIC));
+    public static final RegistryObject<Block> FUEL_COMPRESSOR =
+            BLOCKS.register("fuel_compressor", () -> new CompressorBlock(
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3.5F, 6.0F),
+                    CompressorPower.FUEL));
+    public static final RegistryObject<Block> SOLAR_COMPRESSOR =
+            BLOCKS.register("solar_compressor", () -> new CompressorBlock(
+                    BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3.0F, 5.0F),
+                    CompressorPower.SOLAR));
 
     /** Registration order doubles as creative-tab order. */
     public static final List<RegistryObject<Block>> BARRELS = List.of(

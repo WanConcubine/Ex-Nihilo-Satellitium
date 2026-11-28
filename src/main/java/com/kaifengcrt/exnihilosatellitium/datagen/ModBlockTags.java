@@ -45,7 +45,8 @@ public final class ModBlockTags extends BlockTagsProvider {
                 ModBlocks.UNFIRED_CRUCIBLE.get(), ModBlocks.CRUSHED_NETHERRACK.get(),
                 ModBlocks.CRUSHED_END_STONE.get(), ModBlocks.ELECTRIC_SIEVE.get(),
                 ModBlocks.ELECTRIC_HAMMER.get(), ModBlocks.FUEL_SIEVE.get(),
-                ModBlocks.FUEL_HAMMER.get());
+                ModBlocks.FUEL_HAMMER.get(), ModBlocks.ELECTRIC_COMPRESSOR.get(),
+                ModBlocks.FUEL_COMPRESSOR.get(), ModBlocks.SOLAR_COMPRESSOR.get());
 
         final var shovel = this.tag(BlockTags.MINEABLE_WITH_SHOVEL);
         shovel.add(ModBlocks.DUST.get(), ModBlocks.CRUSHED_NETHERRACK.get(),
@@ -53,7 +54,8 @@ public final class ModBlockTags extends BlockTagsProvider {
 
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.ELECTRIC_SIEVE.get(),
                 ModBlocks.ELECTRIC_HAMMER.get(), ModBlocks.FUEL_SIEVE.get(),
-                ModBlocks.FUEL_HAMMER.get());
+                ModBlocks.FUEL_HAMMER.get(), ModBlocks.ELECTRIC_COMPRESSOR.get(),
+                ModBlocks.FUEL_COMPRESSOR.get(), ModBlocks.SOLAR_COMPRESSOR.get());
 
         final var wooden = this.tag(ModTags.Blocks.WOODEN_CRUCIBLES);
         for (final var crucible : ModBlocks.WOODEN_CRUCIBLES) {

@@ -59,7 +59,8 @@ import java.util.List;
  * <p>Every operation calls {@link SieveRolls} / {@link HammerRolls}, the same
  * functions the manual sieve and hammer use.</p>
  */
-public class MachineBlockEntity extends BlockEntity implements MenuProvider, ContainerData {
+public class MachineBlockEntity extends BlockEntity implements MenuProvider, ContainerData,
+        com.kaifengcrt.exnihilosatellitium.common.machine.AutoOutputHost {
 
     /** GUI data indices (also used by the screens). */
     public static final int DATA_WORK = 0;

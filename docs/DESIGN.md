@@ -865,3 +865,22 @@ JEI 工具页 / 左键手感未单独验。
 - **验证**：临时 FakePlayer 探针（验完删除）：瓷桶满桶倒出并清空、半桶不放、对准石桶不放；
   草方块 / 泥土 → 菌丝、圆石 PASS；11 条石子规则 `x4-4` + 自动锤石头出 4 圆石石子；
   机器内容物：生存 / 创造都掉；创造模式锤子 / 钩子敲方块零掉落。**真实玩家右键与 JEI 未目视。**
+
+## 压缩机三件套（2026-11-28，与主线同步）
+
+三台 4→1 压缩机（`fuel_compressor` / `electric_compressor` / `solar_compressor`），共用
+`CompressorPower`（FUEL / ELECTRIC / SOLAR）、`CompressorBlock`、`CompressorBlockEntity`、
+`CompressorMenu` / `CompressorScreen`。
+
+- **槽位**：0 燃料（仅内能）、1 速度（仅电动）、2 扩容、输入页 `3+24p`、输出页 `219+24p`；
+  物理库存 435 格，`Items.Slot` 用 **short**。内能扩容上限 4（5 页）、电动 8（9 页）、光能 0。
+- **功率**：内能燃料刻是内能筛/锤的 1/8（`ForgeHooks.getBurnTime`，`burnMilli` 千分位累加）；
+  电动 FE/t 是 1/8（`energyDebt` 处理小数）；光能 80 tick、机器上方亮度 > 7、无升级。
+- **4→1**：`compress/*.json` + `CompressRecipes` 独立 reload（默认 83 条，宝石 `mod` 门控）；
+  输入跨槽聚合。
+- **自动输出**：本线没有 GUI layer，沿用内联 `MachineOutputPanel`。为让压缩机和原
+  `AbstractMachineScreen` 共用，抽了 `OutputPanelHost`（GUI 原点 / 高度 / 加控件 / `ContainerData` /
+  方块位置），`MachineOutputMessage` 的 handler 改查 `AutoOutputHost`；原筛/锤行为不变。
+- **验证**（RCON）：`[compress] 47`（无模组）；内能 4 破碎 → 1 矿砾、1 煤 1 次 5 burn；
+  电动 500→450 FE；光能露天工作；第 9 页输入；拆容量 411→219；自动输出进箱子。
+  **GUI / JEI / 真实右键未目视。**

@@ -3,6 +3,8 @@ package com.kaifengcrt.exnihilosatellitium.common.event;
 import com.kaifengcrt.exnihilosatellitium.ExNihiloSatellitium;
 import com.kaifengcrt.exnihilosatellitium.common.barrel.BarrelRecipeReloadListener;
 import com.kaifengcrt.exnihilosatellitium.common.command.ExNihiloTablesCommand;
+import com.kaifengcrt.exnihilosatellitium.common.compress.CompressRecipes;
+import com.kaifengcrt.exnihilosatellitium.common.compress.CompressReloadListener;
 import com.kaifengcrt.exnihilosatellitium.common.compost.CompostReloadListener;
 import com.kaifengcrt.exnihilosatellitium.common.crook.CrookDropsReloadListener;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleReloadListener;
@@ -65,6 +67,7 @@ public final class CommonEvents {
         event.addListener(new SieveReloadListener(false));
         event.addListener(new HammerRecipeReloadListener(false));
         event.addListener(new CrookDropsReloadListener(false));
+        event.addListener(new CompressReloadListener(false));
         event.addListener(new CrucibleReloadListener(false));
     }
 
@@ -78,6 +81,7 @@ public final class CommonEvents {
     public static void onTagsUpdated(final TagsUpdatedEvent event) {
         if (event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) {
             rebuildAll(false);
+            CompressRecipes.rebuild(false);
         } else if (event.shouldUpdateStaticData()) {
             rebuildAll(true);
         }

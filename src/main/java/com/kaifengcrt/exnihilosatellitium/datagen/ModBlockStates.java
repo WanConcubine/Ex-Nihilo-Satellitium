@@ -155,7 +155,8 @@ public final class ModBlockStates extends BlockStateProvider {
     // ------------------------------------------------------------- machines
 
     private void machines() {
-        for (final String name : new String[]{"electric_sieve", "electric_hammer", "fuel_sieve", "fuel_hammer"}) {
+        for (final String name : new String[]{"electric_sieve", "electric_hammer", "fuel_sieve", "fuel_hammer",
+                "electric_compressor", "fuel_compressor", "solar_compressor"}) {
             simpleBlock(block(name), models().getExistingFile(modLoc("block/" + name)));
         }
     }

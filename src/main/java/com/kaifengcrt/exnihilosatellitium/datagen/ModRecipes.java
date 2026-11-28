@@ -402,6 +402,36 @@ public final class ModRecipes extends RecipeProvider {
                 .define('H', ModItems.IRON_HAMMER.get())
                 .unlockedBy("has_iron_hammer", has(ModItems.IRON_HAMMER.get()))
                 );
+
+                save(out, "electric_compressor", ShapedRecipeBuilder.shaped(MISC, ModItems.ELECTRIC_COMPRESSOR.get())
+                .pattern("IRI")
+                .pattern("RPR")
+                .pattern("IRI")
+                .define('I', Items.IRON_INGOT)
+                .define('R', Items.REDSTONE)
+                .define('P', Items.PISTON)
+                .unlockedBy("has_piston", has(Items.PISTON))
+                );
+
+                save(out, "fuel_compressor", ShapedRecipeBuilder.shaped(MISC, ModItems.FUEL_COMPRESSOR.get())
+                .pattern("ICI")
+                .pattern("CPC")
+                .pattern("ICI")
+                .define('I', Items.IRON_INGOT)
+                .define('C', Items.COBBLESTONE)
+                .define('P', Items.PISTON)
+                .unlockedBy("has_piston", has(Items.PISTON))
+                );
+
+                save(out, "solar_compressor", ShapedRecipeBuilder.shaped(MISC, ModItems.SOLAR_COMPRESSOR.get())
+                .pattern("IGI")
+                .pattern("GDG")
+                .pattern("IGI")
+                .define('I', Items.IRON_INGOT)
+                .define('G', Items.GLASS)
+                .define('D', Items.DAYLIGHT_DETECTOR)
+                .unlockedBy("has_daylight_detector", has(Items.DAYLIGHT_DETECTOR))
+                );
     }
 
     // -------------------------------------------------------------- upgrades

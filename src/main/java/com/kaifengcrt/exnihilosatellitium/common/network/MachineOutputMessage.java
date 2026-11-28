@@ -35,15 +35,16 @@ public record MachineOutputMessage(BlockPos pos, boolean autoOutput, int mask) {
             if (player == null) {
                 return;
             }
-            if (!(player.level().getBlockEntity(message.pos()) instanceof MachineBlockEntity machine)) {
+            if (!(player.level().getBlockEntity(message.pos())
+                    instanceof com.kaifengcrt.exnihilosatellitium.common.machine.AutoOutputHost host)) {
                 return;
             }
             // Same 8 block reach as the open GUI; a stale screen cannot reconfigure
             // a machine the player already walked away from.
-            if (!machine.stillValid(player)) {
+            if (!host.stillValid(player)) {
                 return;
             }
-            machine.setOutputConfig(message.mask(), message.autoOutput());
+            host.setOutputConfig(message.mask(), message.autoOutput());
         });
         context.setPacketHandled(true);
     }

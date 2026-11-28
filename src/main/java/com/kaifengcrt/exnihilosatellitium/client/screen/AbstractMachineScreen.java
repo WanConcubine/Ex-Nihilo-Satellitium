@@ -21,7 +21,7 @@ import net.minecraft.world.inventory.Slot;
  * an inline panel owned by this screen instead of a second screen.</p>
  */
 public abstract class AbstractMachineScreen<T extends AbstractMachineMenu>
-        extends AbstractContainerScreen<T> {
+        extends AbstractContainerScreen<T> implements OutputPanelHost {
 
     public static final ResourceLocation ARROW_TRACK = new ResourceLocation(
             "exnihilosatellitium", "textures/gui/arrow_track.png");
@@ -52,7 +52,7 @@ public abstract class AbstractMachineScreen<T extends AbstractMachineMenu>
         this.titleLabelY = 6;
         this.inventoryLabelX = 8;
         this.inventoryLabelY = 93;
-        this.outputPanel = new MachineOutputPanel(this, menu);
+        this.outputPanel = new MachineOutputPanel(this);
     }
 
     @Override
@@ -96,25 +96,46 @@ public abstract class AbstractMachineScreen<T extends AbstractMachineMenu>
     }
 
     /** Public wrapper for the output panel's widgets ({@code addRenderableWidget} is protected). */
+    @Override
     public <W extends net.minecraft.client.gui.components.AbstractWidget> W addMachineWidget(
             final W widget) {
         return this.addRenderableWidget(widget);
     }
 
+    @Override
+    public int height() {
+        return this.height;
+    }
+
+    @Override
+    public net.minecraft.world.inventory.ContainerData data() {
+        return this.menu.data();
+    }
+
+    @Override
+    public net.minecraft.core.BlockPos outputPos() {
+        return this.menu.owner() != null ? this.menu.owner().getBlockPos()
+                : net.minecraft.core.BlockPos.ZERO;
+    }
+
     /** Bottom-left corner of the machine panel, exposed for the output panel. */
+    @Override
     public final int guiLeft() {
         return this.leftPos;
     }
 
+    @Override
     public final int guiTop() {
         return this.topPos;
     }
 
+    @Override
     public final Font getFont() {
         return this.font;
     }
 
     /** The player's facing, frozen when the screen opens. */
+    @Override
     public final Direction playerFacing() {
         return this.minecraft != null && this.minecraft.player != null
                 ? this.minecraft.player.getDirection() : Direction.NORTH;

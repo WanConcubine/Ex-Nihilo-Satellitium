@@ -421,5 +421,14 @@
   "exnihilosatellitium.config.saved": "Saved. Restart the game to apply.",
   "exnihilosatellitium.config.bad_id": "Invalid material id: %s",
   "exnihilosatellitium.config.value.on": "On",
-  "exnihilosatellitium.config.value.off": "Off"
+  "exnihilosatellitium.config.value.off": "Off",
+  "block.exnihilosatellitium.electric_compressor": "Electric Compressor",
+  "block.exnihilosatellitium.fuel_compressor": "Fuel Compressor",
+  "block.exnihilosatellitium.solar_compressor": "Solar Compressor",
+  "gui.exnihilosatellitium.compressor.input": "Input",
+  "gui.exnihilosatellitium.compressor.output": "Output",
+  "gui.exnihilosatellitium.compressor.light": "Light: %s / 15",
+  "gui.exnihilosatellitium.status.too_dark": "Too dark",
+  "gui.exnihilosatellitium.slot.speed_2": "Speed upgrade (max 2)",
+  "gui.exnihilosatellitium.slot.capacity_4": "Capacity upgrade (max 4)"
 }

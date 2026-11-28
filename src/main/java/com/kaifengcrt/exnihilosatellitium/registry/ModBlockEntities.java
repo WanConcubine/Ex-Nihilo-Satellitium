@@ -7,6 +7,7 @@ import com.kaifengcrt.exnihilosatellitium.common.blockentity.InfestedLeavesBlock
 import com.kaifengcrt.exnihilosatellitium.common.blockentity.SieveBlockEntity;
 import com.kaifengcrt.exnihilosatellitium.common.machine.blockentity.ElectricMachineBlockEntity;
 import com.kaifengcrt.exnihilosatellitium.common.machine.blockentity.FuelMachineBlockEntity;
+import com.kaifengcrt.exnihilosatellitium.common.machine.compressor.CompressorBlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -62,6 +63,14 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("fuel_machine", () -> BlockEntityType.Builder
                     .of(FuelMachineBlockEntity::new,
                             ModBlocks.FUEL_SIEVE.get(), ModBlocks.FUEL_HAMMER.get())
+                    .build(null));
+
+    public static final RegistryObject<BlockEntityType<CompressorBlockEntity>> COMPRESSOR =
+            BLOCK_ENTITIES.register("compressor", () -> BlockEntityType.Builder
+                    .of(CompressorBlockEntity::new,
+                            ModBlocks.ELECTRIC_COMPRESSOR.get(),
+                            ModBlocks.FUEL_COMPRESSOR.get(),
+                            ModBlocks.SOLAR_COMPRESSOR.get())
                     .build(null));
 
     private ModBlockEntities() {

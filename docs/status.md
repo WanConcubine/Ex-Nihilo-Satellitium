@@ -37,12 +37,27 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 全装 +TiT 150、再加 AE2 154；装 ER 各 +9（159 / 163）；**装 BambooMod +19**
 （全装 182）；**装龙之进化 +1**（全装 + Bamboo 183）；再装末影接口各再 +1。
 锤表 **全开 131 / 基线 80**（2026-11-27 加原生矿锤与 11 条石头→石子；`gems` 门控条目缺席时更低）；
+压缩表 全开 83 / 基线 47（本机无模组 47）；
 桶 18（全装）/ 16（缺 Thermal）。
 **下一步**：商店上传 → 一次性画面/手感验收 → P4 JEI 同步 → 修钴差异（见文末）。
 
-> 2026-11-27：主线新增**压缩机三件套**（内能 / 电动 / 光能，`compress/*.json` 4→1）。
-> 本线**尚未移植**；主线 `docs/DESIGN.md` §63 有实现记录，移植时注意本线没有 GUI layer，
-> 自动输出要接 `MachineOutputPanel`。
+## 2026-11-28 压缩机三件套（与主线同步）
+
+新增 `fuel_compressor` / `electric_compressor` / `solar_compressor`，共用 `CompressorBlock` +
+`CompressorBlockEntity` + `CompressorMenu` / `CompressorScreen`：
+
+- **4→1**：`data/<ns>/compress/*.json`（输入 → 结果，固定消耗 4 产出 1），默认 **83 条**；
+  输入可跨槽聚合；`/reload` 重读。
+- 输入 / 输出各 **6×4 = 24 格/页**；扩容升级给两边各 +1 页。
+  - 内能：1 秒/次，燃料刻 = 内能筛/锤的 **1/8**（默认 0.25 burn/t），扩容最多 4（5 页）。
+  - 电动：1 秒/次，FE/t = 电动筛/锤的 **1/8**（默认 2.5 FE/t），速度最多 2、扩容最多 8（9 页）。
+  - 光能：4 秒/次，机器上方亮度 **> 7**，无升级。
+- **自动输出**：本线没有 GUI layer，沿用内联的 `MachineOutputPanel`；为了给压缩机和原
+  `AbstractMachineScreen` 共用，抽了 `OutputPanelHost` 接口（GUI 原点、高度、加控件、`ContainerData`、
+  方块位置），`MachineOutputMsg` 的 handler 改查 `AutoOutputHost`。
+- **验证**（本线 dev server + RCON）：`[compress] 47`（无模组）；内能 4 破碎 → 1 矿砾、
+  1 煤 1 次耗 5 burn；电动 500→450 FE（50 FE/次）；光能露天工作；第 9 页输入可工作；
+  拆容量后槽 411 并回 219；自动输出推进下方箱子。**GUI 画面 / JEI / 真实右键未目视。**
 
 ## 2026-11-27 平衡改动（未发版，与主线同步）
 
@@ -444,6 +459,7 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 | 原生矿锤（2026-11-27） | ✅ / ⚠️ | RCON：Thermal / IE / Create / 匠魂 / TiT / ER 原生矿 → 4–6 破碎矿，本模组矿块规则不变；自动锤磷灰石矿 → 6；`[hammer] 144`（`-PtechMods`）；**手动左键与 JEI 未目视** |
 | 热力人偶 | ✅ / ⚠️ | `[barrel] 18`、dump 两条规则（`thermal:blitz` / `thermal:blizz`，和平 `thermal:*_rod`）、`/summon` 两物品通过；配方经 `/reload` 解析探测；合成 / 右键 / JEI 未实测 |
 | 村民 / 蜂蜜 | ✅ / ⚠️ | 两个新物品 `/summon` 正常、配方由 datagen 生成；data merge 验证 30 秒换液、蜜蜂生成（`PersistenceRequired`）；流体有 source block + 桶，桶内改四面盒渲染；脑白金已改为 `EntityInteract`（免 Shift）；真实右键 / 玻璃瓶抽取 / JEI 未测 |
+| 压缩机三件套（2026-11-28） | ✅ / ⚠️ | RCON：内能 4 破碎 → 1 矿砾（1 煤 1 次 5 burn）、电动 500→450 FE、光能露天工作；第 9 页输入可工作；拆容量 411→219；自动输出进下方箱子；`[compress] 47`。**GUI / JEI / 真实右键未目视** |
 | 客户端画面 | ✅ / ⚠️ | 1.4.0 机器 GUI 压暗已由作者实机确认；其余新物品/流体、热力人偶、TiT/AE2 物品、自动输出抽屉、JEI 页仍未目视 |
 | 合成 / 右键手感 | ⚠️ | 全部配方 JSON 已加载，但没有玩家逐项实测 |
 

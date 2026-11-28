@@ -1,10 +1,9 @@
 package com.kaifengcrt.exnihilosatellitium.client.screen;
 
-import com.kaifengcrt.exnihilosatellitium.common.machine.blockentity.MachineBlockEntity;
-import com.kaifengcrt.exnihilosatellitium.common.machine.menu.AbstractMachineMenu;
 import com.kaifengcrt.exnihilosatellitium.common.network.MachineOutputMessage;
 import com.kaifengcrt.exnihilosatellitium.common.network.ModNetwork;
 import net.minecraft.ChatFormatting;
+import com.kaifengcrt.exnihilosatellitium.common.machine.blockentity.MachineBlockEntity;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -35,8 +34,8 @@ public final class MachineOutputPanel {
     private static final int FACE_WIDTH = 58;
     private static final int FACE_HEIGHT = 18;
 
-    private final AbstractMachineScreen<?> screen;
-    private final AbstractMachineMenu menu;
+    private final OutputPanelHost host;
+    private final net.minecraft.world.inventory.ContainerData data;
     private final BlockPos pos;
     private Direction front = Direction.NORTH;
     private final Direction[] faces = new Direction[6];
@@ -55,40 +54,40 @@ public final class MachineOutputPanel {
     private int syncedMask = Integer.MIN_VALUE;
     private boolean syncedAuto;
 
-    MachineOutputPanel(final AbstractMachineScreen<?> screen, final AbstractMachineMenu menu) {
-        this.screen = screen;
-        this.menu = menu;
-        this.pos = menu.owner() != null ? menu.owner().getBlockPos() : BlockPos.ZERO;
+    MachineOutputPanel(final OutputPanelHost host) {
+        this.host = host;
+        this.data = host.data();
+        this.pos = host.outputPos();
     }
 
     void init() {
         // The screen constructor runs before Minecraft attaches itself to the
         // screen, so the player facing must be frozen here, in init().
-        this.front = this.screen.playerFacing();
+        this.front = this.host.playerFacing();
         this.faces[0] = Direction.UP;
         this.faces[1] = Direction.DOWN;
         this.faces[2] = this.front;
         this.faces[3] = this.front.getOpposite();
         this.faces[4] = this.front.getCounterClockWise();
         this.faces[5] = this.front.getClockWise();
-        final int guiLeft = this.screen.guiLeft();
-        final int guiTop = this.screen.guiTop();
+        final int guiLeft = this.host.guiLeft();
+        final int guiTop = this.host.guiTop();
         this.left = Math.max(2, guiLeft - PANEL_WIDTH);
-        this.top = Math.max(2, Math.min(guiTop + 9, this.screen.height - PANEL_HEIGHT - 4));
+        this.top = Math.max(2, Math.min(guiTop + 9, this.host.height() - PANEL_HEIGHT - 4));
 
-        this.tab = this.screen.addMachineWidget(new OutputConfigButton(
+        this.tab = this.host.addMachineWidget(new OutputConfigButton(
                 Math.max(2, guiLeft - OutputConfigButton.TAB_WIDTH), guiTop + 72,
-                () -> this.menu.data().get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0,
+                () -> this.data.get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0,
                 Component.translatable("gui.exnihilosatellitium.output.button"),
                 button -> this.toggleOpen()));
 
-        this.localMask = this.menu.data().get(MachineBlockEntity.DATA_OUTPUT_MASK);
-        this.localAuto = this.menu.data().get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0;
+        this.localMask = this.data.get(MachineBlockEntity.DATA_OUTPUT_MASK);
+        this.localAuto = this.data.get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0;
         this.syncedMask = this.localMask;
         this.syncedAuto = this.localAuto;
         this.faceButtons.clear();
 
-        this.autoButton = this.screen.addMachineWidget(Button
+        this.autoButton = this.host.addMachineWidget(Button
                 .builder(Component.empty(), button -> this.toggleAuto())
                 .pos(this.left + 6, this.top + 24)
                 .width(120)
@@ -96,7 +95,7 @@ public final class MachineOutputPanel {
 
         for (int index = 0; index < this.faces.length; index++) {
             final Direction face = this.faces[index];
-            final Button button = this.screen.addMachineWidget(Button
+            final Button button = this.host.addMachineWidget(Button
                     .builder(Component.empty(), pressed -> this.toggleFace(face))
                     .pos(this.left + 6 + (index % 2) * (FACE_WIDTH + 4),
                             this.top + 48 + (index / 2) * (FACE_HEIGHT + 4))
@@ -106,7 +105,7 @@ public final class MachineOutputPanel {
             this.faceButtons.put(face, button);
         }
 
-        this.doneButton = this.screen.addMachineWidget(Button
+        this.doneButton = this.host.addMachineWidget(Button
                 .builder(CommonComponents.GUI_DONE, button -> this.toggleOpen())
                 .pos(this.left + (PANEL_WIDTH - 60) / 2, this.top + 140)
                 .width(60)
@@ -125,8 +124,8 @@ public final class MachineOutputPanel {
     private void toggleOpen() {
         this.open = !this.open;
         if (this.open) {
-            this.localMask = this.menu.data().get(MachineBlockEntity.DATA_OUTPUT_MASK);
-            this.localAuto = this.menu.data().get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0;
+            this.localMask = this.data.get(MachineBlockEntity.DATA_OUTPUT_MASK);
+            this.localAuto = this.data.get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0;
             this.syncedMask = this.localMask;
             this.syncedAuto = this.localAuto;
         }
@@ -140,8 +139,8 @@ public final class MachineOutputPanel {
         }
         // Only adopt server values when they actually changed; this keeps an
         // optimistic click alive until the server round-trip lands.
-        final int serverMask = this.menu.data().get(MachineBlockEntity.DATA_OUTPUT_MASK);
-        final boolean serverAuto = this.menu.data().get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0;
+        final int serverMask = this.data.get(MachineBlockEntity.DATA_OUTPUT_MASK);
+        final boolean serverAuto = this.data.get(MachineBlockEntity.DATA_AUTO_OUTPUT) != 0;
         if (serverMask != this.syncedMask || serverAuto != this.syncedAuto) {
             this.syncedMask = serverMask;
             this.syncedAuto = serverAuto;
@@ -269,13 +268,13 @@ public final class MachineOutputPanel {
             }
         });
         final int centerX = this.left + PANEL_WIDTH / 2;
-        graphics.drawCenteredString(this.screen.getFont(),
+        graphics.drawCenteredString(this.host.getFont(),
                 Component.translatable("gui.exnihilosatellitium.output.title"),
                 centerX, this.top + 8, 0x404040);
-        graphics.drawCenteredString(this.screen.getFont(),
+        graphics.drawCenteredString(this.host.getFont(),
                 Component.translatable("gui.exnihilosatellitium.output.hint.face"),
                 centerX, this.top + 116, 0x404040);
-        graphics.drawCenteredString(this.screen.getFont(),
+        graphics.drawCenteredString(this.host.getFont(),
                 Component.translatable("gui.exnihilosatellitium.output.hint.pipe"),
                 centerX, this.top + 126, 0x707070);
     }

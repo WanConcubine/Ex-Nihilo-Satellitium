@@ -531,3 +531,46 @@ data remove block 0 120 0 Items[{Slot:4b}]
 
 - 1.20.1 的 `Count` 是 byte，写 `count` 会得到空物品（与 1.21.1 不同）。
 - `OutputMask` 位或：`1` 下 / `2` 上 / `4` 北 / `8` 南 / `16` 西 / `32` 东。
+
+## 12. 压缩机三件套（2026-11-28，1.20.1）
+
+`fuel_compressor` / `electric_compressor` / `solar_compressor` 共用一套逻辑。
+
+### 配方表 `compress/`
+
+`data/<namespace>/compress/*.json`，一条文件一个 `input -> result`；机器固定消耗 4 个、产出 1 个。
+
+```json
+{
+  "input": "exnihilosatellitium:iron_broken",
+  "result": "exnihilosatellitium:iron_ore_gravel"
+}
+```
+
+- `input` 可以是物品 id 或 `#物品标签`；`mod` 根字段为真时整份只在模组在场时生效。
+- `/reload` 重读；标签在 `TagsUpdatedEvent` 后展开一次。
+- 这张表目前是独立 reload，**没有**进 `TableId` / dump / KubeJS / CraftTweaker / JEI。
+
+### 槽位与 NBT
+
+| 槽 | 索引 | 说明 |
+|---|---|---|
+| 燃料 | `0` | 仅内能；`ForgeHooks.getBurnTime` + 可烧液体容器 |
+| 速度 | `1` | 仅电动；最多 2 个 |
+| 扩容 | `2` | 内能最多 4、电动最多 8；每件给输入/输出各 +1 页 |
+| 输入页 | `3 + page*24` | 6×4 |
+| 输出页 | `219 + page*24` | 6×4 |
+
+- `Items` 的 `Slot` 用 **short**（435 个物理槽超过 byte；1.20.1 读档兼容旧的 byte 写法）。
+- `Work` / `Active` / `BurnMilli` / `BurnTotalMilli` / `EnergyDebt` / `AutoOutput` / `OutputMask` /
+  `Energy`。
+- 1.20.1 的物品 NBT 用 `Count`（byte），`/data merge` 少写 `Count` 会得到空物品。
+- 自动输出走 `AutoOutputHost` + 本线的内联 `MachineOutputPanel`（没有 GUI layer）。
+
+### 参数
+
+| 机器 | 每次 | 能耗 | 升级 |
+|---|---:|---|---|
+| 内能 | 20 tick | 燃料刻 = 内能筛/锤的 1/8（煤约 320 次） | 扩容 ×4 |
+| 电动 | 20 tick | FE/t = 电动筛/锤的 1/8（默认 2.5 FE/t） | 速度 ×2、扩容 ×8 |
+| 光能 | 80 tick | 无；机器上方亮度 > 7 | 无 |

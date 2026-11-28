@@ -57,7 +57,8 @@ public final class ModLootTables extends BlockLootSubProvider {
                 ModBlocks.CRUSHED_NETHERRACK.get(), ModBlocks.CRUSHED_END_STONE.get(),
                 ModBlocks.SIEVE.get(), ModBlocks.ELECTRIC_SIEVE.get(),
                 ModBlocks.ELECTRIC_HAMMER.get(), ModBlocks.FUEL_SIEVE.get(),
-                ModBlocks.FUEL_HAMMER.get()}) {
+                ModBlocks.FUEL_HAMMER.get(), ModBlocks.ELECTRIC_COMPRESSOR.get(),
+                ModBlocks.FUEL_COMPRESSOR.get(), ModBlocks.SOLAR_COMPRESSOR.get()}) {
             blocks.add(block);
         }
         return blocks;

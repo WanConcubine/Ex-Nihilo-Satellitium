@@ -3,6 +3,7 @@ package com.kaifengcrt.exnihilosatellitium.registry;
 import com.kaifengcrt.exnihilosatellitium.ExNihiloSatellitium;
 import com.kaifengcrt.exnihilosatellitium.common.machine.menu.ElectricMachineMenu;
 import com.kaifengcrt.exnihilosatellitium.common.machine.menu.FuelMachineMenu;
+import com.kaifengcrt.exnihilosatellitium.common.machine.menu.CompressorMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -26,6 +27,10 @@ public final class ModMenuTypes {
     public static final RegistryObject<MenuType<FuelMachineMenu>> FUEL_MACHINE =
             MENU_TYPES.register("fuel_machine",
                     () -> IForgeMenuType.create(FuelMachineMenu::new));
+
+    public static final RegistryObject<MenuType<CompressorMenu>> COMPRESSOR =
+            MENU_TYPES.register("compressor",
+                    () -> IForgeMenuType.create(CompressorMenu::new));
 
     private ModMenuTypes() {
     }

@@ -3,6 +3,7 @@ package com.kaifengcrt.exnihilosatellitium.client;
 import com.kaifengcrt.exnihilosatellitium.ExNihiloSatellitium;
 import com.kaifengcrt.exnihilosatellitium.client.screen.ElectricMachineScreen;
 import com.kaifengcrt.exnihilosatellitium.client.screen.FuelMachineScreen;
+import com.kaifengcrt.exnihilosatellitium.client.screen.CompressorScreen;
 import com.kaifengcrt.exnihilosatellitium.common.barrel.BarrelRecipeReloadListener;
 import com.kaifengcrt.exnihilosatellitium.common.compost.CompostReloadListener;
 import com.kaifengcrt.exnihilosatellitium.common.crook.CrookDropsReloadListener;
@@ -69,6 +70,8 @@ public final class ClientEvents {
                 ElectricMachineScreen::new));
         event.enqueueWork(() -> MenuScreens.register(ModMenuTypes.FUEL_MACHINE.get(),
                 FuelMachineScreen::new));
+        event.enqueueWork(() -> MenuScreens.register(ModMenuTypes.COMPRESSOR.get(),
+                CompressorScreen::new));
         event.enqueueWork(() -> ItemProperties.register(ModItems.PORCELAIN_BUCKET.get(),
                 new ResourceLocation(ExNihiloSatellitium.MOD_ID, "filled"),
                 (stack, level, entity, seed) -> PorcelainBucketItem.fluidOf(stack).isEmpty() ? 0.0F : 1.0F));

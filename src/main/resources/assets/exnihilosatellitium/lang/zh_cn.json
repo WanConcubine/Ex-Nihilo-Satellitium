@@ -421,5 +421,14 @@
   "exnihilosatellitium.config.saved": "已保存，重启游戏后生效。",
   "exnihilosatellitium.config.bad_id": "无效的材料 id：%s",
   "exnihilosatellitium.config.value.on": "开",
-  "exnihilosatellitium.config.value.off": "关"
+  "exnihilosatellitium.config.value.off": "关",
+  "block.exnihilosatellitium.electric_compressor": "电动压缩机",
+  "block.exnihilosatellitium.fuel_compressor": "内能压缩机",
+  "block.exnihilosatellitium.solar_compressor": "光能压缩机",
+  "gui.exnihilosatellitium.compressor.input": "输入",
+  "gui.exnihilosatellitium.compressor.output": "输出",
+  "gui.exnihilosatellitium.compressor.light": "光照：%s / 15",
+  "gui.exnihilosatellitium.status.too_dark": "光照不足",
+  "gui.exnihilosatellitium.slot.speed_2": "速度插件（上限 2）",
+  "gui.exnihilosatellitium.slot.capacity_4": "扩容插件（上限 4）"
 }

@@ -1,5 +1,31 @@
 # 更新记录
 
+## 未发布 — 2026-11-28（压缩机三件套，1.20.1）
+
+### 中文
+
+- 与主线同步 **内能 / 电动 / 光能压缩机**：4→1（输入/输出各 6×4，扩容给两边各 +1 页）。
+  内能 1 秒/次、燃料刻 1/8，扩容最多 4；电动 1 秒/次、FE/t 1/8，速度最多 2、扩容最多 8；
+  光能 4 秒/次、机器上方亮度 > 7、无升级。
+- `compress/*.json` 默认 83 条 4→1 规则（宝石 `mod` 门控），`/reload` 重读。
+- 三台都接自动输出；本线沿用内联 `MachineOutputPanel`，抽了 `OutputPanelHost` 让压缩机和
+  原筛/锤共用，原机器行为不变。
+- **验证**：`build` + 纹理守卫；RCON 实测内能 4 破碎 → 1 矿砾（1 煤 1 次 5 burn）、
+  电动 500→450 FE、光能露天工作、第 9 页输入、拆容量 411→219、自动输出进箱子。
+  **GUI / JEI / 真实右键未目视。**
+
+### English
+
+- Ported the **fuel / electric / solar compressors** from the main line: 4->1 (6x4 input and output,
+  capacity upgrades add a page to both). Fuel: 1 s, 1/8 burn, 4 capacity; electric: 1 s, 1/8 FE/t,
+  2 speed + 8 capacity; solar: 4 s, light > 7, no upgrades.
+- `compress/*.json` (83 default 4->1 rules, gem entries mod-gated), reloaded with `/reload`.
+- Auto output is the inline `MachineOutputPanel`; a small `OutputPanelHost` interface lets the
+  compressor and the existing M10 screens share it without changing their behaviour.
+- **Verified** with RCON: fuel 4 broken -> 1 gravel (5 burn per operation), electric 500 -> 450 FE,
+  solar in daylight, page-9 input, capacity removal merging 411 -> 219, auto output into a chest.
+  **GUI / JEI / real right-click not inspected.**
+
 ## 1.5.2 — 2026-11-26（燃料容器 / 液体燃料 / 自动输出配置）
 
 > 2026-11-25 玩家反馈（1.21.1），2026-11-26 发布。**1.20.1 同样受影响**（同一段 `loadFuel()`），两线一起改。

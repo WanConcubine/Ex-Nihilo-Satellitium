@@ -121,8 +121,19 @@ public final class ModItems {
             ITEMS.register("fuel_hammer", () -> new BlockItem(ModBlocks.FUEL_HAMMER.get(),
                     new Item.Properties()));
 
+    public static final RegistryObject<Item> ELECTRIC_COMPRESSOR =
+            ITEMS.register("electric_compressor", () -> new BlockItem(
+                    ModBlocks.ELECTRIC_COMPRESSOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FUEL_COMPRESSOR =
+            ITEMS.register("fuel_compressor", () -> new BlockItem(
+                    ModBlocks.FUEL_COMPRESSOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SOLAR_COMPRESSOR =
+            ITEMS.register("solar_compressor", () -> new BlockItem(
+                    ModBlocks.SOLAR_COMPRESSOR.get(), new Item.Properties()));
+
     public static final List<RegistryObject<Item>> MACHINES = List.of(
-            ELECTRIC_SIEVE, ELECTRIC_HAMMER, FUEL_SIEVE, FUEL_HAMMER);
+            ELECTRIC_SIEVE, ELECTRIC_HAMMER, FUEL_SIEVE, FUEL_HAMMER,
+            ELECTRIC_COMPRESSOR, FUEL_COMPRESSOR, SOLAR_COMPRESSOR);
 
     /** M10: speed / fortune upgrades, three tiers each. */
     public static final RegistryObject<Item> SPEED_UPGRADE_1 =
