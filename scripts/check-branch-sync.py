@@ -37,6 +37,7 @@ TABLES: dict[str, tuple[str, str | None]] = {
     "crook": ("crook", "drops"),
     "compost": ("compost", "values"),
     "hammer": ("hammer", None),
+    "compress": ("compress", None),
     "barrel": ("barrel", None),
     "crucible_melt": ("crucible_melt", None),
     "crucible_heat": ("crucible_heat", None),

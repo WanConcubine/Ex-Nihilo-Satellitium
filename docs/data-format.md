@@ -1118,7 +1118,7 @@ data merge block 0 120 0 {AutoOutput:0b}
 | `ItemHandler.BLOCK` | 输入/工具/插件格可插，输出活动页只抽不放（槽数随扩容变化） | 同左（固定 1 页 12 格只抽不放） |
 | `EnergyStorage.BLOCK` | `MachineEnergy`（只进不出） | `null`（没有能力） |
 
-## 15b. 压缩机三件套（2026-11-27，主线；1.20.1 待移植）
+## 15b. 压缩机三件套（2026-11-27，两线）
 
 三台机器共用一套逻辑：`fuel_compressor` / `electric_compressor` / `solar_compressor`。
 
