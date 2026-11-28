@@ -6,7 +6,9 @@ import com.kaifengcrt.exnihilosatellitium.common.machine.menu.CompressorMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import com.kaifengcrt.exnihilosatellitium.ExNihiloSatellitium;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,20 +25,38 @@ import net.minecraft.world.inventory.Slot;
  */
 public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
 
+    private static final ResourceLocation INVENTORY =
+            ResourceLocation.withDefaultNamespace("textures/gui/container/inventory.png");
+    private static final ResourceLocation ARROW_TRACK = gui("arrow_track");
+    private static final ResourceLocation ARROW_FILL = gui("arrow_fill");
+    private static final ResourceLocation ENERGY_FILL = gui("energy_fill");
+    private static final ResourceLocation ENERGY_ICON = gui("energy_icon");
+    private static final ResourceLocation FUEL_FILL = gui("fuel_fill");
+    private static final ResourceLocation FUEL_ICON = gui("fuel_icon");
+    private static final ResourceLocation SOLAR_FILL = gui("solar_fill");
+    private static final ResourceLocation SOLAR_ICON = gui("solar_icon");
+
     private static final int GAUGE_X = 84;
-    private static final int GAUGE_Y = 18;
-    private static final int GAUGE_W = 8;
-    private static final int GAUGE_H = 100;
+    private static final int GAUGE_Y = 14;
+    private static final int GAUGE_W = 10;
+    private static final int GAUGE_H = 44;
+    private static final int GAUGE_ICON_X = 85;
+    private static final int GAUGE_ICON_Y = 31;
     private static final int PROGRESS_X = 8;
-    private static final int PROGRESS_Y = 128;
-    private static final int PROGRESS_W = 72;
-    private static final int PROGRESS_H = 4;
+    private static final int PROGRESS_Y = 124;
+    private static final int PROGRESS_W = 24;
+    private static final int PROGRESS_H = 16;
     private static final int PAGE_PREV_X = 100;
     private static final int PAGE_NEXT_X = 156;
-    private static final int PAGE_Y = 128;
+    private static final int PAGE_Y = 124;
     private static final int PAGE_BUTTON_W = 12;
     private static final int PAGE_BUTTON_H = 14;
-    private static final int TAB_Y = 88;
+    private static final int TAB_Y = 80;
+
+    private static ResourceLocation gui(final String name) {
+        return ResourceLocation.fromNamespaceAndPath(ExNihiloSatellitium.MOD_ID,
+                "textures/gui/" + name + ".png");
+    }
 
     private Button prevPageButton;
     private Button nextPageButton;
@@ -47,9 +67,9 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
         this.imageWidth = CompressorMenu.IMAGE_WIDTH;
         this.imageHeight = CompressorMenu.IMAGE_HEIGHT;
         this.titleLabelX = 8;
-        this.titleLabelY = 6;
+        this.titleLabelY = 4;
         this.inventoryLabelX = 8;
-        this.inventoryLabelY = 166;
+        this.inventoryLabelY = 140;
     }
 
     @Override
@@ -101,9 +121,10 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
     protected void renderBg(final GuiGraphics graphics, final float partialTick,
                             final int mouseX, final int mouseY) {
         drawPanel(graphics);
-        // Slot backgrounds are normally part of the GUI texture; draw them here.
+        // Vanilla slot sprite, so the 48-slot grid still looks native.
         for (final Slot slot : this.menu.slots) {
-            drawSlot(graphics, this.leftPos + slot.x - 1, this.topPos + slot.y - 1);
+            graphics.blit(INVENTORY, this.leftPos + slot.x - 1, this.topPos + slot.y - 1,
+                    7, 83, 18, 18);
         }
         this.drawGauge(graphics);
         this.drawProgress(graphics);
@@ -132,7 +153,7 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
                     Component.translatable("gui.exnihilosatellitium.status.too_dark");
             default -> Component.translatable("gui.exnihilosatellitium.status.running");
         };
-        graphics.drawString(this.font, text, this.leftPos + 8, this.topPos + 136,
+        graphics.drawString(this.font, text, this.leftPos + 36, this.topPos + 128,
                 status == CompressorBlockEntity.STATUS_RUNNING ? 0xFF2E7D32 : 0xFFB3261E,
                 false);
     }
@@ -150,43 +171,40 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
         graphics.fill(x1 - 1, y0 + 1, x1, y1, 0xFF555555);
     }
 
-    private void drawSlot(final GuiGraphics graphics, final int x, final int y) {
-        graphics.fill(x, y, x + 18, y + 18, 0xFF373737);
-        graphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
-        graphics.fill(x + 1, y + 1, x + 17, y + 2, 0xFFFFFFFF);
-        graphics.fill(x + 1, y + 1, x + 2, y + 17, 0xFFFFFFFF);
-    }
-
     private void drawGauge(final GuiGraphics graphics) {
-        final int x = this.leftPos + GAUGE_X;
-        final int y = this.topPos + GAUGE_Y;
-        graphics.fill(x - 1, y - 1, x + GAUGE_W + 1, y + GAUGE_H + 1, 0xFF373737);
-        graphics.fill(x, y, x + GAUGE_W, y + GAUGE_H, 0xFF5A5A5A);
         final int max = Math.max(1, this.menu.data().get(CompressorBlockEntity.DATA_POWER_MAX));
-        final int value = Math.max(0, Math.min(max, this.menu.data().get(CompressorBlockEntity.DATA_POWER)));
+        final int value = Math.max(0, Math.min(max,
+                this.menu.data().get(CompressorBlockEntity.DATA_POWER)));
         final int filled = value * GAUGE_H / max;
-        final int color = switch (this.menu.power()) {
-            case ELECTRIC -> 0xFF3D7BD9;
-            case FUEL -> 0xFFD97B2E;
-            case SOLAR -> value >= 8 ? 0xFFE8C34A : 0xFF8A5A3A;
+        final ResourceLocation fill = switch (this.menu.power()) {
+            case ELECTRIC -> ENERGY_FILL;
+            case FUEL -> FUEL_FILL;
+            case SOLAR -> SOLAR_FILL;
+        };
+        final ResourceLocation icon = switch (this.menu.power()) {
+            case ELECTRIC -> ENERGY_ICON;
+            case FUEL -> FUEL_ICON;
+            case SOLAR -> SOLAR_ICON;
         };
         if (filled > 0) {
-            graphics.fill(x, y + GAUGE_H - filled, x + GAUGE_W, y + GAUGE_H, color);
+            graphics.blit(fill, this.leftPos + GAUGE_X, this.topPos + GAUGE_Y + GAUGE_H - filled,
+                    0, GAUGE_H - filled, GAUGE_W, filled);
         }
+        graphics.blit(icon, this.leftPos + GAUGE_ICON_X, this.topPos + GAUGE_ICON_Y,
+                0, 0, 8, 8);
     }
 
     private void drawProgress(final GuiGraphics graphics) {
         final int ticks = Math.max(1, this.menu.data().get(CompressorBlockEntity.DATA_TICKS));
         final int work = this.menu.data().get(CompressorBlockEntity.DATA_WORK);
-        final int x = this.leftPos + PROGRESS_X;
-        final int y = this.topPos + PROGRESS_Y;
-        graphics.fill(x, y, x + PROGRESS_W, y + PROGRESS_H, 0xFF5A5A5A);
+        graphics.blit(ARROW_TRACK, this.leftPos + PROGRESS_X, this.topPos + PROGRESS_Y,
+                0, 0, PROGRESS_W, PROGRESS_H);
         final int filled = Math.min(PROGRESS_W, work * PROGRESS_W / ticks);
         if (filled > 0) {
-            graphics.fill(x, y, x + filled, y + PROGRESS_H, 0xFF2E7D32);
+            graphics.blit(ARROW_FILL, this.leftPos + PROGRESS_X, this.topPos + PROGRESS_Y,
+                    0, 0, filled, PROGRESS_H);
         }
     }
-
 
     /** Empty-slot hints: the grids/upgrade slots are unlabelled to save height. */
     private Component slotHint(final int index) {

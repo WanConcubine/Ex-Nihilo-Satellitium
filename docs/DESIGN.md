@@ -2255,7 +2255,8 @@ T 形锤上不是像镐就是像砖头，是这次返工的主因。
   5 种石子 → 方块），宝石条目 `mod` 门控。**暂未**进 `TableId` / snapshot / KubeJS / CT / JEI，
   见 roadmap 的缺口。
 - **美术**：复用机器压机几何 + 3 张新侧面（按 tier 换色带）和一张压盘顶面；
-  `art/blocks/compressor/generate.py` 生成。GUI 用纯绘制，没有新 GUI 贴图。
+  `art/blocks/compressor/generate.py` 生成。GUI 用**原生槽位**（`inventory.png`）+ 复用 M10 的箭头 /
+能量 / 燃料贴图（10×44 gauge + 图标）+ 新太阳图标，没有整张 GUI 贴图。
 
 **验证**（RCON + 临时手动 tick，验完已删）：内能 8 破碎 → 2 矿砾，1 煤烧 2 次共 10 burn；
 电动 500 FE → 450（50 FE/次）；光能露天工作、上方盖石头后不工作；5 页 / 9 页输入页可工作；
