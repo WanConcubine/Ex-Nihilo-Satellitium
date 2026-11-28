@@ -44,6 +44,7 @@
   - 光能：4 秒/次，机器上方亮度 **> 7** 才工作，不能放升级。
 - 三台都接自动输出配置；配方表 `data/<ns>/compress/*.json`（默认 83 条，4→1），`/reload` 重读。
 - 1.20.1 线同步移植（内联 `MachineOutputPanel` 走 `OutputPanelHost`）。
+- **GUI 目视后改高**：原 262 高在 GUI scale 3（窗口 1249×748）会裁掉标题和物品栏；压到 248 并给空格加提示，客户端实开三台界面 / 自动输出抽屉确认。
 - 暂时没有 JEI 页面，也没接 KubeJS / CraftTweaker / `/exnihilo dump`（见路线图缺口）。
 - **验证**：RCON 实测功率（1 煤 2 次共 10 burn、500→450 FE / 50 FE 次）、光能明暗、5/9 页、
   拆容量回收、自动输出；GUI / JEI / 真实右键未目视。
