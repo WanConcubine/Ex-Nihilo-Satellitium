@@ -28,16 +28,16 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu>
         implements OutputPanelHost {
 
     private static final int GAUGE_X = 84;
-    private static final int GAUGE_Y = 30;
+    private static final int GAUGE_Y = 18;
     private static final int GAUGE_W = 8;
     private static final int GAUGE_H = 100;
     private static final int PROGRESS_X = 8;
-    private static final int PROGRESS_Y = 138;
+    private static final int PROGRESS_Y = 128;
     private static final int PROGRESS_W = 72;
     private static final int PROGRESS_H = 4;
     private static final int PAGE_PREV_X = 100;
     private static final int PAGE_NEXT_X = 156;
-    private static final int PAGE_Y = 140;
+    private static final int PAGE_Y = 128;
     private static final int PAGE_BUTTON_W = 12;
     private static final int PAGE_BUTTON_H = 14;
 
@@ -53,7 +53,7 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu>
         this.titleLabelX = 8;
         this.titleLabelY = 6;
         this.inventoryLabelX = 8;
-        this.inventoryLabelY = 178;
+        this.inventoryLabelY = 166;
         this.outputPanel = new MachineOutputPanel(this);
     }
 
@@ -116,14 +116,6 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu>
     }
 
     private void drawLabels(final GuiGraphics graphics) {
-        graphics.drawCenteredString(this.font,
-                Component.translatable("gui.exnihilosatellitium.compressor.input"),
-                this.leftPos + CompressorMenu.INPUT_X + 36,
-                this.topPos + 16, 0x404040);
-        graphics.drawCenteredString(this.font,
-                Component.translatable("gui.exnihilosatellitium.compressor.output"),
-                this.leftPos + CompressorMenu.OUTPUT_X + 36,
-                this.topPos + 16, 0x404040);
         final int status = this.menu.data().get(CompressorBlockEntity.DATA_STATUS);
         final Component text = switch (status) {
             case CompressorBlockEntity.STATUS_NO_INPUT ->
@@ -138,7 +130,7 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu>
                     Component.translatable("gui.exnihilosatellitium.status.too_dark");
             default -> Component.translatable("gui.exnihilosatellitium.status.running");
         };
-        graphics.drawString(this.font, text, this.leftPos + 8, this.topPos + 148,
+        graphics.drawString(this.font, text, this.leftPos + 8, this.topPos + 136,
                 status == CompressorBlockEntity.STATUS_RUNNING ? 0xFF2E7D32 : 0xFFB3261E,
                 false);
     }
@@ -217,7 +209,39 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu>
             };
             graphics.renderTooltip(this.font, hint, mouseX, mouseY);
         }
+        if (this.hoveredSlot != null && !this.hoveredSlot.hasItem()) {
+            final Component hint = this.slotHint(this.hoveredSlot.index);
+            if (hint != null) {
+                graphics.renderTooltip(this.font, hint, mouseX, mouseY);
+            }
+        }
         this.outputPanel.renderOverlay(graphics, mouseX, mouseY);
+    }
+
+
+    /** Empty-slot hints: the grids/upgrade slots are unlabelled to save height. */
+    private Component slotHint(final int index) {
+        if (index == CompressorBlockEntity.FUEL_SLOT && this.menu.power().hasFuelSlot()) {
+            return Component.translatable("gui.exnihilosatellitium.slot.fuel");
+        }
+        if (index == CompressorBlockEntity.SPEED_SLOT
+                && this.menu.power() == com.kaifengcrt.exnihilosatellitium.common.machine.compressor.CompressorPower.ELECTRIC) {
+            return Component.translatable("gui.exnihilosatellitium.slot.speed");
+        }
+        if (index == CompressorBlockEntity.CAPACITY_SLOT
+                && this.menu.power().hasUpgradeSlots()) {
+            return Component.translatable("gui.exnihilosatellitium.slot.capacity");
+        }
+        final int pageSlots = 24;
+        if (index >= CompressorBlockEntity.INPUT_START
+                && index < CompressorBlockEntity.INPUT_START + this.menu.pages() * pageSlots) {
+            return Component.translatable("gui.exnihilosatellitium.compressor.input");
+        }
+        if (index >= CompressorBlockEntity.OUTPUT_START
+                && index < CompressorBlockEntity.OUTPUT_START + this.menu.pages() * pageSlots) {
+            return Component.translatable("gui.exnihilosatellitium.compressor.output");
+        }
+        return null;
     }
 
     @Override

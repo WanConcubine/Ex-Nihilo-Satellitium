@@ -154,12 +154,12 @@
   "gui.exnihilosatellitium.slot.fortune": "Fortune upgrade",
   "gui.exnihilosatellitium.slot.fortune_only": "Fortune upgrades (max 8)",
   "gui.exnihilosatellitium.slot.fortune_only_1": "Fortune upgrades (max 1)",
-  "gui.exnihilosatellitium.slot.fuel": "Fuel",
+  "gui.exnihilosatellitium.slot.fuel": "Fuel slot",
   "gui.exnihilosatellitium.slot.hammer": "Hammer",
   "gui.exnihilosatellitium.slot.input.hammer": "Hammer-able block",
   "gui.exnihilosatellitium.slot.input.sieve": "Siftable input",
   "gui.exnihilosatellitium.slot.mesh": "Mesh",
-  "gui.exnihilosatellitium.slot.speed": "Speed upgrade",
+  "gui.exnihilosatellitium.slot.speed": "Speed upgrade (max 2)",
   "gui.exnihilosatellitium.slot.speed_only": "Speed upgrades (max 8)",
   "gui.exnihilosatellitium.slot.upgrade": "Upgrade (speed, fortune or capacity)",
   "gui.exnihilosatellitium.status.no_energy": "No FE",
@@ -430,5 +430,6 @@
   "gui.exnihilosatellitium.compressor.light": "Light: %s / 15",
   "gui.exnihilosatellitium.status.too_dark": "Too dark",
   "gui.exnihilosatellitium.slot.speed_2": "Speed upgrade (max 2)",
-  "gui.exnihilosatellitium.slot.capacity_4": "Capacity upgrade (max 4)"
+  "gui.exnihilosatellitium.slot.capacity_4": "Capacity upgrade (max 4)",
+  "gui.exnihilosatellitium.slot.capacity": "Capacity upgrade (+1 page)"
 }
