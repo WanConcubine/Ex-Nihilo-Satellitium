@@ -876,11 +876,11 @@ JEI 工具页 / 左键手感未单独验。
   物理库存 453 格，`Items.Slot` 用 **short**。内能扩容上限 4（5 页）、电动 8（9 页）、光能 0。
 - **功率**：内能燃料刻是内能筛/锤的 1/8（`ForgeHooks.getBurnTime`，`burnMilli` 千分位累加）；
   电动 FE/t 是 1/8（`energyDebt` 处理小数）；光能 80 tick、机器上方亮度 > 7、无升级。
-- **4→1**：`compress/*.json` + `CompressRecipes` 独立 reload（默认 83 条，宝石 `mod` 门控）；
+- **4→1**：`compress/*.json` + `CompressRecipes` 独立 reload（默认 83 条，宝石 `mod` 门控）；JEI 读客户端表，Jade 显示状态/数量/燃烧/光照；
   输入跨槽聚合。
 - **自动输出**：本线没有 GUI layer，沿用内联 `MachineOutputPanel`。为让压缩机和原
   `AbstractMachineScreen` 共用，抽了 `OutputPanelHost`（GUI 原点 / 高度 / 加控件 / `ContainerData` /
   方块位置），`MachineOutputMessage` 的 handler 改查 `AutoOutputHost`；原筛/锤行为不变。
 - **验证**（RCON）：`[compress] 47`（无模组）；内能 4 破碎 → 1 矿砾、1 煤 1 次 5 burn；
   电动 500→450 FE；光能露天工作；第 9 页输入；拆容量 411→219；自动输出进箱子。
-  **GUI 与主线同版（220 高、5×5、中间箭头、10×44 gauge、输入下方控件）；本线未逐项目视；JEI / 真实右键未目视。**
+  **GUI 与主线同版（228 高、5×5、中间箭头、10×44 gauge、输入下方控件、虚影）；本线未逐项目视；JEI/Jade 已接。**

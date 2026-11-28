@@ -549,7 +549,7 @@ data remove block 0 120 0 Items[{Slot:4b}]
 
 - `input` 可以是物品 id 或 `#物品标签`；`mod` 根字段为真时整份只在模组在场时生效。
 - `/reload` 重读；标签在 `TagsUpdatedEvent` 后展开一次。
-- 这张表目前是独立 reload，**没有**进 `TableId` / dump / KubeJS / CraftTweaker / JEI。
+- 这张表目前是独立 reload，**没有**进 `TableId` / dump / KubeJS / CraftTweaker；**JEI 已读取客户端表**（`CompressJeiPlugin`）。
 
 ### 槽位与 NBT
 

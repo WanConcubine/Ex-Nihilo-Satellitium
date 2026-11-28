@@ -11,6 +11,7 @@ import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleReloadListener
 import com.kaifengcrt.exnihilosatellitium.common.hammer.HammerRecipeReloadListener;
 import com.kaifengcrt.exnihilosatellitium.common.item.PorcelainBucketItem;
 import com.kaifengcrt.exnihilosatellitium.common.sieve.SieveReloadListener;
+import com.kaifengcrt.exnihilosatellitium.common.compress.CompressReloadListener;
 import com.kaifengcrt.exnihilosatellitium.registry.ModBlockEntities;
 import com.kaifengcrt.exnihilosatellitium.registry.ModItems;
 import com.kaifengcrt.exnihilosatellitium.registry.ModMenuTypes;
@@ -61,6 +62,7 @@ public final class ClientEvents {
         event.registerReloadListener(new CrucibleReloadListener(true));
         event.registerReloadListener(new HammerRecipeReloadListener(true));
         event.registerReloadListener(new CrookDropsReloadListener(true));
+        event.registerReloadListener(new CompressReloadListener(true));
     }
 
     /** Item model predicate: the porcelain bucket switches to the filled model. */

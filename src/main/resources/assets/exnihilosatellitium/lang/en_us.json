@@ -431,5 +431,11 @@
   "gui.exnihilosatellitium.status.too_dark": "Too dark",
   "gui.exnihilosatellitium.slot.speed_2": "Speed upgrade (max 2)",
   "gui.exnihilosatellitium.slot.capacity_4": "Capacity upgrade (max 4)",
-  "gui.exnihilosatellitium.slot.capacity": "Capacity upgrade (+1 page)"
+  "gui.exnihilosatellitium.slot.capacity": "Capacity upgrade (+1 page)",
+  "jade.exnihilosatellitium.compressor.burn": "Burn: %s / %s",
+  "jade.exnihilosatellitium.compressor.light": "Light: %s",
+  "jade.exnihilosatellitium.compressor.input": "Input: %s",
+  "jade.exnihilosatellitium.compressor.output": "Output: %s",
+  "jei.exnihilosatellitium.compress": "Compression (4 -> 1)",
+  "jei.exnihilosatellitium.compress.hint": "The compressor consumes 4 inputs and produces 1"
 }

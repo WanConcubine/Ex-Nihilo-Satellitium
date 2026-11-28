@@ -431,5 +431,11 @@
   "gui.exnihilosatellitium.status.too_dark": "光照不足",
   "gui.exnihilosatellitium.slot.speed_2": "速度插件（上限 2）",
   "gui.exnihilosatellitium.slot.capacity_4": "扩容插件（上限 4）",
-  "gui.exnihilosatellitium.slot.capacity": "扩容插件（每件 +1 页）"
+  "gui.exnihilosatellitium.slot.capacity": "扩容插件（每件 +1 页）",
+  "jade.exnihilosatellitium.compressor.burn": "燃烧：%s / %s",
+  "jade.exnihilosatellitium.compressor.light": "光照：%s",
+  "jade.exnihilosatellitium.compressor.input": "输入：%s",
+  "jade.exnihilosatellitium.compressor.output": "输出：%s",
+  "jei.exnihilosatellitium.compress": "压缩（4 → 1）",
+  "jei.exnihilosatellitium.compress.hint": "压缩机消耗 4 个输入，产出 1 个"
 }
