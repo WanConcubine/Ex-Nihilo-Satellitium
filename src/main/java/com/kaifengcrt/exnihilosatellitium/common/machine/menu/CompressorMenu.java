@@ -28,12 +28,11 @@ public final class CompressorMenu extends AbstractContainerMenu {
 
     public static final int INPUT_X = 8;
     public static final int OUTPUT_X = 100;
-    public static final int GRID_Y = 18;
-    public static final int CONTROLS_Y = 144;
-    public static final int INVENTORY_Y = 176;
-    public static final int HOTBAR_Y = 230;
-    public static final int IMAGE_WIDTH = 176;
-    public static final int IMAGE_HEIGHT = 248;
+    public static final int GRID_Y = 14;
+        public static final int INVENTORY_Y = 150;
+    public static final int HOTBAR_Y = 204;
+    public static final int IMAGE_WIDTH = 204;
+    public static final int IMAGE_HEIGHT = 222;
 
     private final CompressorBlockEntity owner;
     private final Container machine;
@@ -69,17 +68,17 @@ public final class CompressorMenu extends AbstractContainerMenu {
         int count = 0;
         if (power == CompressorPower.FUEL) {
             this.addSlot(new CompressorSlot(this.machine, CompressorBlockEntity.FUEL_SLOT,
-                    8, CONTROLS_Y, this));
+                    178, 14, this));
             count++;
             this.addSlot(new CompressorSlot(this.machine, CompressorBlockEntity.CAPACITY_SLOT,
-                    30, CONTROLS_Y, this));
+                    178, 32, this));
             count++;
         } else if (power == CompressorPower.ELECTRIC) {
             this.addSlot(new CompressorSlot(this.machine, CompressorBlockEntity.SPEED_SLOT,
-                    8, CONTROLS_Y, this));
+                    178, 14, this));
             count++;
             this.addSlot(new CompressorSlot(this.machine, CompressorBlockEntity.CAPACITY_SLOT,
-                    30, CONTROLS_Y, this));
+                    178, 32, this));
             count++;
         }
 
