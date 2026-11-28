@@ -44,7 +44,8 @@
   - 光能：4 秒/次，机器上方亮度 **> 7** 才工作，不能放升级。
 - 三台都接自动输出配置；配方表 `data/<ns>/compress/*.json`（默认 83 条，4→1），`/reload` 重读。
 - 1.20.1 线同步移植（内联 `MachineOutputPanel` 走 `OutputPanelHost`）。
-- **GUI 重做**：输入/输出改 **5×5**，界面 **220 高**；**箭头在两组缓存中间**；10×44 纹理 gauge + 能量/火焰/太阳图标，带深色底框（0 时也可见）；燃料/速度/扩容槽在输入下方；旧 6×4 存档自动迁移。客户端实开三台界面 / 自动输出抽屉确认。
+- **GUI 重做**：输入/输出改 **5×5**，界面 **228 高**；**箭头在两组缓存中间**；10×44 纹理 gauge + 能量/火焰/太阳图标，带深色底框（0 时也可见）；燃料/速度/扩容槽在输入下方；旧 6×4 存档自动迁移。客户端实开三台界面 / 自动输出抽屉确认。
+- **补齐交互**：速度/扩容/燃料槽加**虚影**（有 tooltip）；玩家物品栏相对 5×5 面板**居中**，底部留白；新增 **JEI「压缩（4 → 1）」分类**（59 条，点界面中间箭头跳转）和 **Jade**（状态、输入/输出、内能燃烧、光能光照）。
 - 暂时没有 JEI 页面，也没接 KubeJS / CraftTweaker / `/exnihilo dump`（见路线图缺口）。
 - **验证**：RCON 实测功率（1 煤 2 次共 10 burn、500→450 FE / 50 FE 次）、光能明暗、5/9 页、
   拆容量回收、自动输出；GUI / JEI / 真实右键未目视。
@@ -92,7 +93,7 @@
 **Compressor trio (same day)**
 
 - **Three new machines**: `fuel_compressor` / `electric_compressor` / `solar_compressor`.
-  They compress four matching pieces/pebbles into one block (6x4 input and 6x4 output buffers).
+   They compress four matching pieces/pebbles into one block (5x5 input and 5x5 output buffers; old 6x4 saves migrate).
   - Fuel: 1 s/operation, burn/tick is **1/8** of the fuel sieve/hammer, up to 4 capacity upgrades
     (5 input pages and 5 output pages).
   - Electric: 1 s/operation, FE/t is **1/8** of the electric sieve/hammer, up to 2 speed and
@@ -100,8 +101,9 @@
   - Solar: 4 s/operation, needs light **> 7** above the block, accepts no upgrades.
 - All three support the auto-output drawer; recipes live in `data/<ns>/compress/*.json`
   (83 default 4->1 rules) and reload with `/reload`.
-- No JEI category yet, and the table is not wired into KubeJS / CraftTweaker / `/exnihilo dump`
-  (tracked on the roadmap).
+- JEI now has a **Compression (4 -> 1)** category (59 recipes; clicking the in-GUI arrow opens it),
+  and Jade shows status, input/output counts, fuel burn and solar light. The table is still not wired
+  into KubeJS / CraftTweaker / `/exnihilo dump` (tracked on the roadmap).
 - **Verified** with RCON: power draw (1 coal = 2 operations / 10 burn; 500 -> 450 FE, 50 FE each),
   solar light cutoff, 5/9 pages, capacity-removal merge, auto output. GUI / JEI / real right-click
   not inspected.

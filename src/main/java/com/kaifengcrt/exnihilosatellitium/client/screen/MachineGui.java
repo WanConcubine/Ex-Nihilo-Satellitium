@@ -51,6 +51,15 @@ public final class MachineGui {
         }
     }
 
+    /** One ghost stack, shared by the compressor's upgrade slots. */
+    public static void drawGhostSlot(final GuiGraphics graphics, final ItemStack stack,
+                                     final int x, final int y) {
+        graphics.fill(x, y, x + 16, y + 16, GHOST_SLOT_TINT);
+        RenderSystem.setShaderColor(GHOST_BRIGHTNESS, GHOST_BRIGHTNESS, GHOST_BRIGHTNESS, 1.0F);
+        graphics.renderFakeItem(stack, x, y);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
     public static void drawStatus(final GuiGraphics graphics, final Font font,
                                   final AbstractMachineMenu menu, final int rightX, final int y) {
         final int status = menu.data().get(MachineBlockEntity.DATA_STATUS);
@@ -77,6 +86,14 @@ public final class MachineGui {
         return com.kaifengcrt.exnihilosatellitium.compat.jei.MachineJeiPlugin.showFor(
                 menu.getSlot(MachineBlockEntity.INPUT_SLOT).getItem(),
                 menu.kind() == MachineKind.SIEVE);
+    }
+
+    /** Opens JEI for the compressor table, focused on the current input. */
+    public static boolean openCompressJei(final ItemStack input) {
+        if (!Platform.isModLoaded("jei")) {
+            return false;
+        }
+        return com.kaifengcrt.exnihilosatellitium.compat.jei.CompressJeiPlugin.showFor(input);
     }
 
     /** Tooltip for an empty machine slot; no-op for filled or non-machine slots. */

@@ -1138,7 +1138,7 @@ data merge block 0 120 0 {AutoOutput:0b}
   （宝石材料就是这么门控的）。
 - `/reload` 重读；标签在 `TagsUpdatedEvent` 后再展开一次。
 - **注意**：这张表目前是独立 reload，**不**在 `TableId` / `/exnihilo dump` / snapshot /
-  KubeJS / CraftTweaker / JEI 里（见 [customization-roadmap.md](customization-roadmap.md)）。
+  KubeJS / CraftTweaker 里；**JEI 已读取客户端表**（`CompressJeiPlugin`，59 条 / 点箭头跳转）。
 
 ### 槽位与 NBT
 

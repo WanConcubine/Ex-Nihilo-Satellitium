@@ -136,6 +136,7 @@ public final class CommonEvents {
             CompressRecipes.rebuild(false);
         } else if (event.shouldUpdateStaticData()) {
             rebuildAll(true);
+            CompressRecipes.rebuild(true);
         }
     }
 

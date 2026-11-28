@@ -7,6 +7,7 @@ import com.kaifengcrt.exnihilosatellitium.common.crook.CrookDropsReloadListener;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleReloadListener;
 import com.kaifengcrt.exnihilosatellitium.common.hammer.HammerRecipeReloadListener;
 import com.kaifengcrt.exnihilosatellitium.common.sieve.SieveReloadListener;
+import com.kaifengcrt.exnihilosatellitium.common.compress.CompressReloadListener;
 import com.kaifengcrt.exnihilosatellitium.registry.ModBlockEntities;
 import com.kaifengcrt.exnihilosatellitium.registry.ModFluids;
 import com.kaifengcrt.exnihilosatellitium.registry.ModItems;
@@ -110,5 +111,6 @@ public final class ClientEvents {
         event.registerReloadListener(new CrucibleReloadListener(true));
         event.registerReloadListener(new HammerRecipeReloadListener(true));
         event.registerReloadListener(new CrookDropsReloadListener(true));
+        event.registerReloadListener(new CompressReloadListener(true));
     }
 }

@@ -66,19 +66,14 @@ public final class CompressRecipes {
 
     public static void load(final ResourceManager manager, final boolean clientView) {
         final List<DataPackJson.Source> read = DataPackJson.readAll(manager, DIR, "compress");
-        if (!clientView) {
-            sources = read;
-        }
+        // Both sides keep their own table: JEI runs on the client, and a
+        // dedicated client must not depend on the server's reload listener.
+        sources = read;
         rebuild(clientView);
     }
 
     /** Rebuilds from the last read sources; called again after tags are bound. */
     public static void rebuild(final boolean clientView) {
-        if (clientView) {
-            // The compressor GUI runs on the client but reads the server's slot
-            // contents, so the client keeps the server table it already has.
-            return;
-        }
         final Map<Item, Rule> out = new LinkedHashMap<>();
         for (final DataPackJson.Source source : sources) {
             if (!DataPackJson.modLoaded(source.root())) {

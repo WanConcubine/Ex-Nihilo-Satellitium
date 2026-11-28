@@ -32,7 +32,7 @@ public final class CompressorMenu extends AbstractContainerMenu {
         public static final int INVENTORY_Y = 148;
     public static final int HOTBAR_Y = 202;
     public static final int IMAGE_WIDTH = 232;
-    public static final int IMAGE_HEIGHT = 220;
+    public static final int IMAGE_HEIGHT = 228;
 
     private final CompressorBlockEntity owner;
     private final Container machine;
@@ -103,11 +103,11 @@ public final class CompressorMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 this.addSlot(new Slot(playerInventory, column + row * 9 + 9,
-                        8 + column * 18, INVENTORY_Y + row * 18));
+                        35 + column * 18, INVENTORY_Y + row * 18));
             }
         }
         for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(playerInventory, column, 8 + column * 18, HOTBAR_Y));
+            this.addSlot(new Slot(playerInventory, column, 35 + column * 18, HOTBAR_Y));
         }
     }
 
@@ -149,6 +149,38 @@ public final class CompressorMenu extends AbstractContainerMenu {
 
     public CompressorPower power() {
         return this.power;
+    }
+
+    /** Menu index of the first input slot (controls are added before it). */
+    public int firstInputSlot() {
+        return this.power.hasUpgradeSlots() ? 2 : 0;
+    }
+
+    /**
+     * Hint for an empty slot. Input/output slot indices are page-relative, so
+     * they collide with the physical 0/1/2 control indices; identify the slot
+     * by its container instead of its index.
+     */
+    public String hintFor(final Slot slot) {
+        if (slot.container == this.machine) {
+            if (slot.index == CompressorBlockEntity.FUEL_SLOT && this.power.hasFuelSlot()) {
+                return "gui.exnihilosatellitium.slot.fuel";
+            }
+            if (slot.index == CompressorBlockEntity.SPEED_SLOT && this.power == CompressorPower.ELECTRIC) {
+                return "gui.exnihilosatellitium.slot.speed";
+            }
+            if (slot.index == CompressorBlockEntity.CAPACITY_SLOT && this.power.hasUpgradeSlots()) {
+                return "gui.exnihilosatellitium.slot.capacity";
+            }
+            return null;
+        }
+        if (slot.container == this.inputView) {
+            return "gui.exnihilosatellitium.compressor.input";
+        }
+        if (slot.container == this.outputView) {
+            return "gui.exnihilosatellitium.compressor.output";
+        }
+        return null;
     }
 
     public int machineSlotCount() {

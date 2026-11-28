@@ -3,6 +3,7 @@ package com.kaifengcrt.exnihilosatellitium.client.screen;
 import com.kaifengcrt.exnihilosatellitium.client.GuiLayers;
 import com.kaifengcrt.exnihilosatellitium.common.machine.compressor.CompressorBlockEntity;
 import com.kaifengcrt.exnihilosatellitium.common.machine.menu.CompressorMenu;
+import com.kaifengcrt.exnihilosatellitium.registry.ModItems;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -13,6 +14,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Compressor screen: 5x5 input and output grids, a page selector, and a power
@@ -68,7 +71,7 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
         this.imageHeight = CompressorMenu.IMAGE_HEIGHT;
         this.titleLabelX = 8;
         this.titleLabelY = 4;
-        this.inventoryLabelX = 8;
+        this.inventoryLabelX = 35;
         this.inventoryLabelY = 138;
     }
 
@@ -126,6 +129,7 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
             graphics.blit(INVENTORY, this.leftPos + slot.x - 1, this.topPos + slot.y - 1,
                     7, 83, 18, 18);
         }
+        this.drawSlotGhosts(graphics);
         this.drawGauge(graphics);
         this.drawProgress(graphics);
         if (this.menu.pages() > 1) {
@@ -169,6 +173,39 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
         graphics.fill(x0, y0, x0 + 1, y1 - 1, 0xFFFFFFFF);
         graphics.fill(x0 + 1, y1 - 1, x1, y1, 0xFF555555);
         graphics.fill(x1 - 1, y0 + 1, x1, y1, 0xFF555555);
+    }
+
+    /** Ghost upgrade/fuel stacks in the three control slots. */
+    private void drawSlotGhosts(final GuiGraphics graphics) {
+        final int controlsY = CompressorMenu.INVENTORY_Y - 40;
+        final Slot fuel = this.controlSlot(CompressorBlockEntity.FUEL_SLOT);
+        if (fuel != null && fuel.getItem().isEmpty()) {
+            MachineGui.drawGhostSlot(graphics, new ItemStack(Items.COAL),
+                    this.leftPos + 8, this.topPos + controlsY);
+        }
+        final Slot speed = this.controlSlot(CompressorBlockEntity.SPEED_SLOT);
+        if (speed != null && speed.getItem().isEmpty()) {
+            MachineGui.drawGhostSlot(graphics,
+                    new ItemStack(ModItems.SPEED_UPGRADE_1.get()),
+                    this.leftPos + 8, this.topPos + controlsY);
+        }
+        final Slot capacity = this.controlSlot(CompressorBlockEntity.CAPACITY_SLOT);
+        if (capacity != null && capacity.getItem().isEmpty()) {
+            MachineGui.drawGhostSlot(graphics,
+                    new ItemStack(ModItems.CAPACITY_UPGRADE.get()),
+                    this.leftPos + 30, this.topPos + controlsY);
+        }
+    }
+
+    /** Finds a menu slot by its physical container index. */
+    private Slot controlSlot(final int containerIndex) {
+        for (final Slot slot : this.menu.slots) {
+            if (slot.index == containerIndex
+                    && slot.container instanceof com.kaifengcrt.exnihilosatellitium.common.machine.compressor.CompressorInventory) {
+                return slot;
+            }
+        }
+        return null;
     }
 
     private void drawGauge(final GuiGraphics graphics) {
@@ -215,28 +252,22 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
     }
 
     /** Empty-slot hints: the grids/upgrade slots are unlabelled to save height. */
-    private Component slotHint(final int index) {
-        if (index == CompressorBlockEntity.FUEL_SLOT && this.menu.power().hasFuelSlot()) {
-            return Component.translatable("gui.exnihilosatellitium.slot.fuel");
+    private Component slotHint(final Slot slot) {
+        final String key = this.menu.hintFor(slot);
+        return key == null ? null : Component.translatable(key);
+    }
+
+    @Override
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+        if (button == 0
+                && this.isHovering(PROGRESS_X, PROGRESS_Y, PROGRESS_W, PROGRESS_H,
+                        mouseX, mouseY)) {
+            final ItemStack input = this.menu.getSlot(this.menu.firstInputSlot()).getItem();
+            if (MachineGui.openCompressJei(input)) {
+                return true;
+            }
         }
-        if (index == CompressorBlockEntity.SPEED_SLOT
-                && this.menu.power() == com.kaifengcrt.exnihilosatellitium.common.machine.compressor.CompressorPower.ELECTRIC) {
-            return Component.translatable("gui.exnihilosatellitium.slot.speed");
-        }
-        if (index == CompressorBlockEntity.CAPACITY_SLOT
-                && this.menu.power().hasUpgradeSlots()) {
-            return Component.translatable("gui.exnihilosatellitium.slot.capacity");
-        }
-        final int pageSlots = 25;
-        if (index >= CompressorBlockEntity.INPUT_START
-                && index < CompressorBlockEntity.INPUT_START + this.menu.pages() * pageSlots) {
-            return Component.translatable("gui.exnihilosatellitium.compressor.input");
-        }
-        if (index >= CompressorBlockEntity.OUTPUT_START
-                && index < CompressorBlockEntity.OUTPUT_START + this.menu.pages() * pageSlots) {
-            return Component.translatable("gui.exnihilosatellitium.compressor.output");
-        }
-        return null;
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -250,7 +281,7 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
         if (this.hoveredSlot != null && !this.hoveredSlot.hasItem()) {
-            final Component hint = this.slotHint(this.hoveredSlot.index);
+            final Component hint = this.slotHint(this.hoveredSlot);
             if (hint != null) {
                 graphics.renderTooltip(this.font, hint, mouseX, mouseY);
             }
