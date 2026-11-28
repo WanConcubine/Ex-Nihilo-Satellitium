@@ -178,34 +178,23 @@ public class CompressorScreen extends AbstractContainerScreen<CompressorMenu> {
     /** Ghost upgrade/fuel stacks in the three control slots. */
     private void drawSlotGhosts(final GuiGraphics graphics) {
         final int controlsY = CompressorMenu.INVENTORY_Y - 40;
-        final Slot fuel = this.controlSlot(CompressorBlockEntity.FUEL_SLOT);
-        if (fuel != null && fuel.getItem().isEmpty()) {
+        // Menu slots 0/1 are the controls for fuel/electric: left fuel/speed,
+        // right capacity. Solar has no control slots.
+        if (this.menu.power().hasFuelSlot() && this.menu.getSlot(0).getItem().isEmpty()) {
             MachineGui.drawGhostSlot(graphics, new ItemStack(Items.COAL),
                     this.leftPos + 8, this.topPos + controlsY);
         }
-        final Slot speed = this.controlSlot(CompressorBlockEntity.SPEED_SLOT);
-        if (speed != null && speed.getItem().isEmpty()) {
+        if (this.menu.power() == com.kaifengcrt.exnihilosatellitium.common.machine.compressor.CompressorPower.ELECTRIC
+                && this.menu.getSlot(0).getItem().isEmpty()) {
             MachineGui.drawGhostSlot(graphics,
                     new ItemStack(ModItems.SPEED_UPGRADE_1.get()),
                     this.leftPos + 8, this.topPos + controlsY);
         }
-        final Slot capacity = this.controlSlot(CompressorBlockEntity.CAPACITY_SLOT);
-        if (capacity != null && capacity.getItem().isEmpty()) {
+        if (this.menu.power().hasUpgradeSlots() && this.menu.getSlot(1).getItem().isEmpty()) {
             MachineGui.drawGhostSlot(graphics,
                     new ItemStack(ModItems.CAPACITY_UPGRADE.get()),
                     this.leftPos + 30, this.topPos + controlsY);
         }
-    }
-
-    /** Finds a menu slot by its physical container index. */
-    private Slot controlSlot(final int containerIndex) {
-        for (final Slot slot : this.menu.slots) {
-            if (slot.index == containerIndex
-                    && slot.container instanceof com.kaifengcrt.exnihilosatellitium.common.machine.compressor.CompressorInventory) {
-                return slot;
-            }
-        }
-        return null;
     }
 
     private void drawGauge(final GuiGraphics graphics) {

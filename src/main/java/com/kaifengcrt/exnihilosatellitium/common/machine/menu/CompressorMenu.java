@@ -162,17 +162,18 @@ public final class CompressorMenu extends AbstractContainerMenu {
      * by its container instead of its index.
      */
     public String hintFor(final Slot slot) {
-        if (slot.container == this.machine) {
-            if (slot.index == CompressorBlockEntity.FUEL_SLOT && this.power.hasFuelSlot()) {
+        // The control slots are always the first two menu slots; identify them
+        // by object identity instead of the page-relative index.
+        if (slot == this.getSlot(0)) {
+            if (this.power.hasFuelSlot()) {
                 return "gui.exnihilosatellitium.slot.fuel";
             }
-            if (slot.index == CompressorBlockEntity.SPEED_SLOT && this.power == CompressorPower.ELECTRIC) {
+            if (this.power == CompressorPower.ELECTRIC) {
                 return "gui.exnihilosatellitium.slot.speed";
             }
-            if (slot.index == CompressorBlockEntity.CAPACITY_SLOT && this.power.hasUpgradeSlots()) {
-                return "gui.exnihilosatellitium.slot.capacity";
-            }
-            return null;
+        }
+        if (this.power.hasUpgradeSlots() && slot == this.getSlot(1)) {
+            return "gui.exnihilosatellitium.slot.capacity";
         }
         if (slot.container == this.inputView) {
             return "gui.exnihilosatellitium.compressor.input";
