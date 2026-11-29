@@ -20,7 +20,7 @@
 
 | 版本 | 加载器 | 文件 |
 |---|---|---|
-| 1.20.1 | Forge 47.4.x | `exnihilosatellitium-1.20.1-1.5.2.jar`（`./gradlew build` 产物在 `build/libs/`） |
+| 1.20.1 | Forge 47.4.x | `exnihilosatellitium-1.20.1-1.6.0.jar`（`./gradlew build` 产物在 `build/libs/`） |
 
 1. 装好 Forge 47.4.x（Java 17），把 jar 放进 `mods/`。
 2. 可选：**JEI**（配方查询，`runClient -PdevMods` 时从 `libs/` 加载）、**Jade**（方块信息）、
@@ -32,7 +32,7 @@
    AE2 的赛特斯石英粉 / 水晶由筛沙直接获得；ER 的黄铀 / 铅矾 / 蓝锥矿走三档矿链；
    BambooMod 的树苗 / 竹笋 / 作物 / 宝石由泥土与砂砾筛出；DE 的龙尘由粉碎末地石筛出）。
 
-1.5.2 的改动与已知限制见 [CHANGELOG.md](CHANGELOG.md)。
+1.6.0 的改动与已知限制见 [CHANGELOG.md](CHANGELOG.md)（未发布，未打 tag）。
 
 ## 技术栈
 
