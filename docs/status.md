@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-11-29 · 当前版本 **1.6.0**（已提交，未打 tag、未发布）
+> 最后更新：2026-12-20 · 当前版本 **1.6.0**（已提交，未打 tag、未发布）
 > 先看这 20 行；批次叙事在 [history.md](history.md)，设计与取舍在 [DESIGN.md](DESIGN.md)。
 
 ## 一句话
@@ -10,6 +10,12 @@
 1.0.0–1.3.2 的商店上传也待所有者。
 **1.6.0 未发布**（2026-11-29）：压缩机三件套（5×5、箭头/gauge、虚影、JEI、Jade）与 2026-11-27 平衡改动
 已提交；版本号已改为 **1.6.0**，**未打 tag、未发布**。
+
+**2026-12-20 第三轮技术债巡查（与主线同步确认）**：`compress` 表未进 `TableId`（本线 `processResources`
+镜像同样从 `TableId` 派生 → 专用服客户端 JEI 压缩分类读到空表；也不进 snapshot / dump / KJS / CT）；
+压缩机与 `MachineBlockEntity` 同构复制、每工作 tick `setChanged()` / 菜单查询全表扫描、零测试仍开放；
+本线 `check-core-imports.py` 剩 1 处 KNOWN（`common/machine/blockentity/MachineBlockEntity.java:39`
+的 Forge import，P1 未做）。详见主线 `docs/tech-debt.md` #82–#88。
 
 **1.5.0 已发（1.20.1 线，与主线同步）**（tag `v1.5.0-1.20.1`，2026-11-13 构建、打 tag 并推送）。
 **当前版本（1.5.0，2026-11-13）：机器扩容升级**——电动筛/锤新增「扩容升级」插件，每个 +1 页
@@ -373,8 +379,9 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 - **客户端**：`./gradlew runClient -PdevMods -PtechMods`；**专用服**：`./gradlew runServer -PtechMods`
   （`libs/` 有 jar 才加载；不带 `-PtechMods` 是 116 / 55 的基表）。
   **只测匠魂锤**：`./gradlew runServer -PtinkersMods`（Mantle + TConstruct，不加载其它科技模组）。
-- **先跑**：`./gradlew build` + `python3 scripts/check-textures.py`；分支没有 core/data 守卫脚本，
-  涉及数据表时回主线跑 `check-data-paths.py --target 1.20.1`。
+- **先跑**：`./gradlew build` + `python3 scripts/check-textures.py` + `python3 scripts/check-core-imports.py`
+  （1 known leak）；分支没有 data / wiki / branch-sync 脚本，涉及数据表时回主线跑
+  `check-data-paths.py --target 1.20.1`。
 - **已知不一致**：沙/砂砾/尘土各少 1 条钴（1/64），基表 116 vs 主线 119；分支没有
   `generate_sieve_assets.py`，要么补脚本要么手工对齐。
 - **dev 环境**：`libs/` 有 Mek/Thermal/Create/IE/Tinkers/TiT + AE2/GuideME + ER/ZeroCore + BambooMod；删掉即回基表。
@@ -386,13 +393,14 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 ## 功能现状
 
 - 核心循环与主线一致：12 桶、7 输入筛表、6 基础锤 + 9 材质锤 + 3 Bamboo 宝石锤 + 3 DE 锤 + 1 匠魂锤（装匠魂时）/ 2 钩、39 熔点 + 9 热源、巫水/瓷桶/11 木坩埚/
-  蚕/8 人偶（含 2 只热力条件人偶、村民人偶）、四台机器 + 自动输出。
+  蚕/8 人偶（含 2 只热力条件人偶、村民人偶）、四台机器 + 压缩三件套 + 自动输出。
 - 村民/蜂蜜：村民人偶、脑白金、糖水/浓缩蜂蜜汁（source block + 桶）、养蜂、蜂箱配方。
 - 数据布局：`recipes/`、`loot_tables/`、`tags/blocks|items/`，标签命名空间 `forge:`；
   JSON 字段是 1.20.1 形态（裸 `conditions`）。
 - 25 种材料（14 金属 + 11 矿物；ER 三条走 `gems` 门控）；`gems` 只在对应模组在场时注册；锭候选顺序与主线相同。
 - 联动：Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors，全部可选、缺失降级。
-- 已知差异：筛表少 3 条钴（沙 / 砂砾 / 尘土 1/64）；分支没有 core/data 守卫脚本。
+- 已知差异：筛表少 3 条钴（沙 / 砂砾 / 尘土 1/64）；分支没有 data / wiki / branch-sync 守卫脚本
+  （`check-core-imports.py` 有，剩 1 处 KNOWN）。
 
 ## 一次性验收清单（作者进游戏）
 
@@ -443,11 +451,11 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 | 木/骨钩耐久（1.20.1） | ✅ | 服务端 FakePlayer + `gameMode.destroyBlock` 破坏橡树树叶：木钩、骨钩各 `damage=1`；修复前为 0 |
 | `./gradlew build` | ✅ | 2026-11-13：`BUILD SUCCESSFUL`（`--offline`，Java 17，1.5.0；jar 1007 KB / `50678cbc…`） |
 | 1.5.0 发布 | ✅ | `mod_version=1.5.0`；tag `v1.5.0-1.20.1` 与主线 `v1.5.0` 同步；jar 版本 / 大小 / sha 见 [release-1.5.0.md](release-1.5.0.md) |
-| `check-textures.py` | ✅ | 316 模型 / 116 blockstate / 214 纹理（2026-11-13 扩容升级后）；七个子模型只引用 vanilla block 贴图 |
+| `check-textures.py` | ✅ | 322 模型 / 119 blockstate / 220 纹理（2026-12-20 复跑）；七个子模型只引用 vanilla block 贴图 |
 | datagen 三批 | ✅ | `ModRecipes` 143 条；71 blockstate + 29 方块模型 + 157 物品模型；`written: 0` 幂等 |
 | 数据表加载 | ✅ | 全装 + ER + BambooMod：`[materials] 25`、`[sieve] 7 inputs / 173 drops`、`[hammer] 88`、`[barrel] 18`（缺 Thermal 16）、`[compost] 67`、`[crucible] 39/9` |
 | 三路径 P1–P3 | ✅ | 七张表 add/remove/replace/`dump`；`/reload` 前后 dump 逐字节一致；KJS 2001 + CT 14 生效 |
-| P1 守卫 | ⚠️ | 分支只跑 build + 纹理；`common/table` 的 core 守卫在主线跑 |
+| P1 守卫 | ⚠️ | 2026-12-20 复跑 `check-core-imports.py`：1 known leak（`MachineBlockEntity.java:39` 6 hits，1.20.1 未做 P1）；`common/table` 已纳入扫描；分支仍无 data / wiki / branch-sync 脚本 |
 | TiT 阿迪特 / 叶绿素 | ✅ | 22 entries；`ardite → tinkers_thinking:ardite_ingot`、`chlorophyll → chlorophyte_compound`；RCON 熔炉通过；缺 TiT 静默跳过；1.4.0 加 3 条叶绿素碎矿熔炼（见上一行） |
 | AE2 赛特斯 / 陨石粉 | ✅ | 141 → 145 drops；RCON sand 含 crystal 0.16667 / dust 0.08333 / sky_dust 0.0625，gravel 含 sky_dust；缺 AE2 时 141、无 unknown |
 | Extreme Reactors | ✅ | ER 2.0.84 + ZeroCore 2.1.45 真装：`[materials] 25`、`[sieve] 154`、`[hammer] 88`；`yellorium` 1/8、`anglesite`/`benitoite` 各 1/64；RCON 三种矿块熔炉分别出 ER 锭 / 铅矾 / 蓝锥矿，`RecipesUsed` 指向 `*_smelting_bigreactors`；手筛/JEI 未目视 |
@@ -467,6 +475,11 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 | 合成 / 右键手感 | ⚠️ | 全部配方 JSON 已加载，但没有玩家逐项实测 |
 
 ## 下一步（按价值排序）
+
+> **2026-12-20 第三轮技术债（与主线同步）**：先 #82 `compress` 进 `TableId` / `assets/` 镜像 / snapshot
+> （主线 `docs/tech-debt.md`，两线同改）；#83 抽共享机器逻辑（燃料容器 / 自动输出 / 缩页）；
+> #84/#54 去抖 `setChanged` 与缓存状态；#51 的 1 处 KNOWN（`MachineBlockEntity` Forge import）清零；
+> #52 最小 JUnit。
 
 1. **匠魂锤收尾**：逐个强化看 overlay 位置/大小（急速 / 发光 / 钻石 / 自动烧炼等），
    决定要不要补流体罐/装桶；再看 JEI 工具页与左键手感；如果决定连 id 改成
