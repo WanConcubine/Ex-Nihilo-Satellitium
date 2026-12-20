@@ -1138,7 +1138,9 @@ data merge block 0 120 0 {AutoOutput:0b}
   （宝石材料就是这么门控的）。
 - `/reload` 重读；标签在 `TagsUpdatedEvent` 后再展开一次。
 - **注意**：这张表目前是独立 reload，**不**在 `TableId` / `/exnihilo dump` / snapshot /
-  KubeJS / CraftTweaker 里；**JEI 已读取客户端表**（`CompressJeiPlugin`，59 条 / 点箭头跳转）。
+  KubeJS / CraftTweaker 里；**JEI 已读取客户端表**（`CompressJeiPlugin`，59 条 / 点箭头跳转），
+  但 `compress/` 不在 `TableId` 派生的 `assets/` 镜像里 → 专用服客户端（以及不走 snapshot 的客户端路径）
+  会读到空表（tech-debt #82，2026-12-20 双线复核）；也不支持 `patch` / `remove` 语义（#87）。
 
 ### 槽位与 NBT
 

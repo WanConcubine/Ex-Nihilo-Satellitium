@@ -29,9 +29,12 @@
 | 新增材料（`materials.json`） | ❌ | ❌ | ❌ |
 | 专用服客户端 JEI 同步 | ❌ | ❌ | ❌ |
 
-**2026-11-27 缺口：** 新增的 `compress/` 表（压缩机 4→1）目前只有数据包 JSON + reload，
+**2026-11-27 缺口（2026-12-20 双线复核）：** 新增的 `compress/` 表（压缩机 4→1）目前只有数据包 JSON + reload，
 **没有**进 `TableId` / snapshot / `dump` / KubeJS / CraftTweaker（JEI 已单独接客户端表）；补齐时按七张表同样做
 add / remove / replace 与 fixture。在那之前不要在玩家文档里写“压缩机配方可用脚本改”。
+另外 `compress/` 不在 `TableId` 里，`processResources` 的 `assets/` 镜像也不包含它 →
+**专用服客户端（以及不走 snapshot 的客户端路径）JEI「压缩（4→1）」分类会读到空表**；
+`CompressRecipes` 也还没接 `patch` / `remove` 语义（tech-debt #82 / #87，两线同）。
 
 **结论：** 数据包、KubeJS、CraftTweaker 两版都有七张表入口
 （KJS：`SieveEvents` / `HammerEvents` / …；CT：`mods.exnihilosatellitium.Sieve` / …）；

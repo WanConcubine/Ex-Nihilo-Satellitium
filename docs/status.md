@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-11-29 · 当前版本 **1.6.0**（双线；已提交，未打 tag、未发布）
+> 最后更新：2026-12-20 · 当前版本 **1.6.0**（双线；已提交，未打 tag、未发布）
 > 本文件只写「现在停在哪 / 怎么验的 / 下一步」。1.5.0 之前的批次叙事在 [history.md](history.md)，
 > 架构与取舍在 [DESIGN.md](DESIGN.md)。表尺用 `python3 scripts/table-sizes.py` 生成，不要手抄。
 
@@ -17,6 +17,12 @@ worktree `../Ex-Nihilo-Satellitium-1.20.1`）；M1–M10、datagen、三路径 P
 **1.6.0 未发布**（2026-11-29）：压缩机三件套（5×5、箭头/gauge、虚影、JEI、Jade）+ 2026-11-27 的
 平衡改动（蚕 5%、侵染 30 秒、原生矿锤、瓷桶倒出、石头锤、机器掉落）已提交。版本号已改为 **1.6.0**，
 **未打 tag、未发布**；所有者还要小修小补。
+
+**2026-12-20 第三轮技术债巡查（双线）**：[tech-debt.md](tech-debt.md) 新增 #82–#88，两条线都已确认：
+`compress` 表未进 `TableId`（缺 `assets/` 镜像 → 客户端 JEI 压缩分类读到空表；也不进 snapshot / dump /
+KJS / CT）、压缩机复制 M10 机器逻辑、每 tick `setChanged()` / 菜单查询全表扫描、零测试仍开放；
+1.20.1 分支 core 守卫剩 1 处 KNOWN（`MachineBlockEntity` 的 Forge import）。本轮只跑守卫，
+未跑 `build` / `runData` / 进游戏。
 
 **上一版 1.5.0**（2026-11-13）新增电动筛 / 电动锤的第 7 个插件「扩容升级」（每件 +1 页，共 9 页），
 管道 / 漏斗 / 自动输出只看平铺的活动页。1.4.2 及更早的批次细节见 [history.md](history.md)。
@@ -329,7 +335,9 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
   两条线都已提交；推送前确认远端状态。
 - **先跑**：`./gradlew build` + `python3 scripts/check-textures.py` +
   `python3 scripts/check-core-imports.py` + `python3 scripts/check-data-paths.py` +
-  `python3 scripts/check-wiki.py`。分支没有后三个脚本，只跑 `build` + 纹理。
+  `python3 scripts/check-wiki.py`。分支有 `check-textures.py` 与 `check-core-imports.py`
+  （`KNOWN` 1 处 `MachineBlockEntity`），没有 data / wiki / branch-sync 脚本；
+  数据改动回主线跑 `check-data-paths.py --target 1.20.1`。
 - **表尺**：`python3 scripts/table-sizes.py`（加 `--root ../Ex-Nihilo-Satellitium-1.20.1` 看分支）；
   文档里的表尺数字只贴它的输出，别手抄。
 - **datagen 自检**：`./gradlew runData --offline` 后 `git status` 应为空；配方比对用
@@ -369,7 +377,7 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 |---|---|---|
 | 三路径 P1–P3 | ✅ | TableBuilder/overlay、KubeJS 2101+2001、CraftTweaker 21+14；两版七张表 add/remove/replace；`/reload` 前后 dump 逐字节一致 |
 | P1 生命周期/失败隔离 | ✅ | 重复提交去重、空 payload 拒绝、server stop 清 overlay；坏 overlay 只 warning、坏数据包保留旧快照 |
-| P1 core 守卫 | ✅ | `check-core-imports.py` → `0 known leak(s)`，`common/table` 已纳入扫描 |
+| P1 core 守卫 | ✅ | 主线 `check-core-imports.py` → `0 known leak(s)`，`common/table` 已纳入扫描；1.20.1 分支剩 1 known（`MachineBlockEntity.java:39`，2026-12-20 复跑） |
 | `./gradlew build` | ✅ | 2026-11-13 主线 `1.5.0` `BUILD SUCCESSFUL`（`--offline`）；1.20.1 分支 1.5.0 另跑 `build` + 纹理 / data 守卫 |
 | 1.0.0 发布 | ✅ | 两版 `mod_version=1.0.0`；tag `v1.0.0` / `v1.0.0-1.20.1`；jar 版本与 sha 见 [release-1.0.0.md](release-1.0.0.md) |
 | 1.1.0 发布 | ✅ | 两版 `mod_version=1.1.0`；tag `v1.1.0` / `v1.1.0-1.20.1`；jar 版本与 sha 见 [release-1.1.0.md](release-1.1.0.md) |
@@ -385,9 +393,10 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 | 木/骨钩耐久（1.20.1） | ✅ | 服务端 FakePlayer + `gameMode.destroyBlock` 破坏橡树树叶：木钩、骨钩各 `damage=1`；修复前为 0 |
 | 木/骨钩耐久（1.21.1） | ✅ | 2026-11-09 修复后服务端实测：`FakePlayer` + `ServerPlayerGameMode#destroyBlock` 破坏橡树树叶，木钩 / 骨钩各 `damage=1`，木锤 `damage=1`，创造模式钩 `damage=0`（临时探针命令，已删除）；修复前该路径因 `wearMainHand` 只认 `HammerItem` 不会扣耐久 |
 | 1.1.1 画面（堆肥混色 / 坩埚树叶） | ✅ | 两版 dev client 临时截图（脚本已删）：腐肉=红褐、树叶=绿、50/50=黄褐、`DirtReady`=原版泥土色；木坩埚 solid 60 / water 50 时显示树叶方块。截图 [images/1.1.1-compost-crucible.png](images/1.1.1-compost-crucible.png) |
-| `check-textures.py` | ✅ | 主线 308 模型 / 116 blockstate / 191 纹理；1.20.1 分支 316 模型 / 214 纹理（均为 2026-11-13 1.5.0 复跑）；无 `minecraft:item/*` |
-| `check-data-paths.py` | ✅ | 1.21.1：298 recipes / 75 loot / 76 tags（2026-11-13 复跑）；1.20.1 用 `--target 1.20.1` 验过 |
-| `check-wiki.py` | ✅ | 8 页 / 8 译文 / 91 链接 / 74 JSON / 8 nav（2026-11-13 复跑） |
+| `check-textures.py` | ✅ | 主线 314 模型 / 119 blockstate / 197 纹理；1.20.1 分支 322 / 119 / 220（2026-12-20 复跑）；无 `minecraft:item/*` |
+| `check-data-paths.py` | ✅ | 1.21.1：301 recipes / 78 loot / 76 tags（2026-12-20 复跑）；1.20.1 用 `--target 1.20.1` 验过 |
+| `check-wiki.py` | ✅ | 8 页 / 8 译文 / 91 链接 / 74 JSON / 8 nav；`check-wiki-json.py` 70 段（2026-12-20 复跑） |
+| `check-branch-sync.py` | ✅ | 34 known diff(s)（2026-12-20 复跑） |
 | CI 工作流 | ✅ | 2026-11-10 首跑通过（[run 42840322972](https://github.com/WanConcubine/Ex-Nihilo-Satellitium/actions/runs/42840322972)）：materials 动态断言、core/data/wiki 守卫、compile、headless smoke 全绿；日志走 artifact，`contents: read`，不再强推 `ci-logs` |
 | 数据表 JSON | ✅ | 基线：7 输入 119 筛表、80 锤、10 钩、16 桶（装 Thermal 18）、67 堆肥、39 熔点 / 9 热源；模组增量见「表尺」；全部可解析 |
 | 桶：堆肥 / 流体 / 固化 | ✅ | RCON：苹果+100、树叶+125，满 1000 成土；熔岩/水装填与圆石/黑曜石固化通过 |
@@ -460,6 +469,11 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 > **留给所有者的三件事**：① 推 `main`（本地领先 10 个提交）并让 CI 跑一遍；② 按
 > [roadmap](customization-roadmap.md) 的「客户端验收清单」进一次游戏，确认
 > `[snapshot] applied` 与 JEI 是否刷新；③ 上架（1.0.0–1.5.0 仍全部待传）。
+>
+> **2026-12-20 第三轮技术债**：见 [tech-debt.md](tech-debt.md) #82–#88（双线已确认）。优先顺序：
+> #82 `compress` 进 `TableId` / 镜像 / snapshot（两线同改，否则客户端 JEI 压缩分类空）→
+> #83 抽共享机器逻辑 → #84/#54 去抖与缓存 → #86 主线移植分支 `AbstractMachineScreen` →
+> #52 最小 JUnit。
 
 1. **CI 收尾**：2026-11-10 首跑已全绿（run 42840322972）；只剩远端旧 `ci-logs` 分支需要所有者手动删除。
 2. **1.4.x–1.5.0 实机验收**：两版进游戏看 9 把金属锤的合成 / 耐久条 / JEI；主线另看 3 把 DE 锤的
