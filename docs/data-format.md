@@ -403,9 +403,9 @@ Provider：`compat/jade/BarrelComponentProvider.java`；只读已同步的 BE，
   浓缩蜂蜜桶每 100 tick 1/6 概率在 6 格内养 1 只蜜蜂（上限 5）。
 - 未知 base/added/result/entity 只跳过该条并打 `[barrel]` 警告；删掉 JSON 就不反应。
 
-## 10. 数据包魔改指南（七张玩法表，2026-11-03）
+## 10. 数据包魔改指南（八张玩法表，2026-11-03；compress 2026-12-27 纳入）
 
-七张表都是数据包资源，加载器扫描**所有命名空间**：
+八张表都是数据包资源，加载器扫描**所有命名空间**：
 
 | 表 | 路径 | 一条 JSON | 输入可用 `#tag` |
 |---|---|---|---|
@@ -416,6 +416,7 @@ Provider：`compat/jade/BarrelComponentProvider.java`；只读已同步的 BE，
 | 堆肥 | `data/<ns>/compost/*.json` | 物品/标签 → 分值 | ✅ 原生 |
 | 坩埚熔点 | `data/<ns>/crucible_melt/*.json` | 方块 → 流体 + 量 | ✅ 方块标签 |
 | 坩埚热源 | `data/<ns>/crucible_heat/*.json` | 方块（可带状态）→ 速度 | ✅ 方块标签 |
+| 压缩 | `data/<ns>/compress/*.json` | 一个输入物品 → 4→1 产物 | ✅ 物品标签 |
 
 ### 10.1 三种写法
 
@@ -436,7 +437,7 @@ Provider：`compat/jade/BarrelComponentProvider.java`；只读已同步的 BE，
 - 1.20.1 的通用标签是 `forge:` 命名空间（`#forge:gravel`、`#forge:ingots/...`）；
   vanilla 标签仍是 `#minecraft:logs` / `#minecraft:leaves` / `#minecraft:campfires`。
 - 筛子 / 钩子：标签**合并**到每个匹配物品，完全相同的掉落只留一份。
-- 锤子 / 熔点 / 热源：具体条目优先，标签不覆盖已有规则。
+- 锤子 / 熔点 / 热源 / 压缩：具体条目优先，标签不覆盖已有规则。
 - 桶：`base` / `added.fluid` 只展开 **still（source）流体**；`#minecraft:water` 在 1.20.1
   的标签里同时含 still/flowing，flowing 规则永远匹配不到桶里的流体，所以加载时丢掉。
 - 掉落产物（`item` / `result`）仍必须是具体 id；要随机掉一种锭请写多条。
@@ -453,6 +454,7 @@ Provider：`compat/jade/BarrelComponentProvider.java`；只读已同步的 BE，
 | 筛子 | 追加 `outputs` | 删除该 `input` 整条 | 删除匹配的掉落 |
 | 钩子 | 追加 `drops` | 删除该 `input` 整条 | 删除匹配的掉落 |
 | 锤子 / 熔点 / 热源 | 替换该输入的规则 | 删除该输入 | — |
+| 压缩 | 替换该输入的规则 | 删除该输入 | — |
 | 桶 | 替换该 `base + added` 规则 | 删除该规则 | — |
 | 堆肥 | 追加 `values` | — | 删除匹配的条目（可再用 `values` 加回新值） |
 
@@ -549,7 +551,10 @@ data remove block 0 120 0 Items[{Slot:4b}]
 
 - `input` 可以是物品 id 或 `#物品标签`；`mod` 根字段为真时整份只在模组在场时生效。
 - `/reload` 重读；标签在 `TagsUpdatedEvent` 后展开一次。
-- 这张表目前是独立 reload，**没有**进 `TableId` / dump / KubeJS / CraftTweaker；**JEI 已读取客户端表**（`CompressJeiPlugin`）。
+- 已纳入 `TableId`（`compress`，2026-12-27，与主线同步）：`/exnihilo dump compress`、`assets/` 镜像、
+  KubeJS `CompressEvents`、CraftTweaker `mods.exnihilosatellitium.Compress` 都可用；
+  `#tag` 输入、`mod` 门、`patch` / `remove` 与脚本 overlay 和其他表同一套语义；
+  JEI「压缩（4 → 1）」分类读 `CompressRecipes.all()`（客户端由镜像提供表）。
 
 ### 槽位与 NBT
 

@@ -3,6 +3,7 @@ package com.kaifengcrt.exnihilosatellitium.common.table;
 import com.kaifengcrt.exnihilosatellitium.ExNihiloSatellitium;
 import com.kaifengcrt.exnihilosatellitium.common.barrel.BarrelRecipes;
 import com.kaifengcrt.exnihilosatellitium.common.compost.CompostRegistry;
+import com.kaifengcrt.exnihilosatellitium.common.compress.CompressRecipes;
 import com.kaifengcrt.exnihilosatellitium.common.crook.CrookDrops;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleHeat;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleRecipes;
@@ -32,6 +33,7 @@ public final class Tables {
                 case COMPOST -> CompostRegistry.rebuild(clientView);
                 case CRUCIBLE_MELT -> CrucibleRecipes.rebuild(clientView);
                 case CRUCIBLE_HEAT -> CrucibleHeat.rebuild(clientView);
+                case COMPRESS -> CompressRecipes.rebuild(clientView);
             }
         } catch (final RuntimeException exception) {
             ExNihiloSatellitium.LOGGER.error("[customize] rebuilding {} failed, keeping previous table",

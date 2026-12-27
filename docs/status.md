@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-12-20 · 当前版本 **1.6.0**（已提交，未打 tag、未发布）
+> 最后更新：2026-12-27 · 当前版本 **1.6.0**（已提交，未打 tag、未发布）
 > 先看这 20 行；批次叙事在 [history.md](history.md)，设计与取舍在 [DESIGN.md](DESIGN.md)。
 
 ## 一句话
@@ -16,6 +16,13 @@
 压缩机与 `MachineBlockEntity` 同构复制、每工作 tick `setChanged()` / 菜单查询全表扫描、零测试仍开放；
 本线 `check-core-imports.py` 剩 1 处 KNOWN（`common/machine/blockentity/MachineBlockEntity.java:39`
 的 Forge import，P1 未做）。详见主线 `docs/tech-debt.md` #82–#88。
+
+**2026-12-27 #82/#87 已修（与主线同步）**：`compress` 表纳入 `TableId` 全套（`assets/` 镜像、overlay、
+`/exnihilo dump compress`、KubeJS `CompressEvents`、CraftTweaker `mods.exnihilosatellitium.Compress`）；
+`CompressRecipes` 改走 `TableBuilder`，支持 `#tag` 输入、`mod` 门、`patch` / `remove` 与脚本 overlay；
+`CustomizationOverlay.forTable` 补上主线的 `modLoaded` 过滤。验证：本线 `./gradlew build --offline`
+（含 `verifyTableMirror`，`assets/exnihilosatellitium/compress` 83 文件）+ 纹理 322/119/220 + core 1 known
+通过；**未开服实测**（配置 / dump / KJS / CT 入口与主线同一套源码）。
 
 **1.5.0 已发（1.20.1 线，与主线同步）**（tag `v1.5.0-1.20.1`，2026-11-13 构建、打 tag 并推送）。
 **当前版本（1.5.0，2026-11-13）：机器扩容升级**——电动筛/锤新增「扩容升级」插件，每个 +1 页
