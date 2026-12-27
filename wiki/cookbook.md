@@ -2,7 +2,7 @@
 
 > 最后核对：2026-11-06 · 适用：1.21.1 / 1.20.1
 
-> 数据包和 KubeJS 的七张表写法**完全一样**；KJS 只是把文件放到 `kubejs/data/`。
+> 数据包和 KubeJS 的八张表写法**完全一样**；KJS 只是把文件放到 `kubejs/data/`。
 > 下面用 `data/mypack/...` 表示数据包路径，KJS 换成 `kubejs/data/mypack/...` 即可。
 
 ## 1. 给沙子加 2% 钻石

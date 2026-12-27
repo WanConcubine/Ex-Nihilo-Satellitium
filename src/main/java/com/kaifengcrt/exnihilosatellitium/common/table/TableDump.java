@@ -2,6 +2,7 @@ package com.kaifengcrt.exnihilosatellitium.common.table;
 
 import com.kaifengcrt.exnihilosatellitium.common.barrel.BarrelRecipes;
 import com.kaifengcrt.exnihilosatellitium.common.compost.CompostRegistry;
+import com.kaifengcrt.exnihilosatellitium.common.compress.CompressRecipes;
 import com.kaifengcrt.exnihilosatellitium.common.crook.CrookDrops;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleHeat;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleRecipes;
@@ -96,6 +97,13 @@ public final class TableDump {
                 for (final CrucibleHeat.HeatSource source : (clientView ? CrucibleHeat.clientAll() : CrucibleHeat.all())) {
                     lines.add("crucible_heat " + id(source.block()) + properties(source.properties())
                             + " = " + Float.toString(source.speed()) + " mB/t");
+                }
+            }
+            case COMPRESS -> {
+                final List<Map.Entry<Item, CompressRecipes.Rule>> compress =
+                        clientView ? CompressRecipes.clientAll() : CompressRecipes.all();
+                for (final Map.Entry<Item, CompressRecipes.Rule> entry : compress) {
+                    lines.add("compress " + id(entry.getKey()) + " -> " + id(entry.getValue().result()));
                 }
             }
         }

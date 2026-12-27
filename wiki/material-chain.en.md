@@ -57,7 +57,7 @@ the table below only covers products supplied by other mods.
 
 Items and blocks are registered once during the **registration phase** and then frozen;
 `materials.json` is read at construction time precisely because that phase decides which items exist.
-Datapacks / KubeJS / CraftTweaker can change the seven tables, recipes, and tags, but they **cannot
+Datapacks / KubeJS / CraftTweaker can change the eight tables, recipes, and tags, but they **cannot
 create an item id for this mod out of nothing**.
 
 Adding a material means: edit `materials.json` inside the jar → run the texture/hammer/lang generator
@@ -76,7 +76,7 @@ If you only need a flow to use items this mod already has, no material table cha
 - override a smelting recipe with a datapack to change a material's product (a metal may have several
   variants with `mod_loaded` conditions; handle them together);
 - add tags to this mod's blocks/items;
-- use the KubeJS / CT seven-table API for the same add / remove / replace.
+- use the KubeJS / CT eight-table API for the same add / remove / replace.
 
 Ready-to-copy example pack:
 [examples/datapack](https://github.com/WanConcubine/Ex-Nihilo-Satellitium/tree/main/examples/datapack).
@@ -118,7 +118,7 @@ automatically. You can add it to a sieve table by hand, but that is just a norma
 
 ## 6. Related pages
 
-- [Datapack: seven table fields](datapack.md)
+- [Datapack: eight table fields](datapack.md)
 - [KubeJS: script API](kubejs.md)
 - [CraftTweaker: script API](crafttweaker.md)
 - [Cookbook](cookbook.md)

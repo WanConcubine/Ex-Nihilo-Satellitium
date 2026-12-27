@@ -2,7 +2,7 @@
 
 > Last checked: 2026-11-06 · Applies to: 1.21.1 / 1.20.1
 
-> The seven tables are written **exactly the same way** for datapacks and KubeJS; KJS just puts the files under `kubejs/data/`.
+> The eight tables are written **exactly the same way** for datapacks and KubeJS; KJS just puts the files under `kubejs/data/`.
 > Below, `data/mypack/...` stands for the datapack path; for KJS, swap in `kubejs/data/mypack/...`.
 
 ## 1. Add 2% diamond to sand

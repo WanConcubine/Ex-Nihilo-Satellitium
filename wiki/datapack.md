@@ -1,6 +1,6 @@
-# 数据包：七张玩法表
+# 数据包：八张玩法表
 
-> 最后核对：2026-11-06 · 适用：1.21.1 / 1.20.1
+> 最后核对：2026-12-27 · 适用：1.21.1 / 1.20.1
 
 数据包是**推荐方式**：不写代码、`/reload` 生效、服务端为准。
 
@@ -20,7 +20,8 @@ saves/<世界名>/datapacks/my_pack/
         ├── barrel/
         ├── compost/
         ├── crucible_melt/
-        └── crucible_heat/
+        ├── crucible_heat/
+        └── compress/
 ```
 
 `pack.mcmeta`：
@@ -36,7 +37,7 @@ saves/<世界名>/datapacks/my_pack/
 
 - 文件夹和 `.zip` 都可以；推荐文件夹，改完直接 `/reload`。
 - `/datapack list` 能看到 `file/my_pack` 才算加载。
-- 七张表会扫描**所有命名空间**，所以 `mypack` 不需要等于 `exnihilosatellitium`。
+- 八张表会扫描**所有命名空间**，所以 `mypack` 不需要等于 `exnihilosatellitium`。
 - 改完 `/reload`；日志里先出现一次 `waiting for tags`，再出现完整条数，**以第二次为准**。
 - 可直接复制/对照的示例包：
   [examples/datapack](https://github.com/WanConcubine/Ex-Nihilo-Satellitium/tree/main/examples/datapack)。
@@ -61,6 +62,7 @@ saves/<世界名>/datapacks/my_pack/
 |---|---|
 | 筛子 / 钩子 | 给每个匹配物品**追加**条目；完全相同的掉落只留一份 |
 | 锤子 / 熔点 / 热源 | **具体条目优先**；标签不会覆盖已有规则 |
+| 压缩 | **具体条目优先**；标签不会覆盖已有规则 |
 | 桶 | `base` / `added` 展开后做叉积；`base`/`added.fluid` 只保留 **still（source）** 流体 |
 | 堆肥 | 原生支持，按标签匹配 |
 
@@ -88,11 +90,12 @@ saves/<世界名>/datapacks/my_pack/
 | 筛子 | 追加 `outputs` | 删除该 `input` 整条 | 删除匹配的掉落 |
 | 钩子 | 追加 `drops` | 删除该 `input` 整条 | 删除匹配的掉落 |
 | 锤子 / 熔点 / 热源 | 替换该输入的规则 | 删除该输入 | — |
+| 压缩 | 替换该输入的规则 | 删除该输入 | — |
 | 桶 | 替换该 `base + added` 规则 | 删除该规则 | — |
 | 堆肥 | 追加 `values` | — | 删除匹配的条目（可再用 `values` 加回新值） |
 
 - 只写 `outputs`/`drops` 而**不写** `patch`：会被当成普通文件。同一输入已有条目时按各表规则处理：
-  筛子覆盖并打 `duplicate` 警告；锤子/钩子/熔点后到的条目跳过。
+  筛子覆盖并打 `duplicate` 警告；锤子/钩子/熔点/压缩后到的条目跳过。
 - 出现 `"remove"` 会自动按补丁处理；`patch: true` 用于“只追加”的补丁。
 - 补丁在普通文件之后应用，按资源 id 排序；多个补丁改同一条目时，后面的看到前面的结果。
 
@@ -329,9 +332,35 @@ saves/<世界名>/datapacks/my_pack/
 
 热源补丁带 `properties` 时只删/替换同状态的规则；不带则删该方块全部规则。
 
-## 10. 原版配方（合成 / 熔炼）
+## 10. 压缩 `compress/`
 
-七张表之外，合成/熔炼仍然是 vanilla `RecipeManager`，可以直接加数据包 JSON。
+**一个文件 = 一个输入物品 → 4 个压成 1 个的产物。**
+
+```json
+{
+  "input": "exnihilosatellitium:iron_broken",
+  "result": "exnihilosatellitium:iron_ore_gravel"
+}
+```
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `input` | ✅ | 物品 id 或 `#物品标签` |
+| `result` | ✅ | 产物物品 id（机器固定消耗 4 个、产出 1 个） |
+
+- 一个物品只能有一条压缩规则；标签不会覆盖已有具体规则。
+- 内能 / 电动 / 光能三台压缩机共用这张表；机器、JEI 与 `/exnihilo dump compress` 读同一张表。
+- 要改已有规则，用 `"patch": true`；要删，用 `"remove": true`。
+
+**补丁示例：把铁碎块压成铁锭**
+
+```json
+{ "input": "exnihilosatellitium:iron_broken", "patch": true, "result": "minecraft:iron_ingot" }
+```
+
+## 11. 原版配方（合成 / 熔炼）
+
+八张表之外，合成/熔炼仍然是 vanilla `RecipeManager`，可以直接加数据包 JSON。
 
 ### 1.21.1 有序合成
 
@@ -380,12 +409,13 @@ saves/<世界名>/datapacks/my_pack/
 > **数据包不能直接删除原版配方。** 需要删配方时用 [KubeJS](kubejs.md) 或
 > [CraftTweaker](crafttweaker.md)。
 
-## 11. 自检
+## 12. 自检
 
 ```mcfunction
 /reload
 /exnihilo tables
 /exnihilo dump sieve
+/exnihilo dump compress
 /exnihilo dump all
 /exnihilo sieve minecraft:sand
 /exnihilo hammer minecraft:cobblestone
@@ -393,18 +423,19 @@ saves/<世界名>/datapacks/my_pack/
 ```
 
 - `/exnihilo dump <table>` 输出整张表的排序文本（`sieve` / `hammer` / `crook` / `barrel` /
-  `compost` / `crucible_melt` / `crucible_heat`），用来确认补丁到底改了哪几行。
+  `compost` / `crucible_melt` / `crucible_heat` / `compress`），用来确认补丁到底改了哪几行。
+  `compress` 行的格式是 `compress <input> -> <result>`。
 - `/exnihilo customize ...` 是 P1 的内部调试入口（直接向运行期 overlay 排队，不写文件、
   重启即清空），不是玩家功能；KJS / CT 的正式入口见 [KubeJS](kubejs.md) / [CraftTweaker](crafttweaker.md)。
 
 日志前缀：
 
-- `[sieve]` / `[hammer]` / `[crook]` / `[barrel]` / `[compost]` / `[crucible]`
+- `[sieve]` / `[hammer]` / `[crook]` / `[barrel]` / `[compost]` / `[crucible]` / `[compress]`
 - `empty or unknown tag`：标签拼错或没装对应模组
 - `unknown input/result`：id 拼错，或模组不在
-- `duplicate input`：同一输入被多个文件命中；筛子是后者覆盖，锤子/钩子/熔点是后者跳过，都看日志确认
+- `duplicate input`：同一输入被多个文件命中；筛子是后者覆盖，锤子/钩子/熔点/压缩是后者跳过，都看日志确认
 
-## 12. 客户端 JEI
+## 13. 客户端 JEI
 
 - 单人 / 局域网：JEI 读服务端表，数据包改动会显示。
 - **专用服**：客户端读不到服务端数据包，JEI 只显示客户端本地资源（jar 内置值或客户端自己的数据包）；

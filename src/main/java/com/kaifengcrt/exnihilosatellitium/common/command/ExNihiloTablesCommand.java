@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.kaifengcrt.exnihilosatellitium.common.barrel.BarrelRecipes;
 import com.kaifengcrt.exnihilosatellitium.common.compost.CompostRegistry;
+import com.kaifengcrt.exnihilosatellitium.common.compress.CompressRecipes;
 import com.kaifengcrt.exnihilosatellitium.common.crook.CrookDrops;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleHeat;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleRecipes;
@@ -41,7 +42,7 @@ import java.util.StringJoiner;
  * <ul>
  *   <li>{@code /exnihilo tables} — effective table sizes after the last reload;</li>
  *   <li>{@code /exnihilo dump <table|all>} — sorted, diffable lines for one table
- *       or all seven;</li>
+ *       or all eight;</li>
  *   <li>{@code /exnihilo customize <table> add|remove|replace [priority] <json>} —
  *       queue an overlay operation; the payload uses the same JSON shape as a
  *       datapack file, and a higher priority is applied later (so it wins);</li>
@@ -274,6 +275,7 @@ public final class ExNihiloTablesCommand {
                 + "; compost " + CompostRegistry.all().size()
                 + "; crucible " + CrucibleRecipes.all().size() + " melt / "
                 + CrucibleHeat.all().size() + " heat"
+                + "; compress " + CompressRecipes.all().size()
                 + "; overlay " + CustomizationOverlay.size() + " ops";
     }
 }

@@ -21,7 +21,7 @@
 | 桶转化 | ✅ | ✅ 脚本 API（两版） | ✅ 脚本 API（两版） |
 | 堆肥 | ✅ | ✅ 脚本 API + `ServerEvents.tags`（两版） | ✅ 脚本 API（两版） |
 | 坩埚熔点 / 热源 | ✅ | ✅ 脚本 API（两版） | ✅ 脚本 API（两版） |
-| 压缩机 `compress/`（2026-11-27） | ✅ JSON + `/reload`；JEI ✅ | ❌ | ❌ |
+| 压缩机 `compress/`（2026-11-27；2026-12-27 补齐） | ✅ JSON + `/reload`；JEI ✅ | ✅ 脚本 API（两版） | ✅ 脚本 API（两版） |
 | `#tag` 输入 | ✅ | ✅ 脚本与 JSON 都接受 | ✅ 脚本与 JSON 都接受 |
 | `mod` 条件 | ✅ | ✅ overlay 根级 `mod` 生效 | ✅ overlay 根级 `mod` 生效 |
 | 原版合成 / 熔炼 | 只能加，不能删 | ✅ add / remove | ✅ add / remove |
@@ -29,35 +29,35 @@
 | 新增材料（`materials.json`） | ❌ | ❌ | ❌ |
 | 专用服客户端 JEI 同步 | ❌ | ❌ | ❌ |
 
-**2026-11-27 缺口（2026-12-20 双线复核）：** 新增的 `compress/` 表（压缩机 4→1）目前只有数据包 JSON + reload，
-**没有**进 `TableId` / snapshot / `dump` / KubeJS / CraftTweaker（JEI 已单独接客户端表）；补齐时按七张表同样做
-add / remove / replace 与 fixture。在那之前不要在玩家文档里写“压缩机配方可用脚本改”。
-另外 `compress/` 不在 `TableId` 里，`processResources` 的 `assets/` 镜像也不包含它 →
-**专用服客户端（以及不走 snapshot 的客户端路径）JEI「压缩（4→1）」分类会读到空表**；
-`CompressRecipes` 也还没接 `patch` / `remove` 语义（tech-debt #82 / #87，两线同）。
+**2026-12-27 #82/#87 已关闭（双线）：** `compress/` 已纳入 `TableId` 全套：`assets/` 镜像、
+overlay、`/exnihilo dump compress`、P4 snapshot（主线）、KubeJS `CompressEvents`、
+CraftTweaker `mods.exnihilosatellitium.Compress`；`CompressRecipes` 改走
+`TableBuilder`，支持 `#tag` 输入、`mod` 门、`patch` / `remove` 与脚本 overlay，
+与其他表共用一套校验和 reload 语义。之前「专用服客户端 JEI 压缩分类空表」的缺口随之消失。
 
-**结论：** 数据包、KubeJS、CraftTweaker 两版都有七张表入口
-（KJS：`SieveEvents` / `HammerEvents` / …；CT：`mods.exnihilosatellitium.Sieve` / …）；
+**结论：** 数据包、KubeJS、CraftTweaker 两版都有八张表入口（含压缩机 `compress/`；
+KJS：`SieveEvents` / `HammerEvents` / … / `CompressEvents`；CT：`mods.exnihilosatellitium.Sieve` / … / `Compress`）；
 CT 还同时覆盖原版配方。剩下的是专用服客户端 JEI 同步和 fixture CI（P4）。
 
-**P1 更新（2026-11-03）：** 七张表共用 `common/table/TableBuilder`，脚本贡献进
+**P1 更新（2026-11-03）：** 八张表共用 `common/table/TableBuilder`（`compress` 于 2026-12-27 纳入），脚本贡献进
 `CustomizationOverlay`，每次 reload 在 JSON 与补丁之后重放；OP 可以用
 `/exnihilo customize` 验证 add / remove / replace，用 `/exnihilo dump <table>` 对比快照。
 
 **P2 更新（2026-11-03）：** KubeJS 7 插件已接（两版）：`kubejs.plugins.txt` 注册
-`ExNihiloKubeJSPlugin`，server 脚本里直接调用 `SieveEvents.add(...)` 等绑定；
+`ExNihiloKubeJSPlugin`，server 脚本里直接调用 `SieveEvents.add(...)` 等绑定（2026-12-27 起含
+`CompressEvents`）；
 贡献走同一个 overlay（source `kubejs`，priority 100）；脚本重载前清空旧贡献。
 1.21.1 用 2101 API，1.20.1 用 2001 API，绑定对象相同。
 
 **P3 更新（2026-11-03）：** CraftTweaker 入口已接（两版）：
-`@ZenRegister` 的 `mods.exnihilosatellitium.*` 七个类，source `crafttweaker`、priority 200；
+`@ZenRegister` 的 `mods.exnihilosatellitium.*` 八个类（2026-12-27 起含 `Compress`），source `crafttweaker`、priority 200；
 `onAddReloadListenerEvent` 在脚本批次前清空旧贡献。没有注册 CT recipe type，JEI 分类后置。
 
 ## 3. 目标矩阵
 
 | 能力 | 数据包 | KubeJS | CraftTweaker |
 |---|---|---|---|
-| 七张表 add / remove / replace | ✅ | ✅ 脚本 API | ✅ 脚本 API |
+| 八张表 add / remove / replace | ✅ | ✅ 脚本 API | ✅ 脚本 API |
 | `#tag` / `mod` / patch 语义 | ✅ | ✅ 同一套 | ✅ 同一套 |
 | 原版配方 add / remove | 加 ✅ / 删 ❌ | ✅ | ✅ |
 | 校验、日志、`/exnihilo` 诊断 | ✅ | ✅ | ✅ |
@@ -102,7 +102,7 @@ overlay    ─┘         （KJS/CT 绑定在 P2/P3，payload 仍是同表 JSON�
 ### 4.3 KubeJS
 
 - 已实现（1.21.1）：`kubejs.plugins.txt` 注册 `ExNihiloKubeJSPlugin`，在
-  `registerBindings` 里只给 server 脚本加七个绑定对象。
+  `registerBindings` 里只给 server 脚本加八个绑定对象（含 `CompressEvents`）。
 - 脚本直接调用绑定方法（不是 KJS 的“事件回调”形态）：
 
   ```js
@@ -120,7 +120,7 @@ overlay    ─┘         （KJS/CT 绑定在 P2/P3，payload 仍是同表 JSON�
 
 ### 4.4 CraftTweaker
 
-- **不强行做 RecipeType**：七张表不是 vanilla `RecipeManager` 的 recipe，
+- **不强行做 RecipeType**：八张表不是 vanilla `RecipeManager` 的 recipe，
   做 recipe type 成本和版本风险都高。
 - 已实现 ZenScript API：`mods.exnihilosatellitium.Sieve.add(...)` 这类
   `@ZenRegister` 入口，内部构造 datapack JSON 并提交 `CustomizationOverlay`。
@@ -152,7 +152,7 @@ overlay    ─┘         （KJS/CT 绑定在 P2/P3，payload 仍是同表 JSON�
 
 ### P0 — 数据包 v2（已完成，2026-11-03）
 
-- 七张表支持 `#tag` / `mod` / `patch` / `remove`；
+- 八张表支持 `#tag` / `mod` / `patch` / `remove`（`compress` 于 2026-12-27 补齐）；
 - `TagsUpdatedEvent` 两阶段 reload；
 - `/exnihilo` 诊断；
 - 示例包 + wiki + 本路线图。
@@ -161,10 +161,10 @@ overlay    ─┘         （KJS/CT 绑定在 P2/P3，payload 仍是同表 JSON�
 
 ### P1 — 规范表 + 脚本 overlay 基座（已完成，2026-11-03）
 
-- `common/table/`：`TableId`（七张表的唯一 id）、`TableBuilder`（有序工作集 +
+- `common/table/`：`TableId`（八张表的唯一 id，`compress` 2026-12-27 纳入）、`TableBuilder`（有序工作集 +
   source 记录）、`CustomizationOverlay`（按 source 排队、可清空、按提交顺序重放）、
   `Tables`（统一 rebuild / size 入口）、`TableDump`（稳定行输出）；
-- 七张表的 loader 全部改为“建 builder → 喂 JSON/补丁 → 喂 overlay → 发布不可变快照”，
+- 八张表的 loader 全部改为“建 builder → 喂 JSON/补丁 → 喂 overlay → 发布不可变快照”，
   表内排序与原先一致（筛子/钩子按输入合并掉落，锤子/熔点/热源/桶/堆肥按 key 覆盖）；
 - overlay 的 payload 用**该表 datapack 文件的同一套 JSON 字段**，因此复用同一份解析和校验：
   `ADD` = 普通文件语义，`REPLACE` = 先删目标再写入，`REMOVE` = 删整条或 `remove` 列表；
@@ -261,7 +261,7 @@ crucible_heat 9。→ 单包足够，**不需要分页**；等表涨到 ~100 KB 
 
 | 步骤 | 内容 | 依赖 | 验收 |
 |---|---|---|---|
-| S1 快照序列化 | ✅ 已做（2026-11-17）：`TableSnapshot` 导出 7 张表 + schema 版本；`TableDump.lines(table, clientView)` 可渲染客户端视图 | `TableDump` / `TableBuilder` | 专用服实测：快照 → JSON → codec → 重建后，**358 行与服务器 dump 逐行一致** |
+| S1 快照序列化 | ✅ 已做（2026-11-17）：`TableSnapshot` 导出全部 `TableId` 表（当前 8 张，2026-12-27 起含 `compress`）+ schema 版本；`TableDump.lines(table, clientView)` 可渲染客户端视图 | `TableDump` / `TableBuilder` | 专用服实测（2026-11-17，7 张表时）：快照 → JSON → codec → 重建后，**358 行与服务器 dump 逐行一致** |
 | S2 传输 | `playToClient` payload：登录后、以及每次 reload 完成（`TagsUpdatedEvent` 之后）广播；**集成服跳过**（客户端共享静态表） | S1、`ModNetwork` 先例 | 专用服客户端日志收到 N 条；`all()` 非空且与服务器 dump 一致 |
 | S3 JEI 换源（镜像保留为兜底） | **数据侧已通、界面侧未验**：客户端 `applyClientView()` 已能重建（服务端自检 358 行一致）；
 镜像降级为兜底 + WARN 尚未实现；JEI 刷新语义未确认 | S2 | 见下方「客户端验收清单」；未通过前不标完成 |
@@ -306,7 +306,7 @@ crucible_heat 9。→ 单包足够，**不需要分页**；等表涨到 ~100 KB 
 
 - 让数据包在运行期注册新物品/方块。
 - 让 CT/KJS 直接改 `materials.json` 并热重载。
-- 把七张表塞进 vanilla `RecipeManager` 来“兼容”所有配方查看器。
+- 把八张表塞进 vanilla `RecipeManager` 来“兼容”所有配方查看器。
 - 为脚本路径牺牲服务端权威性（客户端永远不能决定掉落）。
 
 ## 7. 风险

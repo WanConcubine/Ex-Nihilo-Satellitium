@@ -18,7 +18,7 @@ For any of the following changes, the wiki **must** be updated in the same commi
 
 | Code change | Pages to update |
 |---|---|
-| Add / remove / rename a directory for the seven tables | `datapack.md`, `kubejs.md`, `cookbook.md`, `troubleshooting.md` |
+| Add / remove / rename a directory for the eight tables | `datapack.md`, `kubejs.md`, `cookbook.md`, `troubleshooting.md` |
 | Add / remove / rename a field (including `min`/`max`/`mod`/`patch`/`remove`) | `datapack.md`; if KJS/CT also supports it, update `kubejs.md` / `crafttweaker.md` in sync |
 | Change tag expansion rules, patch order, `waiting for tags` timing | `datapack.md`, `troubleshooting.md` |
 | Change the `/exnihilo` command | `datapack.md`, `troubleshooting.md`, `cookbook.md` |
@@ -63,7 +63,7 @@ Every page has this line at the top:
 | Page | Primary maintainer | Content boundary |
 |---|---|---|
 | `README.md` | Owner | capability matrix, version matrix, how to choose among the three paths |
-| `datapack.md` | contributors who change the table schema | complete fields of the seven tables, vanilla recipes, tags |
+| `datapack.md` | contributors who change the table schema | complete fields of the eight tables, vanilla recipes, tags |
 | `kubejs.md` | contributors doing KJS integration | `kubejs/data`, script API, KJS boundaries |
 | `crafttweaker.md` | contributors doing CT integration | CT boundaries, vanilla recipes, alternatives |
 | `material-chain.md` | Owner | material chain, supported mods, boundaries of the three paths |
@@ -97,7 +97,7 @@ When you find that a page is stale:
 
 ## 8. Why the documentation is not auto-generated
 
-The final form of the seven tables will have three entry points (JSON / KJS / CT), and the field descriptions, examples, and boundary conditions are not fully isomorphic;
+The final form of the eight tables will have three entry points (JSON / KJS / CT), and the field descriptions, examples, and boundary conditions are not fully isomorphic;
 fully automated generation tends to produce pages that are "correct but nobody can understand". The current strategy is:
 
 - **the schema follows the code** (`docs/data-format.md` + loader);

@@ -1,22 +1,22 @@
-# CraftTweaker: script API for the seven tables + vanilla recipes
+# CraftTweaker: script API for the eight tables + vanilla recipes
 
-> Last checked: 2026-11-06 · Applies to: 1.21.1 / 1.20.1
+> Last checked: 2026-12-27 · Applies to: 1.21.1 / 1.20.1
 > CT version: CraftTweaker 21.x for 1.21.1; 14.x for 1.20.1; the entry point names are the same in both versions
 
 CraftTweaker now has two ways of being used:
 
 | What you want to do | How |
 |---|---|
-| Change sieve / hammer / crook / barrel / compost / crucible | **ZenScript API** (`mods.exnihilosatellitium.*`, see §1) |
+| Change sieve / hammer / crook / barrel / compost / crucible / compressor | **ZenScript API** (`mods.exnihilosatellitium.*`, see §1) |
 | Add / remove / change vanilla crafting, smelting | `craftingTable` / `furnace` (§3) |
 | Change item tags | datapack / KJS is more reliable |
 | Add new mod items / materials | ❌ not possible |
 
-> The seven tables are not vanilla `RecipeManager` recipes, so `<recipetype:exnihilosatellitium:sieve>` does not
+> The eight tables are not vanilla `RecipeManager` recipes, so `<recipetype:exnihilosatellitium:sieve>` does not
 > appear in CT's recipe browser; what is provided here are **plain ZenScript methods** —
 > they can change the tables, but they do not register a recipe type. JEI still uses the mod's own categories.
 
-## 1. The ZenScript API for the seven tables
+## 1. The ZenScript API for the eight tables
 
 Put the script in `scripts/`, for example `scripts/exnihilo_tables.zs`:
 
@@ -48,13 +48,18 @@ mods.exnihilosatellitium.Compost.add("minecraft:bread", 100);
 mods.exnihilosatellitium.Compost.add("#minecraft:flowers", 100);
 mods.exnihilosatellitium.CrucibleMelt.add("minecraft:cobblestone", "minecraft:lava", 250);
 mods.exnihilosatellitium.CrucibleHeat.add("minecraft:torch", 0.1);
+
+// 压缩机（固定 4 个 → 1 个）；add 不改已有规则，改已有用 replace
+mods.exnihilosatellitium.Compress.add("exnihilosatellitium:iron_broken", "exnihilosatellitium:iron_ore_gravel");
+mods.exnihilosatellitium.Compress.replace("exnihilosatellitium:granite_pebble", "minecraft:granite");
+mods.exnihilosatellitium.Compress.remove("exnihilosatellitium:andesite_pebble");
 ```
 
 ### Semantics
 
 - All ids can be written as `#tag` (`#minecraft:logs`, `#forge:gravel` on 1.20.1).
 - `add` = the semantics of a normal datapack file: sieve/crook **merge drops**; hammer/melt point/heat
-  source/barrel are "one rule per key", first one wins, and `add` **cannot override** an existing rule —
+  source/barrel/compressor are "one rule per key", first one wins, and `add` **cannot override** an existing rule —
   use `replace` instead.
 - `remove` = delete the whole rule; for sieve/crook you can also use `remove(input, output)` to delete
   a single drop.
@@ -74,9 +79,11 @@ mods.exnihilosatellitium.Sieve.removeJson('{"input":"minecraft:sand","remove":["
 mods.exnihilosatellitium.Sieve.replaceJson('{"input":"minecraft:sand","outputs":[]}');
 
 mods.exnihilosatellitium.Barrel.addJson('{"base":"minecraft:witch_water","added":{"item":"exnihilosatellitium:creepy_doll"},"entity":"minecraft:enderman","peaceful_drop":"minecraft:ender_pearl","cook_ticks":600}');
+
+mods.exnihilosatellitium.Compress.addJson('{"input":"exnihilosatellitium:iron_broken","result":"exnihilosatellitium:iron_ore_gravel"}');
 ```
 
-All seven tables have `addJson` / `removeJson` / `replaceJson`; the fields match the
+All eight tables have `addJson` / `removeJson` / `replaceJson`; the fields match the
 [datapack page](datapack.md).
 The new barrel fields `result_fluid` / `delay_ticks` / `drain` also work through `addJson` (see §6 there).
 
@@ -84,7 +91,7 @@ The new barrel fields `result_fluid` / `delay_ticks` / `drain` also work through
 
 - **Sieve: same item with different chances = two independent drops**: both `add(sand, diamond, 0.02)`
   and `add(sand, diamond, 0.5)` remain, which in practice is two independent rolls.
-- **Hammer `add` does not override an existing rule**: while the built-in `cobblestone → gravel` is still
+- **Hammer / compressor `add` does not override an existing rule**: while the built-in `cobblestone → gravel` is still
   there, `add(cobblestone, flint)` is ignored and logs `add ignored`; use `replace` to change it.
 - **Do not write the same rule with both CT and KJS**: CT priority 200 comes after KJS 100, so CT usually
   wins; having both makes troubleshooting harder.
@@ -118,7 +125,7 @@ furnace.addRecipe("iron_from_dust", <item:minecraft:iron_ingot>, <item:exnihilos
 ## 3. Why is there no `<recipetype:...>`?
 
 A CT custom recipe type requires the mod to register a `RecipeType` / serializer / `IRecipeManager` and a
-JEI category; the mod's seven tables go through their own reload listener and never enter `RecipeManager`.
+JEI category; the mod's eight tables go through their own reload listener and never enter `RecipeManager`.
 P3 chose to provide ZenScript methods first, prioritising "being able to change the tables"; recipe
 type / JEI display comes later. So scripts call `mods.exnihilosatellitium.Sieve.add(...)`, not
 `recipes.addJsonRecipe` or `<recipetype:exnihilosatellitium:sieve>`.
@@ -134,7 +141,7 @@ type / JEI display comes later. So scripts call `mods.exnihilosatellitium.Sieve.
 
 - It cannot change `materials.json`, nor make CT items enter the mod's material chain; see [Material Chain & Mod Integration](material-chain.md) for boundaries and alternatives.
 - It cannot register the mod's blocks/items.
-- There is no CT recipe type, so JEI shows no CT recipe pages for the seven tables.
+- There is no CT recipe type, so JEI shows no CT recipe pages for the eight tables.
 - On dedicated servers the client-side JEI still cannot read the server tables (P4 client sync).
 
 ## Reference

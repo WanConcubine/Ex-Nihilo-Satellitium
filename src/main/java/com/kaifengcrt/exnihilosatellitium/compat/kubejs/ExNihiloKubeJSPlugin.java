@@ -43,5 +43,6 @@ public final class ExNihiloKubeJSPlugin implements KubeJSPlugin {
         event.add("CompostEvents", new CompostEvents());
         event.add("CrucibleMeltEvents", new CrucibleMeltEvents());
         event.add("CrucibleHeatEvents", new CrucibleHeatEvents());
+        event.add("CompressEvents", new CompressEvents());
     }
 }

@@ -1,19 +1,19 @@
-# KubeJS：数据包通道 + 七张表脚本 API
+# KubeJS：数据包通道 + 八张表脚本 API
 
-> 最后核对：2026-11-06 · 适用：1.21.1 / 1.20.1
+> 最后核对：2026-12-27 · 适用：1.21.1 / 1.20.1
 > KubeJS 版本：1.21.1 用 `2101.x`，1.20.1 用 `2001.x`；绑定名和调用写法相同
 
 KubeJS 现在有两条通道：
 
 | 你想做的 | 怎么做 |
 |---|---|
-| 改筛子 / 锤子 / 钩子 / 桶 / 堆肥 / 坩埚 | **脚本 API**（`SieveEvents` 等，见 §1）或 `kubejs/data` JSON |
+| 改筛子 / 锤子 / 钩子 / 桶 / 堆肥 / 坩埚 / 压缩机 | **脚本 API**（`SieveEvents` 等，见 §1）或 `kubejs/data` JSON |
 | 加 / 删 / 改原版合成、熔炼 | `ServerEvents.recipes` |
 | 改物品标签 | `ServerEvents.tags` |
 | 注册自己的物品 / 方块 | `StartupEvents.registry`（只属于 KJS 内容） |
 | 新增本模组材料（`materials.json`） | ❌ 做不到 |
 
-## 1. 七张表的脚本 API（两版）
+## 1. 八张表的脚本 API（两版）
 
 把脚本放到 `kubejs/server_scripts/`，例如 `exnihilo_tables.js`：
 
@@ -45,12 +45,17 @@ CompostEvents.add('minecraft:bread', 100)
 CompostEvents.add('#minecraft:flowers', 100)       // 标签也可以
 CrucibleMeltEvents.add('minecraft:cobblestone', 'minecraft:lava', 250)
 CrucibleHeatEvents.add('minecraft:torch', 0.1)
+
+// 压缩机（固定 4 个 → 1 个）；add 不改已有规则，改已有用 replace
+CompressEvents.add('exnihilosatellitium:iron_broken', 'exnihilosatellitium:iron_ore_gravel')
+CompressEvents.replace('exnihilosatellitium:granite_pebble', 'minecraft:granite')
+CompressEvents.remove('exnihilosatellitium:andesite_pebble')
 ```
 
 ### 语义
 
 - 所有 id 都可以写 `#tag`（例如 `#minecraft:logs`、`#forge:gravel`）。
-- `add` = 数据包普通文件语义：筛子/钩子**合并掉落**；锤子/熔点/热源/桶是“一条规则一个 key”，
+- `add` = 数据包普通文件语义：筛子/钩子**合并掉落**；锤子/熔点/热源/桶/压缩是“一条规则一个 key”，
   先到者赢，脚本 `add` **覆盖不了**已有规则；要改已有规则用 `replace`。
 - `remove` = 删整条；筛子/钩子也可以用 `remove(input, output)` 只删一条掉落。
 - 脚本操作在数据包和补丁**之后**应用（脚本是最后一层覆盖），优先级固定为 `100`。
@@ -70,9 +75,11 @@ SieveEvents.removeJson('{"input":"minecraft:sand","remove":["minecraft:cactus"]}
 SieveEvents.replaceJson('{"input":"minecraft:sand","outputs":[]}')
 
 BarrelEvents.addJson('{"base":"minecraft:witch_water","added":{"item":"exnihilosatellitium:creepy_doll"},"entity":"minecraft:enderman","peaceful_drop":"minecraft:ender_pearl","cook_ticks":600}')
+
+CompressEvents.addJson('{"input":"exnihilosatellitium:iron_broken","result":"exnihilosatellitium:iron_ore_gravel"}')
 ```
 
-七张表都有 `addJson` / `removeJson` / `replaceJson`。JSON 字段与[数据包页面](datapack.md)完全一致；
+八张表都有 `addJson` / `removeJson` / `replaceJson`。JSON 字段与[数据包页面](datapack.md)完全一致；
 桶的新字段 `result_fluid` / `delay_ticks` / `drain` 同样通过 `addJson` 生效（见数据包页 §6）。
 `dump` 输出也可以直接拿来当 fixture。
 
@@ -80,7 +87,7 @@ BarrelEvents.addJson('{"base":"minecraft:witch_water","added":{"item":"exnihilos
 
 - **筛子同物品不同概率 = 两条独立掉落**：`add(sand, diamond, 0.02)` 和
   `add(sand, diamond, 0.5)` 都会留下，实际是两次独立判定。
-- **锤子 `add` 不会覆盖已有规则**：内置 `cobblestone → gravel` 还在时，`add(cobblestone, flint)`
+- **锤子 / 压缩 `add` 不会覆盖已有规则**：内置 `cobblestone → gravel` 还在时，`add(cobblestone, flint)`
   会被忽略并打 `add ignored`；要改请用 `replace`。
 - **不要同时用脚本和 `kubejs/data` 写同一条**：脚本在文件之后应用，通常脚本赢；
   但两边都写会让排查变复杂。选一个来源。
@@ -102,7 +109,7 @@ kubejs/data/mypack/sieve/sand_patch.json
 ```
 
 - 推荐自己的命名空间 + `"patch": true`，不要依赖覆盖顺序。
-- 七张表的字段、`#tag`、`mod` 门、`remove` 规则与[数据包页面](datapack.md)一致。
+- 八张表的字段、`#tag`、`mod` 门、`remove` 规则与[数据包页面](datapack.md)一致。
 - 没装 KJS / 不想写脚本时，这条通道两版都能用。
 
 ## 3. 原版配方：用脚本
@@ -142,4 +149,4 @@ ServerEvents.tags('item', event => {
 ## 参考
 
 - KubeJS 文档：<https://kubejs.com/>
-- 七张表字段：[数据包页面](datapack.md)；三路径进度：[roadmap](https://github.com/WanConcubine/Ex-Nihilo-Satellitium/blob/main/docs/customization-roadmap.md)。
+- 八张表字段：[数据包页面](datapack.md)；三路径进度：[roadmap](https://github.com/WanConcubine/Ex-Nihilo-Satellitium/blob/main/docs/customization-roadmap.md)。

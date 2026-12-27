@@ -845,7 +845,7 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
 - `porcelain`：粘土球 + 骨粉（无序合成）——这是 M4 才补上的前置链。
 - 两个方块都进 `mineable/pickaxe`，掉落自身。
 
-## 14. 数据包魔改指南（筛子 / 锤子 / 钩子 / 桶 / 堆肥 / 坩埚）
+## 14. 数据包魔改指南（筛子 / 锤子 / 钩子 / 桶 / 堆肥 / 坩埚 / 压缩）
 
 所有玩法表都是**数据包资源**，路径固定，加载器会扫描**所有命名空间**：
 
@@ -858,6 +858,7 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
 | 堆肥 | `data/<ns>/compost/*.json` | 物品/标签 → 分值 | ✅ 原生 |
 | 坩埚熔点 | `data/<ns>/crucible_melt/*.json` | 方块 → 流体 + 量 | ✅ 方块标签 |
 | 坩埚热源 | `data/<ns>/crucible_heat/*.json` | 方块（可带状态）→ 速度 | ✅ 方块标签 |
+| 压缩 | `data/<ns>/compress/*.json` | 一个输入物品 → 4→1 产物 | ✅ 物品标签 |
 
 ### 14.1 三种写法
 
@@ -867,7 +868,7 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
    要把原有条目一起抄全；只想改一两条时用下面的补丁。
 2. **新增条目**：用自己的命名空间，例如
    `data/mypack/sieve/soul_sand.json`；同一输入重复时按表处理：筛子后加载的覆盖并打
-   `[sieve] duplicate input ...` 警告；锤子/钩子/熔点后加载的跳过并打警告；桶先到者赢。
+   `[sieve] duplicate input ...` 警告；锤子/钩子/熔点/压缩后加载的跳过并打警告；桶先到者赢。
 3. **补丁**：文件里写 `"patch": true`（或出现 `"remove"`）就是补丁。
    补丁在**所有普通文件之后**按资源 id 排序应用，所以不用抄全、还能删条目。
 
@@ -885,6 +886,7 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
 | 筛子 | `input`（物品标签） | **合并**：给每个匹配物品追加掉落；已有条目保留，完全相同的掉落只留一份 |
 | 钩子 | `input`（方块标签） | **合并**：给每个匹配树叶追加掉落，同上 |
 | 锤子 | `input`（方块标签） | **具体条目优先**：已有规则的方块不覆盖 |
+| 压缩 | `input`（物品标签） | **具体条目优先**：已有规则的物品不覆盖 |
 | 坩埚熔点 | `input`（方块标签） | **具体条目优先** |
 | 坩埚热源 | `block`（方块标签） | 按 `block + properties` 去重后追加 |
 | 桶转化 | `base` / `added.fluid` / `added.item` | 展开后做叉积；同一 `base + added` 重复时先到者赢并警告 |
@@ -912,6 +914,7 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
 | 筛子 | 追加 `outputs` | 删除该 `input` 整条 | 删除匹配的掉落 |
 | 钩子 | 追加 `drops` | 删除该 `input` 整条 | 删除匹配的掉落 |
 | 锤子 / 熔点 / 热源 | 替换该输入的规则 | 删除该输入 | — |
+| 压缩 | 替换该输入的规则 | 删除该输入 | — |
 | 桶 | 替换该 `base + added` 规则 | 删除该规则 | — |
 | 堆肥 | 追加 `values` | — | 删除匹配的条目（可再用 `values` 加回新值） |
 
@@ -959,7 +962,7 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
 - `/exnihilo dump <table>` 打印单张表按行排序的完整内容，用于和另一份 fixture 做 diff；
   头行是 `# <table> N lines`，不含 overlay 数（overlay 数看 `/exnihilo tables`）。
 - 解析失败的条目只跳过该条并打 `[sieve]` / `[hammer]` / `[barrel]` / `[compost]` /
-  `[crucible]` 前缀的警告；不会拖垮整张表。
+  `[crucible]` / `[compress]` 前缀的警告；不会拖垮整张表。
 
 ### 14.7 示例包
 
@@ -975,7 +978,7 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
 
 ### 14.9 脚本 overlay：同一份 JSON 的另一个入口（P1）
 
-七张表的 loader 现在都经过 `common/table/TableBuilder`；除了数据包文件，还有一张运行期
+八张表的 loader 都经过 `common/table/TableBuilder`；除了数据包文件，还有一张运行期
 overlay 队列（`CustomizationOverlay`）。P1 只通过 OP 命令暴露，用来验证 KJS/CT（P2/P3）
 将来共用的语义：
 
@@ -1137,10 +1140,11 @@ data merge block 0 120 0 {AutoOutput:0b}
 - `input` 可以是物品 id 或 `#物品标签`；`mod` 根字段为真时整份文件只在模组在场时生效
   （宝石材料就是这么门控的）。
 - `/reload` 重读；标签在 `TagsUpdatedEvent` 后再展开一次。
-- **注意**：这张表目前是独立 reload，**不**在 `TableId` / `/exnihilo dump` / snapshot /
-  KubeJS / CraftTweaker 里；**JEI 已读取客户端表**（`CompressJeiPlugin`，59 条 / 点箭头跳转），
-  但 `compress/` 不在 `TableId` 派生的 `assets/` 镜像里 → 专用服客户端（以及不走 snapshot 的客户端路径）
-  会读到空表（tech-debt #82，2026-12-20 双线复核）；也不支持 `patch` / `remove` 语义（#87）。
+- 已纳入 `TableId`（`compress`，2026-12-27，双线）：`/exnihilo dump compress`、snapshot、
+  `assets/` 镜像、KubeJS `CompressEvents`、CraftTweaker `mods.exnihilosatellitium.Compress`
+  都可用；`#tag` 输入、`mod` 门、`patch` / `remove` 与脚本 overlay 和其他表同一套语义
+  （tech-debt #82 / #87 已关闭）。JEI「压缩（4 → 1）」分类读 `CompressRecipes.all()`，
+  专用服客户端由镜像 / snapshot 提供表。
 
 ### 槽位与 NBT
 
@@ -1171,7 +1175,7 @@ data merge block 0 120 0 {AutoOutput:0b}
 
 ## 16. 版本相关的数据目录（P2，2026-11-01）
 
-自定义表（`sieve/` `hammer/` `crook/` `barrel/` `compost/` `crucible_melt/` `crucible_heat/`）
+自定义表（`sieve/` `hammer/` `crook/` `barrel/` `compost/` `crucible_melt/` `crucible_heat/` `compress/`）
 两版同构，目录名不变。**vanilla 类型**的数据随版本换：
 
 | 1.21.1（NeoForge） | 1.20.1（Forge） |

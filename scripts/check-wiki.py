@@ -12,7 +12,7 @@ the semantic ones:
   and nav_translations covers every nav title (English sidebar stays English);
 * local Markdown links resolve;
 * fenced code blocks are balanced and every ```json block parses;
-* the datapack page mentions all seven table directories;
+* the datapack page mentions all eight table directories;
 * the README still carries both pack formats and both tag namespaces;
 * the KJS / CT pages still state their boundaries;
 * the roadmap still has the P1/P2/P3 phases.
@@ -54,6 +54,7 @@ TABLE_DIRS = [
     "compost/",
     "crucible_melt/",
     "crucible_heat/",
+    "compress/",
 ]
 
 HEADER = re.compile(r"^> 最后核对：\d{4}-\d{2}-\d{2} · 适用：", re.MULTILINE)

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.kaifengcrt.exnihilosatellitium.common.barrel.BarrelRecipes;
 import com.kaifengcrt.exnihilosatellitium.common.compost.CompostRegistry;
+import com.kaifengcrt.exnihilosatellitium.common.compress.CompressRecipes;
 import com.kaifengcrt.exnihilosatellitium.common.crook.CrookDrops;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleHeat;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleRecipes;
@@ -127,6 +128,7 @@ public final class TableSnapshot {
                 case COMPOST -> CompostRegistry.installSnapshotSources(sources);
                 case CRUCIBLE_MELT -> CrucibleRecipes.installSnapshotSources(sources);
                 case CRUCIBLE_HEAT -> CrucibleHeat.installSnapshotSources(sources);
+                case COMPRESS -> CompressRecipes.installSnapshotSources(sources);
             }
         }
     }
@@ -260,6 +262,14 @@ public final class TableSnapshot {
                     source.properties().forEach(properties::addProperty);
                     file.add("properties", properties);
                     file.addProperty("speed", source.speed());
+                    out.add(file);
+                }
+            }
+            case COMPRESS -> {
+                for (final Map.Entry<Item, CompressRecipes.Rule> entry : CompressRecipes.all()) {
+                    final JsonObject file = new JsonObject();
+                    file.addProperty("input", id(entry.getKey()));
+                    file.addProperty("result", id(entry.getValue().result()));
                     out.add(file);
                 }
             }

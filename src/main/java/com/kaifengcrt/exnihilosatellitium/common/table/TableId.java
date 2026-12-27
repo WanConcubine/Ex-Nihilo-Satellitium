@@ -4,13 +4,13 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * The seven data-driven gameplay tables.
+ * The eight data-driven gameplay tables.
  *
  * <p>The id is the datapack directory name <em>and</em> the script/command name:
  * {@code sieve}, {@code hammer}, {@code crook}, {@code barrel}, {@code compost},
- * {@code crucible_melt} and {@code crucible_heat}. Keeping one name for all three
- * customization paths means a fixture can be translated 1:1 between JSON, KubeJS
- * and CraftTweaker without a lookup table.</p>
+ * {@code crucible_melt}, {@code crucible_heat} and {@code compress}. Keeping one
+ * name for all three customization paths means a fixture can be translated 1:1
+ * between JSON, KubeJS and CraftTweaker without a lookup table.</p>
  */
 public enum TableId {
     SIEVE("sieve"),
@@ -19,7 +19,8 @@ public enum TableId {
     BARREL("barrel"),
     COMPOST("compost"),
     CRUCIBLE_MELT("crucible_melt"),
-    CRUCIBLE_HEAT("crucible_heat");
+    CRUCIBLE_HEAT("crucible_heat"),
+    COMPRESS("compress");
 
     private final String id;
 

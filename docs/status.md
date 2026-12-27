@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-12-20 · 当前版本 **1.6.0**（双线；已提交，未打 tag、未发布）
+> 最后更新：2026-12-27 · 当前版本 **1.6.0**（双线；已提交，未打 tag、未发布）
 > 本文件只写「现在停在哪 / 怎么验的 / 下一步」。1.5.0 之前的批次叙事在 [history.md](history.md)，
 > 架构与取舍在 [DESIGN.md](DESIGN.md)。表尺用 `python3 scripts/table-sizes.py` 生成，不要手抄。
 
@@ -17,6 +17,12 @@ worktree `../Ex-Nihilo-Satellitium-1.20.1`）；M1–M10、datagen、三路径 P
 **1.6.0 未发布**（2026-11-29）：压缩机三件套（5×5、箭头/gauge、虚影、JEI、Jade）+ 2026-11-27 的
 平衡改动（蚕 5%、侵染 30 秒、原生矿锤、瓷桶倒出、石头锤、机器掉落）已提交。版本号已改为 **1.6.0**，
 **未打 tag、未发布**；所有者还要小修小补。
+
+**2026-12-27 #82/#87 已修（双线）**：`compress` 表纳入 `TableId` 全套（`assets/` 镜像、overlay、
+`/exnihilo dump compress`、主线 P4 snapshot、KubeJS `CompressEvents`、CraftTweaker
+`mods.exnihilosatellitium.Compress`）；`CompressRecipes` 改走 `TableBuilder`，支持 `#tag` 输入、
+`mod` 门、`patch` / `remove` 与脚本 overlay（专用服客户端 JEI 压缩分类不再空表）。
+验证见下方验证表。
 
 **2026-12-20 第三轮技术债巡查（双线）**：[tech-debt.md](tech-debt.md) 新增 #82–#88，两条线都已确认：
 `compress` 表未进 `TableId`（缺 `assets/` 镜像 → 客户端 JEI 压缩分类读到空表；也不进 snapshot / dump /
@@ -375,7 +381,7 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 
 | 项 | 状态 | 证据 / 说明 |
 |---|---|---|
-| 三路径 P1–P3 | ✅ | TableBuilder/overlay、KubeJS 2101+2001、CraftTweaker 21+14；两版七张表 add/remove/replace；`/reload` 前后 dump 逐字节一致 |
+| 三路径 P1–P3 | ✅ | TableBuilder/overlay、KubeJS 2101+2001、CraftTweaker 21+14；两版八张表（含 `compress`）add/remove/replace；`/reload` 前后 dump 逐字节一致 |
 | P1 生命周期/失败隔离 | ✅ | 重复提交去重、空 payload 拒绝、server stop 清 overlay；坏 overlay 只 warning、坏数据包保留旧快照 |
 | P1 core 守卫 | ✅ | 主线 `check-core-imports.py` → `0 known leak(s)`，`common/table` 已纳入扫描；1.20.1 分支剩 1 known（`MachineBlockEntity.java:39`，2026-12-20 复跑） |
 | `./gradlew build` | ✅ | 2026-11-13 主线 `1.5.0` `BUILD SUCCESSFUL`（`--offline`）；1.20.1 分支 1.5.0 另跑 `build` + 纹理 / data 守卫 |
@@ -395,8 +401,8 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 | 1.1.1 画面（堆肥混色 / 坩埚树叶） | ✅ | 两版 dev client 临时截图（脚本已删）：腐肉=红褐、树叶=绿、50/50=黄褐、`DirtReady`=原版泥土色；木坩埚 solid 60 / water 50 时显示树叶方块。截图 [images/1.1.1-compost-crucible.png](images/1.1.1-compost-crucible.png) |
 | `check-textures.py` | ✅ | 主线 314 模型 / 119 blockstate / 197 纹理；1.20.1 分支 322 / 119 / 220（2026-12-20 复跑）；无 `minecraft:item/*` |
 | `check-data-paths.py` | ✅ | 1.21.1：301 recipes / 78 loot / 76 tags（2026-12-20 复跑）；1.20.1 用 `--target 1.20.1` 验过 |
-| `check-wiki.py` | ✅ | 8 页 / 8 译文 / 91 链接 / 74 JSON / 8 nav；`check-wiki-json.py` 70 段（2026-12-20 复跑） |
-| `check-branch-sync.py` | ✅ | 34 known diff(s)（2026-12-20 复跑） |
+| `check-wiki.py` | ✅ | 8 页 / 8 译文 / 91 链接 / 78 JSON / 8 nav；`check-wiki-json.py` 74 段（2026-12-27 复跑） |
+| `check-branch-sync.py` | ✅ | 34 known diff(s)（2026-12-27 复跑；`compress` 两线 83/83、0 diff） |
 | CI 工作流 | ✅ | 2026-11-10 首跑通过（[run 42840322972](https://github.com/WanConcubine/Ex-Nihilo-Satellitium/actions/runs/42840322972)）：materials 动态断言、core/data/wiki 守卫、compile、headless smoke 全绿；日志走 artifact，`contents: read`，不再强推 `ci-logs` |
 | 数据表 JSON | ✅ | 基线：7 输入 119 筛表、80 锤、10 钩、16 桶（装 Thermal 18）、67 堆肥、39 熔点 / 9 热源；模组增量见「表尺」；全部可解析 |
 | 桶：堆肥 / 流体 / 固化 | ✅ | RCON：苹果+100、树叶+125，满 1000 成土；熔岩/水装填与圆石/黑曜石固化通过 |
@@ -418,6 +424,7 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 | 锤原生矿（2026-11-27） | ✅ / ⚠️ | 两线 RCON：`/exnihilo hammer` 对 `minecraft:iron_ore` / `deepslate_gold_ore` / `nether_gold_ore` / `mekanism:osmium_ore` / `fluorite_ore` / `bigreactors:yellorite(+deepslate)` / Thermal·IE·Create·匠魂·TiT 各种原生矿都给出 4–6 破碎矿；自动锤实跑铁 5 / 锇 6 / yellorite 4 / 磷灰石 6；本模组矿砾 / 矿砂 / 矿尘规则不变。1.21.1 `[hammer] 88`（Mek+ER）、1.20.1 `-PtechMods` `[hammer] 144`；**手动左键手感和 JEI 未目视** |
 | 石头锤 / 瓷桶 / 孢子 / 机器内容物（2026-11-27） | ✅ / ⚠️ | 两线 RCON + 临时 FakePlayer：石头 / 平滑石头 / 三种石头（含磨制）/ 深板岩三种 → `x4-4` 对应石子，自动锤石头出 4 圆石石子，圆石→砂砾、砂砾→沙子不变；瓷桶 1000 mB 右键石头把熔岩放成源方块并清空，500 mB 不放，对准石桶不放（留给容器交互）；古代孢子右键草方块 / 泥土 → 菌丝，圆石 PASS；机器内容物：生存 / 创造都掉（创造原来是跳过的）；创造模式用锤子 / 钩子敲方块不掉落（与空手一致）。**JEI 新条目、真实玩家右键未目视** |
 | 压缩机三件套（2026-11-27） | ✅ / ⚠️ | RCON：内能 8 破碎 → 2 矿砾（1 煤 2 次共 10 burn）、电动 500→450 FE（50 FE/次）、光能露天工作 / 盖住不工作；输入页 1..9（容量）可工作；拆容量后高页物品并回（旧槽 411→219（新 5×5 对应 428→228））；自动输出推进下方箱子；本机 Mek+ER 下 `[compress] 59`（全开 83）。1.20.1 同样实测：内能 4 破碎 → 1 矿砾、电动 500→450 FE、光能露天、第 9 页、拆容量 411→219（旧布局）、自动输出。**GUI 已目视（1.21.1，scale 3，5×5 / 228 高 / 中间箭头 + 10×44 gauge / 控件在输入下方 / 空格虚影）；真实右键开 GUI；自动输出抽屉；JEI 分类与箭头跳转；Jade 状态/数量/燃烧/光照** |
+| 压缩表进 TableId（#82/#87，2026-12-27） | ✅ / ⚠️ | 两线 `./gradlew build --offline`（含 `verifyTableMirror`）通过，`build/resources/main/assets/exnihilosatellitium/compress` 镜像 83 文件；主线 `check-textures` 314/119/197、`check-core-imports` 0 leak、`check-data-paths` 301/78/76、`check-wiki` 78 JSON / `check-wiki-json` 74 段、`check-branch-sync` 34 known 全过；1.20.1 线 build + 纹理 322/119/220 + core 1 known。主线 dev 服（`run/mods`：Mek+ER+AE2+KJS+CT+JEI）RCON：`/exnihilo tables` 含 `compress 58`；`/exnihilo dump compress` 58 行、`dump all` 有 `# compress 60 lines`；数据包 `patch: true` 把 `iron_broken` 改到 `minecraft:iron_ingot`、`remove: true` 删掉 `andesite_pebble`；KJS `CompressEvents.add('minecraft:cobblestone','minecraft:stone')` 与 CT `mods.exnihilosatellitium.Compress.add("minecraft:sand","minecraft:glass")` 各一行出现在 dump；`/exnihilo customize compress replace/add/remove` 生效（60→60 / 60→61 / 61→60），`clear command` 后回到 60 行；`/reload` 后 `[compress] loaded 60 recipes (0 tag files, 2 patches, 2 overlay)`；对已有输入 `add` 打 `[customize] compress add ignored for ...`；`[snapshot] selftest OK: 239 file(s), 33492 chars, codec ok, 448 line(s) identical (schema 1)`（含 compress）。fixture 测完已恢复。**未验**：专用服客户端 JEI 压缩分类（需进客户端）、1.20.1 开服实测、JEI 页条目数 |
 | 材质锤（主线） | ⚠️ | 9 把金属锤：`build` + 纹理 / 数据 / 核心守卫通过（当前数字见上方守卫行）；RCON `summon item` 9/9 注册且名字正确；**未进游戏**验合成、耐久、JEI |
 | DE 锤（主线） | ✅ | `wyvern_hammer` / `draconic_hammer` / `chaotic_hammer`：真装 DE 3.1.4.633 后三把注册；模块 GUI / 能量模块可用；手锤与自动锤均 256/次扣电、空电停机；作者实机确认。聚合实际合成 / AOE / JEI 未目视 |
 | 材质锤（1.20.1） | ⚠️ | +3 把 Bamboo 宝石锤（2048，条件注册）：`build` + 分支纹理守卫通过（316 模型 / 214 纹理）；`-PtechMods` 真装 BambooMod 后 RCON `summon item` 樱/枫/银杏 + 锡/铜/铂 全部注册；未验合成 / 耐久 / JEI |
@@ -470,10 +477,10 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 > [roadmap](customization-roadmap.md) 的「客户端验收清单」进一次游戏，确认
 > `[snapshot] applied` 与 JEI 是否刷新；③ 上架（1.0.0–1.5.0 仍全部待传）。
 >
-> **2026-12-20 第三轮技术债**：见 [tech-debt.md](tech-debt.md) #82–#88（双线已确认）。优先顺序：
-> #82 `compress` 进 `TableId` / 镜像 / snapshot（两线同改，否则客户端 JEI 压缩分类空）→
-> #83 抽共享机器逻辑 → #84/#54 去抖与缓存 → #86 主线移植分支 `AbstractMachineScreen` →
-> #52 最小 JUnit。
+> **2026-12-20 第三轮技术债**：见 [tech-debt.md](tech-debt.md) #82–#88（双线已确认）。
+> **2026-12-27：#82/#87 已完成（双线）**（`compress` 进 `TableId` / 镜像 / snapshot / dump / KJS / CT，
+> 支持 `patch` / `remove`）。剩余优先顺序：#83 抽共享机器逻辑 → #84/#54 去抖与缓存 →
+> #86 主线移植分支 `AbstractMachineScreen` → #52 最小 JUnit。
 
 1. **CI 收尾**：2026-11-10 首跑已全绿（run 42840322972）；只剩远端旧 `ci-logs` 分支需要所有者手动删除。
 2. **1.4.x–1.5.0 实机验收**：两版进游戏看 9 把金属锤的合成 / 耐久条 / JEI；主线另看 3 把 DE 锤的
@@ -772,8 +779,8 @@ src/main/java/com/kaifengcrt/exnihilosatellitium/
     ├── MoonlightCompat.java
     ├── jade/                          # 可选 HUD：桶/筛/坩埚
     ├── jei/                           # 筛/桶/堆肥/坩埚/锤/钩/机器 分类
-    ├── kubejs/                        # P2：七张表的 KubeJS 绑定
-    └── crafttweaker/                  # P3：七张表的 ZenScript 入口
+    ├── kubejs/                        # P2：八张表的 KubeJS 绑定（含 CompressEvents）
+    └── crafttweaker/                  # P3：八张表的 ZenScript 入口（含 Compress）
 └── datagen/                           # runData：标签、掉落、配方、blockstate+模型
                                        # ModRecipes / ModBlockStates / ModItemModels / WoodTypes
 ```

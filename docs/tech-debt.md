@@ -15,7 +15,9 @@
 > **2026-12-20 第三轮巡查（双线）**：覆盖 `main`（173 文件 / 20,743 行）与 `1.20.1-forge`
 > worktree（178 文件 / 20,910 行）在 1.6.0 压缩机批次之后的现状。新增 #82–#88，见下方
 > 「2026-12-20 第三轮巡查（双线）」；旧的证据与行号保留作历史快照，#47–#50、#51/#53、
-> #64/#79/#81 仍为关闭状态。
+> #64/#79/#81 仍为关闭状态。**2026-12-27：#82 与 #87 已修（双线）**——`compress` 纳入
+> `TableId` 全套（镜像 / overlay / snapshot / dump / KJS `CompressEvents` / CT `Compress`），
+> `CompressRecipes` 改走 `TableBuilder`（`#tag` / `mod` / `patch` / `remove`）。
 
 ## 本轮结论
 
@@ -135,12 +137,12 @@ private static void wearMainHand(final Player player, final ItemStack eventTool)
 
 | # | 级别 | 问题 | 证据 | 建议 |
 |---|---|---|---|---|
-| 82 | **P1** | **`compress` 表未进 `TableId`：缺 `assets/` 镜像，客户端 JEI 压缩分类会读到空表**；也不在 snapshot / dump / KJS / CT。`processResources` 的镜像目录从 `TableId` 派生，而 `ClientEvents` 已在客户端注册 `CompressReloadListener(true)`；两张线同样派生镜像 | 主线 `TableId.java:14-21`、`build.gradle:152-175`、`ClientEvents.java:107-114`；分支 `TableId.java:13-20`、`build.gradle:390-440`、`ClientEvents.java:58-65`；两线 `CompressRecipes.java:37-39` 同注释 | 把 `compress` 纳入 `TableId` 全套（镜像 / overlay / snapshot / dump / KJS / CT）；短期至少先补 `assets/` 镜像并实测专用服客户端 JEI，两线同改 |
+| 82 | **P1**（✅ **2026-12-27 已修，双线**） | **`compress` 表未进 `TableId`：缺 `assets/` 镜像，客户端 JEI 压缩分类会读到空表**；也不在 snapshot / dump / KJS / CT。`processResources` 的镜像目录从 `TableId` 派生，而 `ClientEvents` 已在客户端注册 `CompressReloadListener(true)`；两张线同样派生镜像 | 主线 `TableId.java:14-21`、`build.gradle:152-175`、`ClientEvents.java:107-114`；分支 `TableId.java:13-20`、`build.gradle:390-440`、`ClientEvents.java:58-65`；两线 `CompressRecipes.java:37-39` 同注释 | 把 `compress` 纳入 `TableId` 全套（镜像 / overlay / snapshot / dump / KJS / CT）；短期至少先补 `assets/` 镜像并实测专用服客户端 JEI，两线同改。**已完成**：`TableId.COMPRESS` + `TableBuilder` 重构、`CompressEvents` / `CompressCT`、主线 `TableSnapshot` 分支 + `TableDump` / `Tables` / `/exnihilo dump compress` 两线同步 |
 | 83 | **P1** | **压缩机复制 M10 机器逻辑**（两线）：燃料容器处理、自动输出（含 `pushSpentContainer`）、输出合并 / 缩页回并、方块 `open`/`playerWillDestroy`/`animateTick`、ItemHandler、速度递减 / 电费附加公式；`CompressorScreen` 又复制第三份 gauge / 面板 / 翻页。1.5.2 燃料容器修复与 1.5.0 缩页回收现在各要维护两份（双线四份） | 主线 `CompressorBlockEntity.java:189-213, 424-463, 480-546, 555-626` vs `MachineBlockEntity.java:230-272, 319-434`；`CompressorBlock.java:104-171` vs `MachineBlock.java`；`CompressorItemHandler.java` vs `MachineItemHandler.java`；分支 `CompressorBlockEntity.java:235-380, 431-605` 同构 | 抽共享逻辑（自动输出、燃料槽、页合并、ItemHandler）与共用屏幕基类；先做燃料 / 自动输出 / 缩页三块 |
 | 84 | **P2** | **压缩机每工作 tick `setChanged()`，菜单 `get()` 触发全表扫描**：`serverTick` 末尾无条件落盘；`get(DATA_STATUS)` 调 `currentStatus()` → `findInput()` + `hasOutputSpace()`；`findInput()` 内嵌 `countMatching()` 为 O(页槽²)，`completeOperation()` 再扫一次 | 主线 `CompressorBlockEntity.java:228-255, 313-335, 691-728`；分支 `:235-263, 320-343, 698-735` | 只在 work / burn / energy / active 变化时 `setChanged()`；状态与进度在 tick 中缓存，菜单只读缓存 |
 | 85 | **P2** | **NBT 迁移仍是 ad-hoc**（补充 #72）：压缩机同一开发周期就从 24 格页改 25 格页，于是新增 `Layout=2` + `migrateLegacySlot`；其它 BE 仍无统一 `DataVersion` | 主线 `CompressorBlockEntity.java:740-822`；分支 `:794-858` | 按 #72 统一 `DataVersion`，把 `migrateLegacySlot` 收进迁移函数表 |
 | 86 | **P3** | **屏幕层两线漂移**：1.20.1 已有 `AbstractMachineScreen`（Electric / Fuel 69 / 73 行），主线仍各写一份（189 / 139 行），#70 只对主线开放；分支压缩机屏 334 行（1.20.1 无 GUI layer，用 `MachineOutputPanel`） | 主线 `ElectricMachineScreen.java` / `FuelMachineScreen.java`；分支 `AbstractMachineScreen.java`、`ElectricMachineScreen.java:14` | 主线移植分支的 `AbstractMachineScreen`；两线共享 gauge / 翻页绘制 |
-| 87 | **P3** | **`CompressRecipes` 只支持 `mod` 门与 `#tag`**，不处理其余 7 张表的 `patch` / `remove` 语义；数据包写 `"remove": true` 会因缺 `input` 只 warning | 两线 `CompressRecipes.java:76-112`；`DataPackJson.isPatch` 未调用 | 纳入统一表加载器时一起补齐 |
+| 87 | **P3**（✅ **2026-12-27 已修，双线**，随 #82） | **`CompressRecipes` 只支持 `mod` 门与 `#tag`**，不处理其余 7 张表的 `patch` / `remove` 语义；数据包写 `"remove": true` 会因缺 `input` 只 warning | 两线 `CompressRecipes.java:76-112`；`DataPackJson.isPatch` 未调用 | 纳入统一表加载器时一起补齐（已按 `HammerRecipes` 的 TableBuilder 模式支持 `patch` / `remove` / overlay） |
 | 88 | **P3** | **小卫生**：`CompressorBlockEntity.powerOf()` 无调用者（与 `CompressorBlock.powerOf` 重复）；`CompressorMenu.java:32` `INVENTORY_Y` 缩进错位（两线同）；主线多处内联全限定类名（`CompressorMenu.java:138-139, 278`、`CompressorBlockEntity.java:113`、`CompressorScreen.java:187`） | 同左；分支 `CompressorBlockEntity.java:880`、`CompressorMenu.java:32` | 删重复 `powerOf`；统一 import 与格式 |
 
 ### 旧债复核（2026-12-20）
@@ -158,7 +160,7 @@ private static void wearMainHand(final Player player, final ItemStack eventTool)
 | 61 | ❌ 两线开放 | 锤子时运槽上限规则仍分散三处（BE / Menu / ItemHandler） |
 | 62 / 63 | ❌ 两线开放 | 主线 `build.gradle` 的 `downloadCraftTweaker` 无校验和；两线 CI 无 datagen 漂移检查 |
 | 66 | ❌ 两线开放 | `BarrelBlockEntity` 1102（主线）/ 1108（分支）行 |
-| 67 / 68 | ❌ 两线开放 | 表加载器 8 个（7 张 TableId 表 + compress）、reload listener 7 个（Crucible 共用一份）；compress 又加一份同构加载器 |
+| 67 / 68 | ❌ 两线开放 | 表加载器 8 个（8 张 `TableId` 表；`compress` 于 2026-12-27 改走同构 `TableBuilder` 加载）、reload listener 7 个（Crucible 共用一份） |
 | 69 | ❌ 两线开放 | KJS / CT 桥与 7 对入口成对复制 |
 | 70 | ⚠️ 仅主线 | 主线 Electric / Fuel screen 仍 ~90% 重复（见 #86）；分支已抽 `AbstractMachineScreen` |
 | 71 | ❌ 两线开放 | 注册表 / 创造栏手写清单；压缩机又在 ModBlocks / ModItems / ModBlockEntities / 创造栏各手写 3 组 |
@@ -184,8 +186,7 @@ private static void wearMainHand(final Player player, final ItemStack eventTool)
    这是从「能跑」到「敢改」的分水岭。
 7. 其余 P2/P3 按发布节奏穿插（#63/#62/#64 是工具链，适合单独一个 chore 批次）。
 
-**2026-12-20 第三轮追加顺序（两线同步）**：① #82 + #87（`compress` 进 `TableId` / 镜像 / snapshot，
-两线同改）；② #83（抽共享机器逻辑，先燃料容器 / 自动输出 / 缩页回并）；③ #84 + #54（去抖 `setChanged`
+**2026-12-20 第三轮追加顺序（两线同步）**：① ~~#82 + #87~~（✅ 2026-12-27 已完成：`compress` 进 `TableId` / 镜像 / snapshot / KJS / CT）；② #83（抽共享机器逻辑，先燃料容器 / 自动输出 / 缩页回并）；③ #84 + #54（去抖 `setChanged`
 + 缓存状态）；④ #52 最小 JUnit（压缩机页迁移、燃料容器回归）；⑤ #86（主线移植分支 `AbstractMachineScreen`）。
 
 ## 已关闭 / 不再成立的条目（相对 2026-10-30 首轮）

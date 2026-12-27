@@ -19,7 +19,7 @@
 
 | 代码改动 | 要更新的页面 |
 |---|---|
-| 新增/删除/重命名七张表的目录 | `datapack.md`、`kubejs.md`、`cookbook.md`、`troubleshooting.md` |
+| 新增/删除/重命名八张表的目录 | `datapack.md`、`kubejs.md`、`cookbook.md`、`troubleshooting.md` |
 | 新增/删除/改名字段（含 `min`/`max`/`mod`/`patch`/`remove`） | `datapack.md`；如果 KJS/CT 也支持，同步 `kubejs.md` / `crafttweaker.md` |
 | 改标签展开规则、补丁顺序、`waiting for tags` 时序 | `datapack.md`、`troubleshooting.md` |
 | 改 `/exnihilo` 命令 | `datapack.md`、`troubleshooting.md`、`cookbook.md` |
@@ -64,7 +64,7 @@
 | 页面 | 主要维护者 | 内容边界 |
 |---|---|---|
 | `README.md` | Owner | 能力矩阵、版本矩阵、三条路线怎么选 |
-| `datapack.md` | 改表结构的贡献者 | 七张表的完整字段、原版配方、标签 |
+| `datapack.md` | 改表结构的贡献者 | 八张表的完整字段、原版配方、标签 |
 | `kubejs.md` | 做 KJS 集成的贡献者 | `kubejs/data`、脚本 API、KJS 边界 |
 | `crafttweaker.md` | 做 CT 集成的贡献者 | CT 边界、原版配方、替代方案 |
 | `material-chain.md` | Owner | 材料链、已支持模组、三条路径的边界 |
@@ -98,7 +98,7 @@ python3 scripts/check-wiki.py
 
 ## 8. 为什么不把文档自动生成
 
-七张表的最终形态会有三种入口（JSON / KJS / CT），字段说明、示例、边界条件不完全同构；
+八张表的最终形态会有三种入口（JSON / KJS / CT），字段说明、示例、边界条件不完全同构；
 全自动生成容易产出“正确但没人看得懂”的页面。当前策略是：
 
 - **schema 以代码为准**（`docs/data-format.md` + loader）；

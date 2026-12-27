@@ -1,6 +1,6 @@
-# Datapack: seven gameplay tables
+# Datapack: eight gameplay tables
 
-> Last checked: 2026-11-06 · Applies to: 1.21.1 / 1.20.1
+> Last checked: 2026-12-27 · Applies to: 1.21.1 / 1.20.1
 
 The datapack is the **recommended way**: no code, takes effect on `/reload`, and the server is the authority.
 
@@ -20,7 +20,8 @@ saves/<世界名>/datapacks/my_pack/
         ├── barrel/
         ├── compost/
         ├── crucible_melt/
-        └── crucible_heat/
+        ├── crucible_heat/
+        └── compress/
 ```
 
 `pack.mcmeta`:
@@ -36,7 +37,7 @@ saves/<世界名>/datapacks/my_pack/
 
 - Folders and `.zip` files both work; folders are recommended, since you can edit and `/reload` directly.
 - It only counts as loaded once `/datapack list` shows `file/my_pack`.
-- The seven tables scan **all namespaces**, so `mypack` does not have to equal `exnihilosatellitium`.
+- The eight tables scan **all namespaces**, so `mypack` does not have to equal `exnihilosatellitium`.
 - After editing, `/reload`; the log first shows `waiting for tags`, then the full entry counts — **the second one is authoritative**.
 - Ready-to-copy example pack:
   [examples/datapack](https://github.com/WanConcubine/Ex-Nihilo-Satellitium/tree/main/examples/datapack).
@@ -61,6 +62,7 @@ Expansion rules:
 |---|---|
 | Sieve / crook | **Append** an entry for every matching item; identical drops are kept only once |
 | Hammer / melting point / heat source | **Specific entries win**; tags do not override existing rules |
+| Compressor | **Specific entries win**; tags do not override existing rules |
 | Barrel | `base` / `added` are expanded, then cross-producted; `base`/`added.fluid` keep only **still (source)** fluids |
 | Compost | Natively supported, matched by tag |
 
@@ -88,10 +90,11 @@ When the mod is absent the **whole file is skipped silently**: the items inside 
 | Sieve | Append to `outputs` | Delete the whole `input` entry | Delete matching drops |
 | Crook | Append to `drops` | Delete the whole `input` entry | Delete matching drops |
 | Hammer / melting point / heat source | Replace the rule for that input | Delete that input | — |
+| Compressor | Replace the rule for that input | Delete that input | — |
 | Barrel | Replace that `base + added` rule | Delete that rule | — |
 | Compost | Append to `values` | — | Delete matching entries (new values can be added back with `values`) |
 
-- Writing only `outputs`/`drops` **without** `patch` treats the file as an ordinary file. When an entry for the same input already exists, each table follows its own rule: the sieve overrides it and logs a `duplicate` warning; for the hammer / crook / melting point the later entry is skipped.
+- Writing only `outputs`/`drops` **without** `patch` treats the file as an ordinary file. When an entry for the same input already exists, each table follows its own rule: the sieve overrides it and logs a `duplicate` warning; for the hammer / crook / melting point / compressor the later entry is skipped.
 - The presence of `"remove"` automatically treats the file as a patch; `patch: true` is for "append-only" patches.
 - Patches are applied after ordinary files, sorted by resource id; when several patches change the same entry, later ones see the earlier results.
 
@@ -329,9 +332,35 @@ In 1.20.1 the path is `data/exnihilosatellitium/tags/items/compostable.json`.
 
 A heat source patch carrying `properties` deletes/replaces only the rules for the same state; without it, all rules for that block are deleted.
 
-## 10. Vanilla recipes (crafting / smelting)
+## 10. Compressor `compress/`
 
-Beyond the seven tables, crafting/smelting is still vanilla `RecipeManager`, so datapack JSON can be added directly.
+**One file = one input item → one product from 4 inputs to 1 output.**
+
+```json
+{
+  "input": "exnihilosatellitium:iron_broken",
+  "result": "exnihilosatellitium:iron_ore_gravel"
+}
+```
+
+| Field | Required | Description |
+|---|---|---|
+| `input` | ✅ | Item id or `#item tag` |
+| `result` | ✅ | Output item id (the machine always consumes 4 and produces 1) |
+
+- An item can have only one compressor rule; tags do not override an existing specific rule.
+- All three compressors (fuel / electric / solar) share this table; the machine, JEI and `/exnihilo dump compress` read the same table.
+- To change an existing rule use `"patch": true`; to delete one use `"remove": true`.
+
+**Patch example: compress iron broken into an iron ingot**
+
+```json
+{ "input": "exnihilosatellitium:iron_broken", "patch": true, "result": "minecraft:iron_ingot" }
+```
+
+## 11. Vanilla recipes (crafting / smelting)
+
+Beyond the eight tables, crafting/smelting is still vanilla `RecipeManager`, so datapack JSON can be added directly.
 
 ### 1.21.1 Shaped crafting
 
@@ -380,12 +409,13 @@ In 1.20.1 change `result` to `{ "item": "minecraft:iron_ingot", "count": 1 }`.
 > **A datapack cannot delete vanilla recipes directly.** When you need to remove a recipe, use [KubeJS](kubejs.md) or
 > [CraftTweaker](crafttweaker.md).
 
-## 11. Self-check
+## 12. Self-check
 
 ```mcfunction
 /reload
 /exnihilo tables
 /exnihilo dump sieve
+/exnihilo dump compress
 /exnihilo dump all
 /exnihilo sieve minecraft:sand
 /exnihilo hammer minecraft:cobblestone
@@ -393,19 +423,20 @@ In 1.20.1 change `result` to `{ "item": "minecraft:iron_ingot", "count": 1 }`.
 ```
 
 - `/exnihilo dump <table>` prints the whole table as sorted text (`sieve` / `hammer` / `crook` / `barrel` /
-  `compost` / `crucible_melt` / `crucible_heat`), which you can use to confirm exactly which rows a patch changed.
+  `compost` / `crucible_melt` / `crucible_heat` / `compress`), which you can use to confirm exactly which rows a patch changed.
+  A `compress` line looks like `compress <input> -> <result>`.
 - `/exnihilo customize ...` is a P1 internal debug entry point (it queues directly into the runtime overlay, writes no files,
   and is cleared on restart); it is not a player feature. The official KJS / CT entry points are
   [KubeJS](kubejs.md) / [CraftTweaker](crafttweaker.md).
 
 Log prefixes:
 
-- `[sieve]` / `[hammer]` / `[crook]` / `[barrel]` / `[compost]` / `[crucible]`
+- `[sieve]` / `[hammer]` / `[crook]` / `[barrel]` / `[compost]` / `[crucible]` / `[compress]`
 - `empty or unknown tag`: tag misspelled or the corresponding mod is not installed
 - `unknown input/result`: id misspelled, or the mod is absent
-- `duplicate input`: the same input was matched by several files; the sieve lets the later one override, the hammer / crook / melting point skip the later one — check the log in either case
+- `duplicate input`: the same input was matched by several files; the sieve lets the later one override, the hammer / crook / melting point / compressor skip the later one — check the log in either case
 
-## 12. Client-side JEI
+## 13. Client-side JEI
 
 - Single player / LAN: JEI reads the server tables, so datapack changes show up.
 - **Dedicated server**: the client cannot read server datapacks, so JEI only shows client-local data

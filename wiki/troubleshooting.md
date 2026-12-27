@@ -7,7 +7,7 @@
 1. `/reload`
 2. `/datapack list` → 你的包在列表里且是 enabled
 3. `/exnihilo tables` → 条数有没有变化；`/exnihilo dump <table>` → 整表内容
-4. 看服务端日志里对应的 `[sieve]` / `[hammer]` / `[barrel]` / `[compost]` / `[crucible]` 行
+4. 看服务端日志里对应的 `[sieve]` / `[hammer]` / `[barrel]` / `[compost]` / `[crucible]` / `[compress]` 行
 
 如果第 3 步条数没变，基本是**文件没被加载**；如果条数变了但行为不对，基本是**字段/概率写错**。
 
@@ -91,14 +91,14 @@
 | 原版标签 | `tags/item`、`tags/block` | `tags/items`、`tags/blocks` |
 | 通用标签 | `c:` | `forge:` |
 | 原版 `result` | `{"id": ...}` | `{"item": ...}` |
-| 七张表 | 同左 | 同左 |
+| 八张表 | 同左 | 同左 |
 
 ## 9. 还是不行时，带上这些信息
 
 - 游戏版本 + 模组版本（1.21.1 / 1.20.1）
 - 数据包目录树（`/datapack list` 的截图或文字）
 - `/exnihilo tables` 输出
-- 服务端日志里所有 `[sieve]` / `[hammer]` / `[barrel]` / `[compost]` / `[crucible]` 行
+- 服务端日志里所有 `[sieve]` / `[hammer]` / `[barrel]` / `[compost]` / `[crucible]` / `[compress]` 行
 - 出问题的那个 JSON 文件全文
 
 这样可以一眼看出是“没加载”“字段错”还是“版本路径错”。

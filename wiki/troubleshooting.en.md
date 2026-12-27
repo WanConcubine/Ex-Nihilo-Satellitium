@@ -7,7 +7,7 @@
 1. `/reload`
 2. `/datapack list` → your pack is in the list and enabled
 3. `/exnihilo tables` → did the entry count change; `/exnihilo dump <table>` → the full table contents
-4. Check the matching `[sieve]` / `[hammer]` / `[barrel]` / `[compost]` / `[crucible]` lines in the server log
+4. Check the matching `[sieve]` / `[hammer]` / `[barrel]` / `[compost]` / `[crucible]` / `[compress]` lines in the server log
 
 If the count in step 3 didn't change, it's almost always **the file wasn't loaded**; if the count changed but the behavior is wrong, it's almost always **a wrong field/chance**.
 
@@ -91,14 +91,14 @@ Check the current value with `/exnihilo compost <item>`:
 | Vanilla tag | `tags/item`, `tags/block` | `tags/items`, `tags/blocks` |
 | Common tag | `c:` | `forge:` |
 | Vanilla `result` | `{"id": ...}` | `{"item": ...}` |
-| The seven tables | Same as left | Same as left |
+| The eight tables | Same as left | Same as left |
 
 ## 9. If it still doesn't work, include this information
 
 - Game version + mod version (1.21.1 / 1.20.1)
 - Datapack directory tree (a screenshot or text of `/datapack list`)
 - The output of `/exnihilo tables`
-- All `[sieve]` / `[hammer]` / `[barrel]` / `[compost]` / `[crucible]` lines in the server log
+- All `[sieve]` / `[hammer]` / `[barrel]` / `[compost]` / `[crucible]` / `[compress]` lines in the server log
 - The full text of the JSON file that's causing the problem
 
 That makes it obvious at a glance whether it's "not loaded", "wrong field", or "wrong path for the version".

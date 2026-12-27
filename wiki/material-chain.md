@@ -51,7 +51,7 @@
 ## 3. 为什么三条路径不能新增材料
 
 物品/方块在**注册期**一次性注册，之后冻结；`materials.json` 在构造期读取，正是因为注册期要决定
-“注册哪些物品”。数据包 / KubeJS / CraftTweaker 能改七张表、配方和标签，但**不能凭空创建
+“注册哪些物品”。数据包 / KubeJS / CraftTweaker 能改八张表、配方和标签，但**不能凭空创建
 本模组的物品 id**。
 
 新增材料需要：改 jar 内 `materials.json` → 跑贴图/锤表/lang 生成器与 `runData` → 重新构建并重启。
@@ -68,7 +68,7 @@
 - 用数据包覆盖熔炼配方，把某个材料的产物换成你想要的锭/宝石（同一材料可能有多条带
   `mod_loaded` 条件的变体，要一起处理）；
 - 给本模组的方块/物品补标签；
-- 用 KubeJS / CT 的七张表 API 做同样的 add / remove / replace。
+- 用 KubeJS / CT 的八张表 API 做同样的 add / remove / replace。
 
 可直接复制的示例包：
 [examples/datapack](https://github.com/WanConcubine/Ex-Nihilo-Satellitium/tree/main/examples/datapack)。
@@ -110,7 +110,7 @@ KubeJS 可以注册自己的物品做“平行矿链”，但它不属于本模�
 
 ## 6. 相关页面
 
-- [数据包：七张表字段](datapack.md)
+- [数据包：八张表字段](datapack.md)
 - [KubeJS：脚本 API](kubejs.md)
 - [CraftTweaker：脚本 API](crafttweaker.md)
 - [常见任务](cookbook.md)

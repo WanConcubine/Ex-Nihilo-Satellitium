@@ -2,7 +2,7 @@
 
 > Chinese: [Chinese version](https://wanconcubine.github.io/Ex-Nihilo-Satellitium/)
 
-> Last checked: 2026-11-06 · Applies to: 1.21.1 / 1.20.1
+> Last checked: 2026-12-27 · Applies to: 1.21.1 / 1.20.1
 
 A "recipe editing" guide for players and modpack authors.
 
@@ -16,11 +16,11 @@ A "recipe editing" guide for players and modpack authors.
 
 | Approach | What it can do | What it cannot do | Who it is for |
 |---|---|---|---|
-| **Datapack** (recommended) | Change the seven tables — sieve / hammer / crook / barrel / compost / crucible; add vanilla recipes; add tags | Cannot add items, blocks, or materials; cannot delete vanilla recipes directly | Everyone, no code |
-| **KubeJS** | Script API for the seven tables (1.21.1 / 1.20.1) + `kubejs/data`; change vanilla recipes / tags from scripts; register your own items | Cannot change `materials.json` | Modpacks that already ship KubeJS |
-| **CraftTweaker** | Script API for the seven tables (1.21.1 / 1.20.1) + vanilla recipes (crafting, smelting, etc.) | Cannot add items/blocks/materials; no CT recipe type / JEI category | Packs that already ship CT |
+| **Datapack** (recommended) | Change the eight tables — sieve / hammer / crook / barrel / compost / crucible / compressor; add vanilla recipes; add tags | Cannot add items, blocks, or materials; cannot delete vanilla recipes directly | Everyone, no code |
+| **KubeJS** | Script API for the eight tables (1.21.1 / 1.20.1) + `kubejs/data`; change vanilla recipes / tags from scripts; register your own items | Cannot change `materials.json` | Modpacks that already ship KubeJS |
+| **CraftTweaker** | Script API for the eight tables (1.21.1 / 1.20.1) + vanilla recipes (crafting, smelting, etc.) | Cannot add items/blocks/materials; no CT recipe type / JEI category | Packs that already ship CT |
 
-**Summary:** all three approaches can drive the seven gameplay tables (sieve/hammer/crook/barrel/compost/crucible):
+**Summary:** all three approaches can drive the eight gameplay tables (sieve/hammer/crook/barrel/compost/crucible/compressor):
 **JSON, a KubeJS script, or a CraftTweaker script**; CT can additionally change vanilla recipes.
 
 > Not sure whether a modded ore can be sifted? Start with [Material Chain & Mod Integration](material-chain.md).
@@ -37,9 +37,9 @@ This wiki covers both release lines:
 | Common tag namespace | `c:` (e.g. `#c:gravels`) | `forge:` (e.g. `#forge:gravel`) |
 | Vanilla recipe `result` | `{"id": "...", "count": 1}` | `{"item": "...", "count": 1}` |
 | Conditions | `neoforge:conditions` | `forge:conditions` |
-| Seven table directories | `sieve/`, `hammer/`… (identical on both versions) | Same as left |
+| Eight table directories | `sieve/`, `hammer/`… (identical on both versions) | Same as left |
 
-The seven tables use **the same fields and directory names on both versions**, so the JSON examples in this wiki apply to both by default;
+The eight tables use **the same fields and directory names on both versions**, so the JSON examples in this wiki apply to both by default;
 where tag namespaces, vanilla recipe JSON, or `pack_format` differ, they are noted separately.
 
 ## Getting Started (Datapack)

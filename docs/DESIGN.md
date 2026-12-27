@@ -2253,6 +2253,7 @@ T 形锤上不是像镐就是像砖头，是这次返工的主因。
   `MachineOutputScreen` 改成吃 `ContainerData` + GUI 尺寸，压缩机和筛 / 锤共用抽屉与网络包。
 - **配方表**：`data/<ns>/compress/*.json`，默认 83 条（材料破碎/粉碎/粉末 → 三档矿块，
   5 种石子 → 方块），宝石条目 `mod` 门控。**暂未**进 `TableId` / snapshot / KubeJS / CT；JEI 已读取客户端表（59 条 / 箭头跳转）。
+  （2026-12-27 已补齐，见 §64。）
 - **美术**：复用机器压机几何 + 3 张新侧面（按 tier 换色带）和一张压盘顶面；
   `art/blocks/compressor/generate.py` 生成。GUI 用**原生槽位**（`inventory.png`）+ 复用 M10 的箭头 /
 能量 / 燃料贴图（10×44 gauge + 图标，带深色底框）+ 新太阳图标；箭头在两组 5×5 缓存中间，没有整张 GUI 贴图。
@@ -2261,3 +2262,34 @@ T 形锤上不是像镐就是像砖头，是这次返工的主因。
 电动 500 FE → 450（50 FE/次）；光能露天工作、上方盖石头后不工作；5 页 / 9 页输入页可工作；
 拆容量后旧槽 411 并回 219（新 5×5 对应 428→228）；自动输出推进下方箱子；`/reload` 后 `[compress]` 重载。
 **已目视（主线）**：GUI 画面、JEI 分类/箭头跳转、Jade 状态/数量/燃烧/光照、真实右键；1.20.1 未逐项目视。
+
+## 64. `compress` 表纳入 `TableId`（#82/#87，2026-12-27，两线同步）
+
+**为什么**：1.6.0 的压缩机配方表 `compress/` 是独立 reload，没进 `TableId`：缺 `assets/` 镜像
+（专用服客户端 JEI 压缩分类空表）、不进 snapshot / dump / KubeJS / CraftTweaker，也不支持
+`patch` / `remove`（tech-debt #82 / #87）。
+
+**做法**：
+
+- `TableId` 加 `COMPRESS("compress")`（八张表）；`build.gradle` 的镜像目录本来就从 `TableId` 派生，
+  `verifyTableMirror` 自动把 `compress/` 纳入 `assets/` 镜像。
+- `CompressRecipes` 按 `HammerRecipes` 模式重写：`TableBuilder<Item, Rule>`，普通文件具体输入
+  `putIfAbsent`（重复跳过并 warn），`#tag` 输入在 tags 绑定后展开且具体条目优先，
+  `patch: true` 替换、`remove: true` 删除，脚本 overlay（ADD 不覆盖 / REPLACE / REMOVE）最后重放；
+  服务端表与客户端表分开存（`recipes` / `clientRecipes`），`all()` 在服务端表为空时回退客户端表供 JEI 用。
+- 接入 `Tables.rebuildAll`、`TableDump`（`compress <input> -> <result>`）、`/exnihilo tables` 汇总、
+  主线 `TableSnapshot` 的 export / applyClientView（`records` 走默认一文件一条）、`CommonEvents`
+  去掉单独 `CompressRecipes.rebuild` 调用；两线加 KubeJS `CompressEvents`（`add/remove/replace/+
+  addJson/removeJson/replaceJson`）与 CraftTweaker `mods.exnihilosatellitium.Compress`；1.20.1 线
+  `CustomizationOverlay.forTable` 补上主线的 `modLoaded` 过滤。
+- 文档：`data-format.md` §14 / §15b / §16、roadmap 能力矩阵与缺口、tech-debt #82/#87 关闭、
+  wiki 数据包 / KubeJS / CraftTweaker / README / cookbook / troubleshooting / maintaining（中英同步，
+  `check-wiki.py` 的 `TABLE_DIRS` 加 `compress/`）。
+
+**验证**（主线 dev 服 RCON，临时 fixture 已恢复）：`[compress] loaded 60 recipes (0 tag files, 2 patches,
+2 overlay)`；数据包 `patch` 把 `iron_broken` 改到 `minecraft:iron_ingot`、`remove` 删掉
+`andesite_pebble`；KJS / CT 各 add 一条都出现在 `/exnihilo dump compress`；`/exnihilo customize
+compress replace/add/remove` 生效、`clear command` 复原；`dump all` 含 `# compress 60 lines`；
+`/reload` 后 `add ignored` 冲突日志可见；停服清空 4 条 overlay。两线 `build --offline` +
+`verifyTableMirror` + 纹理 / core / data / branch-sync / wiki 守卫全过。**未验**：专用服客户端
+JEI 目视、1.20.1 开服实测。
