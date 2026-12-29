@@ -67,6 +67,11 @@ public final class CrucibleRecipes {
         return activeClientOrServer().values();
     }
 
+    /** Side-aware melt lookup for client prediction; server gameplay keeps using {@link #meltFor}. */
+    public static boolean hasMelt(final Block block, final boolean clientView) {
+        return (clientView ? activeClientOrServer() : recipes).containsKey(block);
+    }
+
     private static Map<Block, Melt> activeClientOrServer() {
         return recipes.isEmpty() ? clientRecipes : recipes;
     }

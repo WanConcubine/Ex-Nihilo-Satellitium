@@ -81,6 +81,9 @@ public final class EndCakeBlock extends CakeBlock {
     protected InteractionResult useWithoutItem(final BlockState state, final Level level,
                                                final BlockPos pos, final Player player,
                                                final BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty()) {
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }

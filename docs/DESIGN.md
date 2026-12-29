@@ -2313,3 +2313,14 @@ JEI 目视、1.20.1 开服实测。
 **验证**：主线 dev 服 RCON 侧向漏斗投圆石 → 坩埚 `SolidVolume=229.5` / `FluidTotal=250` /
 `MeltFluid=minecraft:lava` / `PendingStack=minecraft:cobblestone`，漏斗清空；两线 `build --offline`
 与守卫通过。**瓷桶舀水 / 熔岩未进游戏目视，1.20.1 未开服实测。**
+
+**同轮同类排查（双线）**：
+
+- **末影蛋糕**：主线 `useWithoutItem` 补回 `mainHand` 空手判断，手持其他物品时返回 `PASS` 交给正常
+  放置流程（此前会无视手持物直接吃掉并传送，违背 §39 设计；1.20.1 原实现本就正确）。
+- **手动筛**：`insert(stack, consume)` 由调用方传入 `!player.isCreative()`，创造投料不再吞物品；
+  主线 `getTicker` 补 `level.isClientSide` 保护（与 1.20.1 及其他 BE 一致）。
+- **客户端预测**：`CrucibleBlock` / `SieveBlock` 的客户端分支改为按真实可处理条件判断（坩埚
+  `meltable || container`、筛子 `wouldHandle`），并给 `CrucibleRecipes.hasMelt` /
+  `SieveRegistry.hasDrops` 增加 `clientView` 读取客户端表，避免专用服客户端预判失败导致幽灵放置；
+  1.20.1 `BarrelBlockEntity.canUse` 补齐蘑菇煲分支。

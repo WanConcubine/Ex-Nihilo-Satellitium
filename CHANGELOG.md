@@ -41,6 +41,10 @@
   可从任意面把可熔方块送进坩埚；1.20.1 线同时补回之前缺失的流体能力（管道可向坩埚注液）。
 - **瓷桶舀取不再复制流体**：只有源流体能被舀起，且舀取会真正移除世界里的源方块（兼容含水方块
   与模组液体）。此前只改桶内容不移除方块，导致水舀不掉、熔岩可无限复制。
+- **末影蛋糕**：手持其他物品右键不再被直接吃掉 / 传送，改为正常放置物品（恢复空手才吃的约定）。
+- **手动筛**：创造模式投料不再消耗物品；服务端 ticker 不再注册到客户端。
+- **交互预测**：坩埚 / 手动筛按客户端表判断可熔 / 可筛物品，避免专用服客户端出现幽灵放置；
+  1.20.1 木桶补上蘑菇煲的客户端预测。
 
 **压缩机三件套（同日，两线）**
 
@@ -106,6 +110,13 @@
 - **Porcelain bucket pickup no longer duplicates fluids**: only source fluids can be scooped, and scooping
   really removes the source block from the world (waterlogged blocks and modded fluids included).
   Previously the bucket only changed its own contents, so water could not be removed and lava was infinite.
+- **End Cake**: right-clicking with another item no longer eats / teleports you; the item is placed normally
+  (empty-hand-only eating restored).
+- **Manual sieve**: loading items in creative no longer consumes them; the server ticker is no longer
+  registered on the client.
+- **Interaction prediction**: crucibles / manual sieves now use the client-side table to predict
+  meltable / siftable items, avoiding ghost placements on dedicated clients; the 1.20.1 barrel prediction
+  now includes mushroom stew.
 
 **Compressor trio (same day)**
 

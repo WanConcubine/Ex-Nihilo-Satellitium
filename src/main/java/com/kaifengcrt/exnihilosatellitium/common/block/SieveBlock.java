@@ -82,7 +82,9 @@ public class SieveBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(final Level level, final BlockState state,
                                                                   final BlockEntityType<T> type) {
-        return createTickerHelper(type, ModBlockEntities.SIEVE.get(), SieveBlockEntity::serverTick);
+        return level.isClientSide
+                ? null
+                : createTickerHelper(type, ModBlockEntities.SIEVE.get(), SieveBlockEntity::serverTick);
     }
 
     @Override
@@ -104,7 +106,9 @@ public class SieveBlock extends BaseEntityBlock {
         }
 
         if (level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+            return this.wouldHandle(sieve, stack, player)
+                    ? ItemInteractionResult.SUCCESS
+                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         // Install a mesh.
@@ -132,12 +136,30 @@ public class SieveBlock extends BaseEntityBlock {
         }
 
         // Load one item, or add a click of work to the item already in the sieve.
-        if (sieve.insert(stack)) {
+        if (sieve.insert(stack, !player.isCreative())) {
             return ItemInteractionResult.SUCCESS;
         }
         if (sieve.keepUsing()) {
             return ItemInteractionResult.SUCCESS;
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    /** Client-side mirror of the server branches above. */
+    private static boolean wouldHandle(final SieveBlockEntity sieve, final ItemStack stack,
+                                      final Player player) {
+        if (stack.getItem() instanceof MeshItem && !sieve.hasMesh()) {
+            return true;
+        }
+        if (!sieve.hasMesh()) {
+            return true;
+        }
+        if (stack.isEmpty() && player.isShiftKeyDown()) {
+            return true;
+        }
+        if (sieve.canInsert(stack, true)) {
+            return true;
+        }
+        return !sieve.getContents().isEmpty();
     }
 }

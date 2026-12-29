@@ -60,6 +60,11 @@ public final class SieveRegistry {
         return table.getOrDefault(stack.getItem(), List.of());
     }
 
+    /** Side-aware sift lookup: client prediction must read the client copy, not the empty server map. */
+    public static boolean hasDrops(final ItemStack stack, final boolean clientView) {
+        return !(clientView ? clientTable : table).getOrDefault(stack.getItem(), List.of()).isEmpty();
+    }
+
     /** Immutable snapshot for recipe browsers (JEI); key order is not meaningful. */
     public static Map<Item, List<SieveDrop>> all() {
         return table.isEmpty() ? clientTable : table;

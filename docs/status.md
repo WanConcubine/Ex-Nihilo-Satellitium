@@ -24,6 +24,11 @@ worktree `../Ex-Nihilo-Satellitium-1.20.1`）；M1–M10、datagen、三路径 P
 世界方块（修复水舀不掉、熔岩可无限复制）。主线 dev 服 RCON 验过侧向漏斗投圆石；瓷桶舀取/倾倒尚未
 进游戏目视。详见下方验证表与 [DESIGN §65](DESIGN.md)。
 
+同轮同类排查（双线）：末影蛋糕主线补回“仅空手才吃 / 传送”，手持物品改为正常放置（与 1.20.1 对齐）；
+手动筛投料在创造模式不再消耗物品；主线手动筛补上 ticker 客户端保护；坩埚与手动筛的客户端预测
+改用客户端侧表（`hasMelt` / `hasDrops` fallback），避免专用服客户端预判不到可熔 / 可筛物品而在
+服务端落成方块；1.20.1 木桶补上蘑菇煲客户端预测。
+
 **2026-12-27 #82/#87 已修（双线）**：`compress` 表纳入 `TableId` 全套（`assets/` 镜像、overlay、
 `/exnihilo dump compress`、主线 P4 snapshot、KubeJS `CompressEvents`、CraftTweaker
 `mods.exnihilosatellitium.Compress`）；`CompressRecipes` 改走 `TableBuilder`，支持 `#tag` 输入、
@@ -438,6 +443,7 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 | 蚕 / 侵染树叶 | ⚠️ | 进度/扩散 RCON 验过；2026-11-27 两线 RCON：`InfestTicks=600` 时 `Progress=1.0`（30 秒），钩表蚕 0.05（10 张）；右键、变白渲染、破坏掉线未目视 |
 | 瓷桶 / 木坩埚 / 人偶 | ⚠️ | 组件/熔化/生成 RCON 验过；2026-11-27 瓷桶满桶倒出 / 半桶不放已用 FakePlayer 验过；2026-12-29 瓷桶舀取改为走 `BucketPickup` 真正移除源方块（水 / 岩浆 / 巫水；**未进游戏目视**）；坩埚漏斗投料主线 RCON 已验、1.20.1 仅构建；11 变种外观未目视 |
 | 坩埚自动化 / 瓷桶舀取（2026-12-29） | ✅ / ⚠️ | 主线 dev 服 RCON：侧向漏斗（`facing=west`）装 1 圆石投入坩埚，1 秒后 `SolidVolume=229.5`、`FluidTotal=250`、`MeltFluid=minecraft:lava`、`PendingStack=minecraft:cobblestone`，漏斗清空（已清理测试方块与 forceload）；两线 `./gradlew build --offline`、主线纹理/core/data/branch-sync 守卫、1.20.1 纹理/core 守卫通过；**瓷桶舀水 / 熔岩、1.20.1 开服实测未验** |
+| 同类低级错误排查（2026-12-29） | ✅ / ⚠️ | 修复末影蛋糕空手契约、手动筛创造投料消耗、主线筛 ticker 客户端保护、坩埚/筛客户端预测（`hasMelt` / `hasDrops` 按客户端表）、1.20.1 木桶蘑菇煲预测；两线 `build --offline` + 纹理/core/data/branch-sync 守卫通过。**本批交互未进游戏目视** |
 | M10 机器 | ✅ | 电动/内能 × 筛/锤、插件、管道、自动输出（下推/关闭/换面/20 tick 重试）RCON 全过 |
 | 内能燃料容器（熔岩桶） | ✅ | 2026-11-25 玩家反馈 + RCON：旧代码 1 个熔岩桶退 2 个空桶（1.20.1 实测）。修后空桶留在燃料槽（自动输出关）/ 被推进箱子（自动输出开），8 煤炭烧 1 剩 7 不被弹出，空瓷桶同样推出，两线 `build` 与守卫通过 |
 | 内能液体燃料（任意可烧液体） | ✅ | 2026-11-25：判定走「液体的桶物品能否烧」+ 每 1000 mB 折算。1.21.1 Mek 基础储罐装 1000 mB 熔岩 → 20000 tick、空罐被自动输出推出；1.20.1 瓷桶装 1000 mB 熔岩同样 20000 tick。未测其它模组充液容器 |
