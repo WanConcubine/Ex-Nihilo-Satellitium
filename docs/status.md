@@ -25,6 +25,11 @@ jar 版本、大小与 sha 见 [release-1.6.0.md](release-1.6.0.md)。CurseForge
 （含 `verifyTableMirror`，`assets/exnihilosatellitium/compress` 83 文件）+ 纹理 322/119/220 + core 1 known
 通过；**未开服实测**（配置 / dump / KJS / CT 入口与主线同一套源码）。
 
+**2026-12-29 发布后修复（待 1.6.1，与主线同步）**：`HammerRecipes.ruleFor` 改为服务端表为空时
+回退 `clientRecipes`（与 `BarrelRecipes` 一致），修复专用服客户端上 `HarvestCheck` / `BreakSpeed`
+读不到锤表、所有锤子（含龙之进化 / 匠魂联动锤）敲石头等方块变慢或像挖不动的问题。
+本线 `build --offline` + core 守卫通过；尚未升版本与发布。
+
 **2026-12-29 玩家反馈修复（与主线同步）**：坩埚补 `ForgeCapabilities.ITEM_HANDLER` 单槽输入
 （`CrucibleItemHandler`，插入即进熔料队列），并在 `CrucibleBlockEntity#getCapability` 补回缺失的
 `FLUID_HANDLER`；瓷桶舀取改走 `BucketPickup.pickupBlock`，只认源流体并真正移除世界方块；倒出按

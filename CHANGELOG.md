@@ -1,5 +1,20 @@
 # 更新记录
 
+## 1.6.1 — 未发布（2026-12-29；专用服客户端锤表回退）
+
+### 中文
+
+- **修复**：`HammerRecipes.ruleFor` 只读服务端表，专用服客户端上服务端表为空，导致 `HarvestCheck` /
+  `BreakSpeed` 对所有锤子（含龙之进化 / 匠魂联动锤）判断不到石头等锤表方块，表现为敲不动或极慢；
+  改为服务端表为空时回退 `clientRecipes`（与 `BarrelRecipes` 一致）。
+
+### English
+
+- **Fixed**: `HammerRecipes.ruleFor` only read the server table, which is empty on a dedicated client, so
+  `HarvestCheck` / `BreakSpeed` could not recognise hammer-table blocks such as stone for any hammer
+  (including Draconic Evolution / Tinkers' Construct hammers), making them seem unminable or very slow.
+  It now falls back to `clientRecipes` when the server table is empty, matching `BarrelRecipes`.
+
 ## 1.6.0 — 2026-12-29（压缩机三件套 / 平衡改动 / 交互修复，双线同步）
 
 > 两条线同版本、同功能：主线 **1.21.1 / NeoForge 21.1.x** + **1.20.1 / Forge 47.4.x**；
