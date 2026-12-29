@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-12-29 · 当前版本 **1.6.1**（双线；已发布，tag `v1.6.1` / `v1.6.1-1.20.1`）
+> 最后更新：2026-12-29 · 当前版本 **1.6.2**（双线；已发布，tag `v1.6.2` / `v1.6.2-1.20.1`）
 > 本文件只写「现在停在哪 / 怎么验的 / 下一步」。1.5.0 之前的批次叙事在 [history.md](history.md)，
 > 架构与取舍在 [DESIGN.md](DESIGN.md)。表尺用 `python3 scripts/table-sizes.py` 生成，不要手抄。
 
@@ -20,11 +20,13 @@ worktree `../Ex-Nihilo-Satellitium-1.20.1`）；M1–M10、datagen、三路径 P
 末影蛋糕 / 手动筛修复；jar 版本、大小与 sha 见 [release-1.6.0.md](release-1.6.0.md)。
 CurseForge / Modrinth 上传待所有者操作。
 
-**2026-12-29 未发布（下一版）：坩埚联动热源**（兑现评论区承诺）：新增根级 `mod` 门控热源
+**1.6.2 已发布（2026-12-29）**：兑现评论区承诺，坩埚新增根级 `mod` 门控热源
 `create:blaze_burner`（`smouldering` 0.2 / `fading` 0.25 / `kindled` 0.35 / `seething` 0.5）、
 `mekanism:fuelwood_heater`（`active=true` 0.3）、`mekanism:resistive_heater`（`active=true` 0.4）、
 `draconicevolution:awakened_draconium_block`（0.5）、`bamboomod:kagaribi`（篝火 0.25）；
-热源基线 9、联动全开 17。两线 build + 守卫通过；待实际装模组开服验证。
+热源基线 9、联动全开 17。tag `v1.6.2` / `v1.6.2-1.20.1`，jar 见
+[release-1.6.2.md](release-1.6.2.md)。两线 build + 守卫通过；主线 RCON 已验 Mekanism 加热器
+`active=true/false`（0.3 融化 / 关闭不融化）。
 
 **1.6.1 已发布（热修，2026-12-29）**：`HammerRecipes.ruleFor` 改为服务端表为空时回退
 `clientRecipes`（与 `BarrelRecipes` 一致），修复专用服客户端上 `HarvestCheck` / `BreakSpeed`
@@ -425,6 +427,7 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 | 1.5.2 发布 | ✅ | 两条线 `mod_version=1.5.2`；tag `v1.5.2` / `v1.5.2-1.20.1`；jar 版本 / 大小 / sha 见 [release-1.5.2.md](release-1.5.2.md) |
 | 1.6.0 发布 | ✅ | 两条线 `mod_version=1.6.0`；tag `v1.6.0` / `v1.6.0-1.20.1`；jar 版本 / 大小 / sha 见 [release-1.6.0.md](release-1.6.0.md) |
 | 1.6.1 发布 | ✅ | 两条线 `mod_version=1.6.1`；tag `v1.6.1` / `v1.6.1-1.20.1`；jar 版本 / 大小 / sha 见 [release-1.6.1.md](release-1.6.1.md) |
+| 1.6.2 发布 | ✅ | 两条线 `mod_version=1.6.2`；tag `v1.6.2` / `v1.6.2-1.20.1`；jar 版本 / 大小 / sha 见 [release-1.6.2.md](release-1.6.2.md) |
 | 木/骨钩耐久（1.20.1） | ✅ | 服务端 FakePlayer + `gameMode.destroyBlock` 破坏橡树树叶：木钩、骨钩各 `damage=1`；修复前为 0 |
 | 木/骨钩耐久（1.21.1） | ✅ | 2026-11-09 修复后服务端实测：`FakePlayer` + `ServerPlayerGameMode#destroyBlock` 破坏橡树树叶，木钩 / 骨钩各 `damage=1`，木锤 `damage=1`，创造模式钩 `damage=0`（临时探针命令，已删除）；修复前该路径因 `wearMainHand` 只认 `HammerItem` 不会扣耐久 |
 | 1.1.1 画面（堆肥混色 / 坩埚树叶） | ✅ | 两版 dev client 临时截图（脚本已删）：腐肉=红褐、树叶=绿、50/50=黄褐、`DirtReady`=原版泥土色；木坩埚 solid 60 / water 50 时显示树叶方块。截图 [images/1.1.1-compost-crucible.png](images/1.1.1-compost-crucible.png) |
@@ -444,7 +447,7 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 | 糖水 / 浓缩蜂蜜 / 蜜蜂 | ✅ / ⚠️ | 1.20.1 与 1.21.1：`[barrel] 18 / 16`；data merge 验证 30 秒延迟换液、浓缩蜂蜜生成蜜蜂（`PersistenceRequired`）；流体有 source block + 桶；桶内流体改为四面盒渲染（不再只画顶面）；真实右键链条 / 玻璃瓶抽取 / JEI 未测 |
 | 巫水 / 古代孢子 | ✅ | 满水+菌丝约 25 秒变巫水；蘑菇煲起酵；流体方块可放置；沙筛 1/128 |
 | 坩埚：熔点/热源/容量 | ✅ | RCON：19+9 条加载；篝火 0.25 / 熔炉 0.15 / 熄灭 0；容量 8000→3000 热改生效 |
-| 坩埚：联动热源（未发布） | ✅ / ⚠️ | 主线 dev 服（Mekanism 在场）RCON：`dump crucible_heat` 共 11 条（9 基线 + `mekanism:fuelwood_heater[active=true]` 0.3 / `resistive_heater[active=true]` 0.4）；`fuelwood_heater[active=true]` 下 `SolidVolume` 250 → 241.6，`active=false` 保持 250 不融化；Create 4 态 / DE 觉醒龙块 / Bamboo 篝火仅数据与构建验证，1.20.1 仅构建；热源全开 17 |
+| 坩埚：联动热源（1.6.2） | ✅ / ⚠️ | 主线 dev 服（Mekanism 在场）RCON：`dump crucible_heat` 共 11 条（9 基线 + `mekanism:fuelwood_heater[active=true]` 0.3 / `resistive_heater[active=true]` 0.4）；`fuelwood_heater[active=true]` 下 `SolidVolume` 250 → 241.6，`active=false` 保持 250 不融化；Create 4 态 / DE 觉醒龙块 / Bamboo 篝火仅数据与构建验证，1.20.1 仅构建；热源全开 17 |
 | 坩埚：显示 / Jade / JEI | ⚠️ | 熔料↔流体切换、Jade 剩余、两页 JEI 未目视 |
 | 筛子：基础表 | ✅ | 2026-11-05 审计：`[sieve] 7 inputs, 119 drops`（无科技模组），含树苗 9 种、竹子、海晶、菌岩孢子、下界合金碎片、**尘土 20% 骨粉**、**沙子 3% / 碎下界岩 6% 烈焰粉**、**泥土 50% × 3-5 深板岩石子** |
 | 筛子：矿物/联动 | ✅ | 增量见「表尺」：热力 +18、ER +9、AE2 +4、Mekanism +3、末影接口 / 龙之进化各 +1；RCON 概率与 JSON 一致，无 unknown item |
