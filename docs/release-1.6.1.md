@@ -1,6 +1,6 @@
 # 1.6.1 发布材料
 
-> 状态：**已构建、打 tag 并推送；GitHub Release 已建；CurseForge / Modrinth 上传待所有者操作。**
+> 状态：**已构建、打 tag 并推送；GitHub Release 资产上传待代理；CurseForge / Modrinth 上传待所有者操作。**
 > 版本号：`1.6.1`；两条线同版本、同功能（`v1.6.1` / `v1.6.1-1.20.1`）。
 > **性质：1.6.0 发布后热修**——修复专用服客户端锤表读空，导致锤子（含联动锤）挖石头等方块变慢/像挖不动。
 > 上一版：1.6.0（2026-12-29，压缩机 / 平衡改动 / 交互修复）。
@@ -52,5 +52,5 @@ jar 的 `META-INF/*.toml` 里 `version="1.6.1"`；sha256 取自本次最终构�
 - [x] README 下载表版本号
 - [x] 主线 `build` + 纹理 / core / data / branch-sync 守卫；1.20.1 `build` + 纹理 / core 守卫
 - [x] tag `v1.6.1` / `v1.6.1-1.20.1`（已推送）
-- [x] GitHub Release（两条线，附对应 jar）
+- [ ] GitHub Release（两条线，附对应 jar；待开启代理上传）
 - [ ] CurseForge / Modrinth 上传（所有者）
