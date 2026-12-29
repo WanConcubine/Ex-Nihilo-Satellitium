@@ -1,46 +1,121 @@
 # 更新记录
 
-## 1.6.0 — 未发布（2026-11-29；压缩机三件套，1.20.1）
+## 1.6.0 — 2026-12-29（压缩机三件套 / 平衡改动 / 交互修复，双线同步）
+
+> 两条线同版本、同功能：主线 **1.21.1 / NeoForge 21.1.x** + **1.20.1 / Forge 47.4.x**；
+> tag `v1.6.0` / `v1.6.0-1.20.1`。上一版：1.5.2（2026-11-26，燃料容器修复 + 液体燃料）。
 
 ### 中文
 
-- 与主线同步 **内能 / 电动 / 光能压缩机**：4→1（输入/输出各 5×5，扩容给两边各 +1 页；旧 6×4 存档自动迁移）。
-  内能 1 秒/次、燃料刻 1/8，扩容最多 4；电动 1 秒/次、FE/t 1/8，速度最多 2、扩容最多 8；
-  光能 4 秒/次、机器上方亮度 > 7、无升级。
-- `compress/*.json` 默认 83 条 4→1 规则（宝石 `mod` 门控），`/reload` 重读。
-- 三台都接自动输出；本线沿用内联 `MachineOutputPanel`，抽了 `OutputPanelHost` 让压缩机和
-  原筛/锤共用，原机器行为不变。
-- **GUI 重做**：262 → **220** 高，5×5 缓存、中间箭头、10×44 纹理 gauge + 能量/火焰/太阳图标（带底框）、输入下方控件。1.21.1 侧已实开三台界面确认，本线面板未逐项目视。
-- **补齐交互**：速度/扩容/燃料槽虚影 + tooltip；物品栏居中并加底部留白；JEI 压缩分类（59 条 + 箭头跳转）；Jade 状态/输入输出/燃烧/光照。
-- **修复**：燃料/速度/扩容的虚影和空格提示改为按菜单槽位身份识别（页内 index 0..24 与物理 0/1/2 冲突）；燃料槽不再显示速度图标，扩容槽恢复虚影和 tooltip。
-- **验证**：`build` + 纹理守卫；RCON 实测内能 4 破碎 → 1 矿砾（1 煤 1 次 5 burn）、
-  电动 500→450 FE、光能露天工作、第 9 页输入、拆容量 411→219、自动输出进箱子。
-  **GUI / JEI / 真实右键未目视。**
-- **修复（2026-12-29）**：坩埚补 `ITEM_HANDLER`（单槽插入即进熔料队列，漏斗 / 管道任意面可投料），
-  并补回本线缺失的 `FLUID_HANDLER`；瓷桶舀取改为只认源流体并真正移除世界方块，修复水舀不掉、
-  熔岩可无限复制；倒出按原版铁桶 `canPlaceLiquid` + 相邻格回退、创造保留满桶，修复树叶等目标
-  倒不出其他流体。手动筛创造投料不再消耗；坩埚 / 手动筛客户端预测改读客户端表（`hasMelt` /
-  `hasDrops`），避免幽灵放置；木桶 `canUse` 补蘑菇煲。本线 `build --offline` + 纹理 / core 守卫通过，
-  未开服实测。
+**新内容**
+
+- **压缩机三件套**：`fuel_compressor` / `electric_compressor` / `solar_compressor`。
+  把 4 个一组的碎料 / 石子压成对应方块；输入、输出各 **5×5** 格，每个扩容升级给两边各加一页
+  （旧 6×4 存档自动迁移）。
+  - 内能：1 秒/次，燃料消耗是内能筛/锤的 **1/8**，扩容最多 4（5 页）。
+  - 电动：1 秒/次，FE/t 是电动筛/锤的 **1/8**，速度最多 2、扩容最多 8（9 页）。
+  - 光能：4 秒/次，机器上方亮度 **> 7** 才工作，不能放升级。
+- **压缩配方表**：`data/<ns>/compress/*.json`（默认 83 条 4→1 规则，宝石条目 `mod` 门控），
+  接入 `TableId` 全套：`assets/` 镜像、`/exnihilo dump compress`、主线 snapshot、KubeJS
+  `CompressEvents`、CraftTweaker `mods.exnihilosatellitium.Compress`，支持 `#tag` / `patch` / `remove`。
+- **压缩机交互与信息**：三台都接自动输出配置；GUI 为 5×5 缓存 + 居中箭头 + 10×44 gauge
+  （能量 / 火焰 / 太阳）与虚影提示；JEI 增加「压缩（4 → 1）」分类（点中间箭头跳转），
+  Jade 显示状态、输入/输出数量、内能燃烧与光能光照。
+
+**平衡与玩法调整**
+
+- **蚕的钩表掉率 2% → 5%**：10 张 `crook/*.json` 全部上调；骨钩 ×1.5 后为 **7.5%**。
+- **侵染树叶成熟 100 秒 → 30 秒**：`InfestedLeavesBlockEntity` 改成 600 tick 计数，扩散规则不变；
+  老存档读档时按 `round(progress × 600)` 反推进度。
+- **锤原生矿方块 → 4–6 个破碎矿**：覆盖原版铁 / 金 / 铜与已支持模组的原生矿（公共 `#c:ores`
+  / `#forge:ores` 标签），本模组自己的矿砾 / 矿砂 / 矿尘仍走原表，按「4 破碎 → 矿砾 → 烧锭」接回矿链。
+- **石头锤**：石头 / 平滑石头 / 花岗岩 / 闪长岩 / 安山岩（含磨制）与深板岩三种砸碎 → 4 个对应石子；
+  圆石 → 砂砾 → 沙子 → 尘土链不变。
+- **古代孢子**：右键**草方块**也能变菌丝（原来只认泥土）。
+- **机器内容物**：生存和创造破坏机器都会掉出工具 / 输入 / 燃料 / 产物。
+- **创造模式锤 / 钩**：敲方块不再掉落额外物品，与空手一致。
+
+**瓷桶 / 坩埚 / 交互修复**
+
+- **瓷桶舀取**：只舀源流体并真正移除世界源方块（兼容含水方块与模组液体），修复水舀不掉、
+  熔岩可无限复制的问题。
+- **瓷桶倒出对齐原版铁桶**：满 1000 mB 时按 `canPlaceLiquid(当前流体)` 判断倒入点击格还是相邻格，
+  放不下再回退相邻格，并补 `mayUseItemAt`、失败返回 `fail`、创造模式保留满桶；不足 1000 mB
+  仍只能倒进容器（木桶 / 坩埚 / 其它模组储罐）。
+- **坩埚自动化投料**：补上物品能力（单槽输入，插入直接进入熔料队列），漏斗 / 管道可从任意面投料；
+  1.20.1 线同时补回缺失的流体能力（管道可向坩埚注液）。
+- **末影蛋糕**：手持其他物品右键不再被直接吃掉 / 传送，恢复正常放置；只有空手右键才吃。
+- **手动筛**：创造模式投料不再消耗物品；主线服务端 ticker 不再注册到客户端。
+- **客户端预测**：坩埚 / 手动筛按客户端侧表判断可熔 / 可筛物品，避免专用服客户端出现幽灵放置；
+  1.20.1 木桶补上蘑菇煲的客户端预测。
+
+**验证**
+
+- 两线 `./gradlew build --offline` 通过；纹理 / core / data / wiki / branch-sync 守卫通过
+  （1.20.1 线 core 仍剩 1 处已知 `MachineBlockEntity` 能力引用）。
+- 开发服 RCON 实测通过：压缩机功率 / 页数 / 自动输出、侵染 600 tick、原生矿锤、石头锤、
+  瓷桶满桶倒出 / 半桶不放、坩埚侧向漏斗投圆石等。
+- **未逐项目视**：压缩机 GUI / JEI / Jade、瓷桶舀取与倒出的真实玩家右键、1.20.1 开服实测等，
+  以 [docs/status.md](docs/status.md) 验证表为准。
 
 ### English
 
-- Ported the **fuel / electric / solar compressors** from the main line: 4->1 (6x4 input and output,
-  capacity upgrades add a page to both). Fuel: 1 s, 1/8 burn, 4 capacity; electric: 1 s, 1/8 FE/t,
-  2 speed + 8 capacity; solar: 4 s, light > 7, no upgrades.
-- `compress/*.json` (83 default 4->1 rules, gem entries mod-gated), reloaded with `/reload`.
-- Auto output is the inline `MachineOutputPanel`; a small `OutputPanelHost` interface lets the
-  compressor and the existing M10 screens share it without changing their behaviour.
-- **Verified** with RCON: fuel 4 broken -> 1 gravel (5 burn per operation), electric 500 -> 450 FE,
-  solar in daylight, page-9 input, capacity removal merging 411 -> 219, auto output into a chest.
-  **GUI / JEI / real right-click not inspected.**
-- **Fixes (2026-12-29)**: crucible gains `ITEM_HANDLER` (single input slot feeding the melt queue, so
-  hoppers / pipes can insert from any side) and regains the missing `FLUID_HANDLER`; porcelain bucket
-  pickup only accepts source fluids and actually removes the world block, fixing water that could not be
-  removed and infinite lava. Porcelain bucket pouring follows vanilla buckets (`canPlaceLiquid(current fluid)`
-  + adjacent fallback + creative keeps the full bucket); manual sieve loading in creative no longer consumes items; crucible / sieve
-  client prediction reads the client-side table (`hasMelt` / `hasDrops`) to avoid ghost placements; barrel
-  `canUse` now includes mushroom stew. This line passes `build --offline` and texture / core guards; not run on a server.
+**New content**
+
+- **Compressor trio**: `fuel_compressor` / `electric_compressor` / `solar_compressor`.
+  They compress four matching pieces / pebbles into one block; input and output are **5x5** each,
+  and every capacity upgrade adds one page to both (old 6x4 saves migrate automatically).
+  - Fuel: 1 s per operation, burn/tick is **1/8** of the fuel sieve/hammer, up to 4 capacity upgrades (5 pages).
+  - Electric: 1 s per operation, FE/t is **1/8** of the electric sieve/hammer, up to 2 speed and
+    8 capacity upgrades (9 pages).
+  - Solar: 4 s per operation, needs light **> 7** above the block, accepts no upgrades.
+- **Compression table**: `data/<ns>/compress/*.json` (83 default 4->1 rules, gem entries mod-gated),
+  wired into `TableId`: `assets/` mirror, `/exnihilo dump compress`, main snapshot, KubeJS
+  `CompressEvents`, CraftTweaker `mods.exnihilosatellitium.Compress`, with `#tag` / `patch` / `remove`.
+- **Compressor interaction and info**: all three support auto-output configuration; the GUI uses
+  5x5 buffers, a centred arrow, 10x44 gauges (energy / flame / sun) and ghost hints; JEI adds a
+  **Compression (4 -> 1)** category (click the arrow to open it), and Jade shows status, input/output
+  counts, fuel burn and solar light.
+
+**Balance and gameplay changes**
+
+- **Silkworm crook drop 2% -> 5%** on all 10 leaf tables; the bone crook's x1.5 still applies, so **7.5%**.
+- **Infested leaves mature in 30 s instead of 100 s**: `InfestedLeavesBlockEntity` now counts 600 ticks,
+  spread rules are unchanged, and old saves convert with `round(progress x 600)` on load.
+- **The hammer crushes natural ore blocks**: vanilla iron / gold / copper and supported mods' natural ores
+  (common `#c:ores` / `#forge:ores` tags) drop **4–6 matching broken pieces**; our own ore gravel / sand /
+  dust blocks keep their specific rules, feeding the "4 broken -> ore gravel -> smelt" chain.
+- **Stone hammer**: stone / smooth stone / granite / diorite / andesite (polished included) and the three
+  deepslate variants drop 4 matching pebbles; cobblestone -> gravel -> sand -> dust is unchanged.
+- **Ancient spores** also turn **grass blocks** into mycelium (previously only dirt).
+- **Machine contents**: breaking a machine drops the tool / input / fuel / output in both survival and creative.
+- **Creative hammer / crook**: breaking blocks no longer adds extra drops, matching an empty hand.
+
+**Porcelain bucket / crucible / interaction fixes**
+
+- **Porcelain bucket pickup**: only source fluids are scooped, and the world source block is really removed
+  (waterlogged blocks and modded fluids included), fixing water that could not be removed and infinite lava.
+- **Porcelain bucket pouring matches vanilla buckets**: with a full 1000 mB it uses
+  `canPlaceLiquid(current fluid)` to choose the clicked block or the adjacent block, falls back to the
+  adjacent block when placing fails, checks `mayUseItemAt`, returns `fail` on failure, and keeps the full
+  bucket in creative; a partial bucket still only drains into containers (barrels / crucibles / modded tanks).
+- **Crucible automation input**: added the item capability (a single input slot feeding the melt queue), so
+  hoppers / pipes can insert from any side; the 1.20.1 line also regains its missing fluid capability.
+- **End Cake**: right-clicking with another item no longer eats / teleports you; the item is placed normally,
+  and only an empty hand eats.
+- **Manual sieve**: loading items in creative no longer consumes them; the main server ticker is no longer
+  registered on the client.
+- **Client prediction**: crucibles / manual sieves use the client-side table to predict meltable / siftable
+  items, avoiding ghost placements on dedicated clients; the 1.20.1 barrel prediction includes mushroom stew.
+
+**Verified**
+
+- `./gradlew build --offline` passes on both lines; texture / core / data / wiki / branch-sync guards pass
+  (the 1.20.1 line still has 1 known core leak in `MachineBlockEntity`).
+- Dev-server RCON checks passed for compressor power / pages / auto output, 600-tick infestation, natural
+  ore hammer, stone hammer, full / partial porcelain bucket pouring, side-hopper crucible input, etc.
+- **Not visually verified item by item**: compressor GUI / JEI / Jade, real-player porcelain bucket
+  scoop / pour, 1.20.1 server run, etc. See the verification table in [docs/status.md](docs/status.md).
 
 ## 1.5.2 — 2026-11-26（燃料容器 / 液体燃料 / 自动输出配置）
 

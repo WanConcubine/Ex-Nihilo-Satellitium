@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-12-29 · 当前版本 **1.6.0**（已提交，未打 tag、未发布）
+> 最后更新：2026-12-29 · 当前版本 **1.6.0**（已发布，tag `v1.6.0-1.20.1`）
 > 先看这 20 行；批次叙事在 [history.md](history.md)，设计与取舍在 [DESIGN.md](DESIGN.md)。
 
 ## 一句话
@@ -8,8 +8,9 @@
 **1.20.1 / Forge 47.4.28 / Java 17** 线；M1–M10、datagen 三批、P1/P1.5/P2/P3、数据包 v2 都已完成。
 **1.4.2 已发**（tag `v1.4.2-1.20.1`，2026-11-11 构建、打 tag 并推送；CurseForge / Modrinth 上传待所有者）；
 1.0.0–1.3.2 的商店上传也待所有者。
-**1.6.0 未发布**（2026-11-29）：压缩机三件套（5×5、箭头/gauge、虚影、JEI、Jade）与 2026-11-27 平衡改动
-已提交；版本号已改为 **1.6.0**，**未打 tag、未发布**。
+**1.6.0 已发布**（tag `v1.6.0-1.20.1`，2026-12-29 构建、打 tag 并推送，与主线 `v1.6.0` 同步）：
+压缩机三件套、2026-11-27 平衡改动、压缩表纳入 `TableId`、瓷桶 / 坩埚 / 手动筛修复；
+jar 版本、大小与 sha 见 [release-1.6.0.md](release-1.6.0.md)。CurseForge / Modrinth 上传待所有者操作。
 
 **2026-12-20 第三轮技术债巡查（与主线同步确认）**：`compress` 表未进 `TableId`（本线 `processResources`
 镜像同样从 `TableId` 派生 → 专用服客户端 JEI 压缩分类读到空表；也不进 snapshot / dump / KJS / CT）；
@@ -467,6 +468,7 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 | 木/骨钩耐久（1.20.1） | ✅ | 服务端 FakePlayer + `gameMode.destroyBlock` 破坏橡树树叶：木钩、骨钩各 `damage=1`；修复前为 0 |
 | `./gradlew build` | ✅ | 2026-11-13：`BUILD SUCCESSFUL`（`--offline`，Java 17，1.5.0；jar 1007 KB / `50678cbc…`） |
 | 1.5.0 发布 | ✅ | `mod_version=1.5.0`；tag `v1.5.0-1.20.1` 与主线 `v1.5.0` 同步；jar 版本 / 大小 / sha 见 [release-1.5.0.md](release-1.5.0.md) |
+| 1.6.0 发布 | ✅ | `mod_version=1.6.0`；tag `v1.6.0-1.20.1` 与主线 `v1.6.0` 同步；jar 版本 / 大小 / sha 见 [release-1.6.0.md](release-1.6.0.md) |
 | `check-textures.py` | ✅ | 322 模型 / 119 blockstate / 220 纹理（2026-12-20 复跑）；七个子模型只引用 vanilla block 贴图 |
 | datagen 三批 | ✅ | `ModRecipes` 143 条；71 blockstate + 29 方块模型 + 157 物品模型；`written: 0` 幂等 |
 | 数据表加载 | ✅ | 全装 + ER + BambooMod：`[materials] 25`、`[sieve] 7 inputs / 173 drops`、`[hammer] 88`、`[barrel] 18`（缺 Thermal 16）、`[compost] 67`、`[crucible] 39/9` |
