@@ -73,15 +73,20 @@ public final class HammerRecipes {
 
     /** The rule for this block, or {@code null} when no hammer rule matches. */
     public static Rule ruleFor(final BlockState state) {
-        return recipes.get(state.getBlock());
+        return active().get(state.getBlock());
     }
 
     /** JEI view, sorted by block id for a stable page order. */
     public static List<Map.Entry<Block, Rule>> all() {
-        final Map<Block, Rule> source = recipes.isEmpty() ? clientRecipes : recipes;
+        final Map<Block, Rule> source = active();
         final List<Map.Entry<Block, Rule>> list = new ArrayList<>(source.entrySet());
         list.sort(Comparator.comparing(entry -> BuiltInRegistries.BLOCK.getKey(entry.getKey()).toString()));
         return list;
+    }
+
+    /** Server gameplay first; a dedicated client falls back to its built-in/synced copy. */
+    private static Map<Block, Rule> active() {
+        return recipes.isEmpty() ? clientRecipes : recipes;
     }
 
     public static void load(final ResourceManager manager) {

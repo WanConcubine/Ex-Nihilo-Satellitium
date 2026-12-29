@@ -20,6 +20,11 @@ worktree `../Ex-Nihilo-Satellitium-1.20.1`）；M1–M10、datagen、三路径 P
 末影蛋糕 / 手动筛修复；jar 版本、大小与 sha 见 [release-1.6.0.md](release-1.6.0.md)。
 CurseForge / Modrinth 上传待所有者操作。
 
+**2026-12-29 发布后修复（待 1.6.1，双线）**：`HammerRecipes.ruleFor` 改为服务端表为空时回退
+`clientRecipes`（与 `BarrelRecipes` 一致），修复专用服客户端上 `HarvestCheck` / `BreakSpeed`
+读不到锤表、所有锤子（含龙之进化 / 匠魂联动锤）敲石头等方块变慢或像挖不动的问题。
+两线 `build --offline` + core / data / branch-sync 守卫通过；尚未升版本与发布。
+
 **2026-12-29 玩家反馈修复（双线）**：坩埚补 `Capabilities.ItemHandler.BLOCK`（`CrucibleItemHandler`，
 槽 0 直接进入熔料队列，漏斗 / 管道任意面可投料；1.20.1 线同时补回此前缺失的
 `ForgeCapabilities.FLUID_HANDLER`）；瓷桶舀取改走 `BucketPickup.pickupBlock`，只认源流体并真正移除
