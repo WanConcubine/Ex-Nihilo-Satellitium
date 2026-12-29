@@ -15,8 +15,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -93,19 +95,26 @@ public class PorcelainBucketItem extends Item {
         if (!level.mayInteract(player, pos)) {
             return InteractionResultHolder.pass(stack);
         }
-        final FluidState state = level.getFluidState(pos);
-        if (state.isEmpty()) {
+        final BlockState blockState = level.getBlockState(pos);
+        final FluidState state = blockState.getFluidState();
+        if (state.isEmpty() || !state.isSource()) {
             return InteractionResultHolder.pass(stack);
         }
         final Fluid fluid = state.getType();
-        if (fluid == Fluids.EMPTY) {
+        if (fluid == Fluids.EMPTY || !(blockState.getBlock() instanceof BucketPickup pickup)) {
             return InteractionResultHolder.pass(stack);
         }
-        if (!level.isClientSide) {
-            setContents(stack, new FluidStack(fluid, CAPACITY));
-            level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
+        if (level.isClientSide) {
+            return InteractionResultHolder.success(stack);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        final ItemStack picked = pickup.pickupBlock(level, pos, blockState);
+        if (picked.isEmpty() && blockState.equals(level.getBlockState(pos))) {
+            return InteractionResultHolder.pass(stack);
+        }
+        setContents(stack, new FluidStack(fluid, CAPACITY));
+        level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
+        level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
+        return InteractionResultHolder.success(stack);
     }
 
     /**

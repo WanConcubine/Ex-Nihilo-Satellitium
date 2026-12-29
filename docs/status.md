@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-12-27 · 当前版本 **1.6.0**（已提交，未打 tag、未发布）
+> 最后更新：2026-12-29 · 当前版本 **1.6.0**（已提交，未打 tag、未发布）
 > 先看这 20 行；批次叙事在 [history.md](history.md)，设计与取舍在 [DESIGN.md](DESIGN.md)。
 
 ## 一句话
@@ -23,6 +23,11 @@
 `CustomizationOverlay.forTable` 补上主线的 `modLoaded` 过滤。验证：本线 `./gradlew build --offline`
 （含 `verifyTableMirror`，`assets/exnihilosatellitium/compress` 83 文件）+ 纹理 322/119/220 + core 1 known
 通过；**未开服实测**（配置 / dump / KJS / CT 入口与主线同一套源码）。
+
+**2026-12-29 玩家反馈修复（与主线同步）**：坩埚补 `ForgeCapabilities.ITEM_HANDLER` 单槽输入
+（`CrucibleItemHandler`，插入即进熔料队列），并在 `CrucibleBlockEntity#getCapability` 补回缺失的
+`FLUID_HANDLER`；瓷桶舀取改走 `BucketPickup.pickupBlock`，只认源流体并真正移除世界方块。
+本线 `./gradlew build --offline` + 纹理 322/119/220 + core 1 known 通过；**本线未开服实测**。
 
 **1.5.0 已发（1.20.1 线，与主线同步）**（tag `v1.5.0-1.20.1`，2026-11-13 构建、打 tag 并推送）。
 **当前版本（1.5.0，2026-11-13）：机器扩容升级**——电动筛/锤新增「扩容升级」插件，每个 +1 页
@@ -471,7 +476,7 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 | Tinkers 钴 / 种子 / 熔炼 | ✅ | 钴 → `tconstruct:cobalt_ingot`；两个黏液草种子条件注册；95 条匠魂熔炼 + 2 条铸造（共 97）加载无报错（含 ER yellorium 10 + 叶绿素 3） |
 | M10 机器 | ✅ | 电动/内能 × 筛/锤、插件、漏斗、自动输出 RCON 全过；JEI 箭头点击已修 |
 | 桶 / 堆肥 / 固化 | ✅ | RCON：堆肥成土、满桶固化、牛奶史莱姆、比较器/雨水 |
-| 坩埚 / 巫水 / 瓷桶 | ✅ | 39+9 表、篝火/熔炉速率、巫水发酵与转化、瓷桶 capability；2026-11-27 瓷桶满桶倒出 / 半桶不放已验 |
+| 坩埚 / 巫水 / 瓷桶 | ✅ / ⚠️ | 39+9 表、篝火/熔炉速率、巫水发酵与转化、瓷桶 capability；2026-11-27 瓷桶满桶倒出 / 半桶不放已验；2026-12-29 补坩埚物品能力（并补回流体能力）与瓷桶舀取移除源方块，本线仅构建通过、未开服实测；主线 RCON 已验漏斗侧向投料 |
 | 蚕 / 人偶 | ✅ | 侵染进度/扩散、8 种人偶（含热力 2 只、村民）生成与和平掉落 RCON 验过；2026-11-27：600 tick（30 秒）成熟、钩表蚕 0.05 |
 | 石头锤 / 孢子 / 机器掉落（2026-11-27） | ✅ / ⚠️ | 临时 FakePlayer：11 条石子规则 `x4-4`、自动锤石头出 4 圆石石子、圆石→砂砾 / 砂砾→沙子不变；草方块 / 泥土 → 菌丝、圆石 PASS；机器内容物：生存 / 创造都掉；创造模式锤子 / 钩子零掉落。**真实玩家右键与 JEI 未目视** |
 | 原生矿锤（2026-11-27） | ✅ / ⚠️ | RCON：Thermal / IE / Create / 匠魂 / TiT / ER 原生矿 → 4–6 破碎矿，本模组矿块规则不变；自动锤磷灰石矿 → 6；`[hammer] 144`（`-PtechMods`）；**手动左键与 JEI 未目视** |

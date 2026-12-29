@@ -884,3 +884,15 @@ JEI 工具页 / 左键手感未单独验。
 - **验证**（RCON）：`[compress] 47`（无模组）；内能 4 破碎 → 1 矿砾、1 煤 1 次 5 burn；
   电动 500→450 FE；光能露天工作；第 9 页输入；拆容量 411→219；自动输出进箱子。
   **GUI 与主线同版（228 高、5×5、中间箭头、10×44 gauge、输入下方控件、虚影）；本线未逐项目视；JEI/Jade 已接。**
+
+## 玩家反馈修复：坩埚自动化与瓷桶舀取（2026-12-29，与主线同步）
+
+- **坩埚**：`CrucibleBlockEntity` 加 `canInsertMeltable` / `insertMeltable`，右键 `use` 与自动化共用；
+  `platform/crucible/CrucibleItemHandler` 暴露单槽输入（插入即进熔料队列、不可抽取）。
+  `getCapability` 补上 `ForgeCapabilities.ITEM_HANDLER`，并补回此前本线缺失的
+  `ForgeCapabilities.FLUID_HANDLER`（管线可向坩埚注液）。
+- **瓷桶**：舀取只接受 `state.isSource()` 且方块实现 `BucketPickup`，调用
+  `pickupBlock(level, pos, blockState)` 真正移除源方块（兼容水logged 与模组液体），再写入桶内容并
+  触发 `GameEvent.FLUID_PICKUP`；流动液体不会被当成满桶舀起。
+- **验证**：本线 `./gradlew build --offline`、纹理 322/119/220、core 1 known 通过；
+  **本线未开服实测，瓷桶舀取未进游戏目视。**

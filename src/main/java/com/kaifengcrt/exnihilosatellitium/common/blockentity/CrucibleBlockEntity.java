@@ -5,7 +5,9 @@ import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleHeat;
 import com.kaifengcrt.exnihilosatellitium.common.crucible.CrucibleRecipes;
 import com.kaifengcrt.exnihilosatellitium.common.tag.ModTags;
 import com.kaifengcrt.exnihilosatellitium.registry.ModBlockEntities;
+import com.kaifengcrt.exnihilosatellitium.platform.crucible.CrucibleItemHandler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -20,6 +22,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
@@ -81,6 +86,8 @@ public class CrucibleBlockEntity extends BlockEntity {
     private ItemStack pendingStack = ItemStack.EMPTY;
     private int syncCooldown;
     private boolean dirty;
+    /** Pipe/hopper view: slot 0 accepts meltable blocks into the melt queue. */
+    private final CrucibleItemHandler itemHandler = new CrucibleItemHandler(this);
 
     public CrucibleBlockEntity(final BlockPos pos, final BlockState state) {
         super(ModBlockEntities.CRUCIBLE.get(), pos, state);
@@ -88,6 +95,17 @@ public class CrucibleBlockEntity extends BlockEntity {
 
     public FluidTank getTank() {
         return this.tank;
+    }
+
+    @Override
+    public <T> LazyOptional<T> getCapability(final Capability<T> capability, @Nullable final Direction side) {
+        if (capability == ForgeCapabilities.ITEM_HANDLER) {
+            return LazyOptional.of(() -> this.itemHandler).cast();
+        }
+        if (capability == ForgeCapabilities.FLUID_HANDLER) {
+            return LazyOptional.of(() -> this.tank).cast();
+        }
+        return super.getCapability(capability, side);
     }
 
     /** Solid mB still waiting to melt (rounded up for display). */
@@ -148,26 +166,58 @@ public class CrucibleBlockEntity extends BlockEntity {
         return this.tank.getFluidAmount() + this.fluidTotal + melt.amount() <= this.tank.getCapacity();
     }
 
+    /** True when the stack is a meltable block this crucible can currently take. */
+    public boolean canInsertMeltable(final ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        final CrucibleRecipes.Melt melt = CrucibleRecipes.meltFor(Block.byItem(stack.getItem()));
+        return melt != null && this.canAccept(melt);
+    }
+
+    /**
+     * Pipe/hopper insertion: queues up to {@code maxCount} meltable blocks.
+     * Returns how many items were accepted; the caller shrinks its own stack.
+     */
+    public int insertMeltable(final ItemStack stack, final int maxCount, final boolean simulate) {
+        if (maxCount <= 0 || stack.isEmpty()) {
+            return 0;
+        }
+        final CrucibleRecipes.Melt melt = CrucibleRecipes.meltFor(Block.byItem(stack.getItem()));
+        if (melt == null || !this.canAccept(melt)) {
+            return 0;
+        }
+        final int solidRoom = (int) Math.floor(
+                (ExConfig.crucibleMeltCapacity() - this.solidVolume + 1.0E-6D) / melt.solidAmount());
+        final int fluidRoom = (this.tank.getCapacity() - this.tank.getFluidAmount() - this.fluidTotal)
+                / melt.amount();
+        final int accepted = Math.min(maxCount, Math.min(solidRoom, fluidRoom));
+        if (accepted <= 0) {
+            return 0;
+        }
+        if (!simulate) {
+            final int addedSolid = accepted * melt.solidAmount();
+            this.solidVolume += addedSolid;
+            this.solidTotal += addedSolid;
+            this.fluidTotal += accepted * melt.amount();
+            this.meltFluid = melt.fluid();
+            if (this.pendingStack.isEmpty() || this.pendingStack.getItem() != stack.getItem()) {
+                this.pendingStack = stack.copyWithCount(1);
+            }
+            this.setChanged();
+            this.sync();
+        }
+        return accepted;
+    }
+
     /** Right-click: insert a meltable block, otherwise try the held fluid container. */
     public InteractionResult use(final Player player, final InteractionHand hand) {
         final ItemStack stack = player.getItemInHand(hand);
-        if (!stack.isEmpty()) {
-            final CrucibleRecipes.Melt melt = CrucibleRecipes.meltFor(Block.byItem(stack.getItem()));
-            if (melt != null && this.canAccept(melt)) {
-                if (!player.isCreative()) {
-                    stack.shrink(1);
-                }
-                this.solidVolume += melt.solidAmount();
-                this.solidTotal += melt.solidAmount();
-                this.fluidTotal += melt.amount();
-                this.meltFluid = melt.fluid();
-                if (this.pendingStack.isEmpty() || this.pendingStack.getItem() != stack.getItem()) {
-                    this.pendingStack = stack.copyWithCount(1);
-                }
-                this.setChanged();
-                this.sync();
-                return InteractionResult.SUCCESS;
+        if (!stack.isEmpty() && this.insertMeltable(stack, 1, false) > 0) {
+            if (!player.isCreative()) {
+                stack.shrink(1);
             }
+            return InteractionResult.SUCCESS;
         }
         if (this.isWooden()) {
             final FluidStack contained = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);

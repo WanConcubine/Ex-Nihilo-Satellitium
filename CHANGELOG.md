@@ -16,6 +16,9 @@
 - **验证**：`build` + 纹理守卫；RCON 实测内能 4 破碎 → 1 矿砾（1 煤 1 次 5 burn）、
   电动 500→450 FE、光能露天工作、第 9 页输入、拆容量 411→219、自动输出进箱子。
   **GUI / JEI / 真实右键未目视。**
+- **修复（2026-12-29）**：坩埚补 `ITEM_HANDLER`（单槽插入即进熔料队列，漏斗 / 管道任意面可投料），
+  并补回本线缺失的 `FLUID_HANDLER`；瓷桶舀取改为只认源流体并真正移除世界方块，修复水舀不掉、
+  熔岩可无限复制。本线 `build --offline` + 纹理 / core 守卫通过，未开服实测。
 
 ### English
 
@@ -28,6 +31,10 @@
 - **Verified** with RCON: fuel 4 broken -> 1 gravel (5 burn per operation), electric 500 -> 450 FE,
   solar in daylight, page-9 input, capacity removal merging 411 -> 219, auto output into a chest.
   **GUI / JEI / real right-click not inspected.**
+- **Fixes (2026-12-29)**: crucible gains `ITEM_HANDLER` (single input slot feeding the melt queue, so
+  hoppers / pipes can insert from any side) and regains the missing `FLUID_HANDLER`; porcelain bucket
+  pickup only accepts source fluids and actually removes the world block, fixing water that could not be
+  removed and infinite lava. This line passes `build --offline` and texture / core guards; not run on a server.
 
 ## 1.5.2 — 2026-11-26（燃料容器 / 液体燃料 / 自动输出配置）
 
