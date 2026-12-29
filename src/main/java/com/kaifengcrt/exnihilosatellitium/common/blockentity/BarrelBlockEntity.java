@@ -281,6 +281,9 @@ public class BarrelBlockEntity extends BlockEntity {
         if (this.itemMixRule(stack) != null) {
             return true;
         }
+        if (stack.is(Items.MUSHROOM_STEW) && this.isFullWater()) {
+            return true;
+        }
         // A compostable item is always "handled": when the barrel is full the
         // use() path returns CONSUME, which must block the block placement that
         // would otherwise put the leaf on top of the barrel.

@@ -69,14 +69,21 @@ public class SieveBlockEntity extends BlockEntity {
         return Math.min(1.0F, this.work / (float) WORK_MAX);
     }
 
+    /** True when the sieve has room and the stack has a sift table entry. */
+    public boolean canInsert(final ItemStack stack, final boolean clientView) {
+        return this.contents.isEmpty() && SieveRegistry.hasDrops(stack, clientView);
+    }
+
     /** Puts exactly one siftable item in; returns false when it does not fit. */
-    public boolean insert(final ItemStack stack) {
-        if (!this.contents.isEmpty() || SieveRegistry.dropsFor(stack).isEmpty()) {
+    public boolean insert(final ItemStack stack, final boolean consume) {
+        if (!this.canInsert(stack, false)) {
             return false;
         }
         this.contents = stack.copyWithCount(1);
         this.work = 0;
-        stack.shrink(1);
+        if (consume) {
+            stack.shrink(1);
+        }
         this.setChanged();
         this.sync();
         return true;

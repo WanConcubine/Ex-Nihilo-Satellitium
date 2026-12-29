@@ -896,3 +896,11 @@ JEI 工具页 / 左键手感未单独验。
   触发 `GameEvent.FLUID_PICKUP`；流动液体不会被当成满桶舀起。
 - **验证**：本线 `./gradlew build --offline`、纹理 322/119/220、core 1 known 通过；
   **本线未开服实测，瓷桶舀取未进游戏目视。**
+
+### 同轮同类排查（2026-12-29）
+
+- **手动筛**：`SieveBlockEntity.insert(stack, consume)` 由调用方传入 `!player.isCreative()`，
+  创造投料不再吞物品。
+- **客户端预测**：`CrucibleBlock` / `SieveBlock` 客户端分支按真实可处理条件判断；`CrucibleRecipes.hasMelt`
+  与 `SieveRegistry.hasDrops` 增加 `clientView` 读客户端表；`BarrelBlockEntity.canUse` 补蘑菇煲分支。
+  避免专用服客户端预判不到可熔 / 可筛物品而在服务端落成方块。

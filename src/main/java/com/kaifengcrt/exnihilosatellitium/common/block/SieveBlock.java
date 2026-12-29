@@ -101,7 +101,9 @@ public class SieveBlock extends BaseEntityBlock {
         final ItemStack stack = player.getItemInHand(hand);
 
         if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
+            return this.wouldHandle(sieve, stack, player)
+                    ? InteractionResult.SUCCESS
+                    : InteractionResult.PASS;
         }
 
         // Install a mesh.
@@ -129,12 +131,30 @@ public class SieveBlock extends BaseEntityBlock {
         }
 
         // Load one item, or add a click of work to the item already in the sieve.
-        if (sieve.insert(stack)) {
+        if (sieve.insert(stack, !player.isCreative())) {
             return InteractionResult.SUCCESS;
         }
         if (sieve.keepUsing()) {
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    /** Client-side mirror of the server branches above. */
+    private static boolean wouldHandle(final SieveBlockEntity sieve, final ItemStack stack,
+                                      final Player player) {
+        if (stack.getItem() instanceof MeshItem && !sieve.hasMesh()) {
+            return true;
+        }
+        if (!sieve.hasMesh()) {
+            return true;
+        }
+        if (stack.isEmpty() && player.isShiftKeyDown()) {
+            return true;
+        }
+        if (sieve.canInsert(stack, true)) {
+            return true;
+        }
+        return !sieve.getContents().isEmpty();
     }
 }

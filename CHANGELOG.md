@@ -18,7 +18,9 @@
   **GUI / JEI / 真实右键未目视。**
 - **修复（2026-12-29）**：坩埚补 `ITEM_HANDLER`（单槽插入即进熔料队列，漏斗 / 管道任意面可投料），
   并补回本线缺失的 `FLUID_HANDLER`；瓷桶舀取改为只认源流体并真正移除世界方块，修复水舀不掉、
-  熔岩可无限复制。本线 `build --offline` + 纹理 / core 守卫通过，未开服实测。
+  熔岩可无限复制。手动筛创造投料不再消耗；坩埚 / 手动筛客户端预测改读客户端表（`hasMelt` /
+  `hasDrops`），避免幽灵放置；木桶 `canUse` 补蘑菇煲。本线 `build --offline` + 纹理 / core 守卫通过，
+  未开服实测。
 
 ### English
 
@@ -34,7 +36,9 @@
 - **Fixes (2026-12-29)**: crucible gains `ITEM_HANDLER` (single input slot feeding the melt queue, so
   hoppers / pipes can insert from any side) and regains the missing `FLUID_HANDLER`; porcelain bucket
   pickup only accepts source fluids and actually removes the world block, fixing water that could not be
-  removed and infinite lava. This line passes `build --offline` and texture / core guards; not run on a server.
+  removed and infinite lava. Manual sieve loading in creative no longer consumes items; crucible / sieve
+  client prediction reads the client-side table (`hasMelt` / `hasDrops`) to avoid ghost placements; barrel
+  `canUse` now includes mushroom stew. This line passes `build --offline` and texture / core guards; not run on a server.
 
 ## 1.5.2 — 2026-11-26（燃料容器 / 液体燃料 / 自动输出配置）
 

@@ -83,9 +83,10 @@ public class CrucibleBlock extends BaseEntityBlock {
         // a full crucible simply swallows the right-click (classic Ex Nihilo behaviour).
         // Sneak-placing still works, because sneaking skips use() entirely.
         final boolean meltable = !stack.isEmpty()
-                && CrucibleRecipes.meltFor(Block.byItem(stack.getItem())) != null;
+                && CrucibleRecipes.hasMelt(Block.byItem(stack.getItem()), level.isClientSide);
+        final boolean container = !stack.isEmpty() && FluidUtil.getFluidHandler(stack).isPresent();
         if (level.isClientSide) {
-            return stack.isEmpty() ? InteractionResult.PASS : InteractionResult.SUCCESS;
+            return meltable || container ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         final InteractionResult result = crucible.use(player, hand);
         if (result.consumesAction()) {
@@ -94,7 +95,6 @@ public class CrucibleBlock extends BaseEntityBlock {
         // Rejected. FAIL would NOT stop vanilla: FAIL is not "consuming", so
         // ServerPlayerGameMode#useItemOn falls through to ItemStack#useOn and places the
         // block (or spills the bucket). CONSUME stops the chain without any visible effect.
-        final boolean container = !stack.isEmpty() && FluidUtil.getFluidHandler(stack).isPresent();
         return meltable || container ? InteractionResult.CONSUME : InteractionResult.PASS;
     }
 
