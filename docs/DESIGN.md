@@ -2293,3 +2293,23 @@ compress replace/add/remove` 生效、`clear command` 复原；`dump all` 含 `#
 `/reload` 后 `add ignored` 冲突日志可见；停服清空 4 条 overlay。两线 `build --offline` +
 `verifyTableMirror` + 纹理 / core / data / branch-sync / wiki 守卫全过。**未验**：专用服客户端
 JEI 目视、1.20.1 开服实测。
+
+## 65. 玩家反馈修复：坩埚自动化与瓷桶舀取（2026-12-29，双线）
+
+**为什么**：玩家在仓库版发现两处问题：① 漏斗 / 管道等自动化无法向坩埚插入物品，只有玩家右键能用；
+② 瓷桶舀取世界流体时只写入桶内容、没有移除世界里的源方块（水舀不掉，熔岩可反复舀取复制）。
+
+**做法**：
+
+- **坩埚物品能力**：`CrucibleBlockEntity` 新增 `canInsertMeltable` / `insertMeltable`（按熔料上限与
+  储罐余量计算可接收数量，右键 `use` 也复用同一入口）；`platform/crucible/CrucibleItemHandler`
+  暴露单槽 `INPUT`，插入即进熔料队列、不可抽取。主线在 `CapabilityEvents` 注册
+  `Capabilities.ItemHandler.BLOCK`；1.20.1 线在 `CrucibleBlockEntity#getCapability` 同时补上
+  `ITEM_HANDLER` 与之前缺失的 `FLUID_HANDLER`。
+- **瓷桶舀取**：只接受 `state.isSource()` 的流体，并要求方块实现 `BucketPickup`；调用
+  `pickupBlock` 真正移除源方块（兼容水logged 方块与模组液体），成功后才写入桶内容并触发
+  `GameEvent.FLUID_PICKUP`；流动液体不再被当成满桶舀起。满桶倒出仍走 `FluidUtil.tryPlaceFluid`。
+
+**验证**：主线 dev 服 RCON 侧向漏斗投圆石 → 坩埚 `SolidVolume=229.5` / `FluidTotal=250` /
+`MeltFluid=minecraft:lava` / `PendingStack=minecraft:cobblestone`，漏斗清空；两线 `build --offline`
+与守卫通过。**瓷桶舀水 / 熔岩未进游戏目视，1.20.1 未开服实测。**

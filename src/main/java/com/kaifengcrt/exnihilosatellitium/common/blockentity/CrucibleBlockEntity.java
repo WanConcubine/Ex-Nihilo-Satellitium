@@ -146,26 +146,58 @@ public class CrucibleBlockEntity extends BlockEntity {
         return this.tank.getFluidAmount() + this.fluidTotal + melt.amount() <= this.tank.getCapacity();
     }
 
+    /** True when the stack is a meltable block this crucible can currently take. */
+    public boolean canInsertMeltable(final ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        final CrucibleRecipes.Melt melt = CrucibleRecipes.meltFor(Block.byItem(stack.getItem()));
+        return melt != null && this.canAccept(melt);
+    }
+
+    /**
+     * Pipe/hopper insertion: queues up to {@code maxCount} meltable blocks.
+     * Returns how many items were accepted; the caller shrinks its own stack.
+     */
+    public int insertMeltable(final ItemStack stack, final int maxCount, final boolean simulate) {
+        if (maxCount <= 0 || stack.isEmpty()) {
+            return 0;
+        }
+        final CrucibleRecipes.Melt melt = CrucibleRecipes.meltFor(Block.byItem(stack.getItem()));
+        if (melt == null || !this.canAccept(melt)) {
+            return 0;
+        }
+        final int solidRoom = (int) Math.floor(
+                (ConfigValues.crucibleMeltCapacity() - this.solidVolume + 1.0E-6D) / melt.solidAmount());
+        final int fluidRoom = (this.tank.getCapacity() - this.tank.getFluidAmount() - this.fluidTotal)
+                / melt.amount();
+        final int accepted = Math.min(maxCount, Math.min(solidRoom, fluidRoom));
+        if (accepted <= 0) {
+            return 0;
+        }
+        if (!simulate) {
+            final int addedSolid = accepted * melt.solidAmount();
+            this.solidVolume += addedSolid;
+            this.solidTotal += addedSolid;
+            this.fluidTotal += accepted * melt.amount();
+            this.meltFluid = melt.fluid();
+            if (this.pendingStack.isEmpty() || this.pendingStack.getItem() != stack.getItem()) {
+                this.pendingStack = stack.copyWithCount(1);
+            }
+            this.setChanged();
+            this.sync();
+        }
+        return accepted;
+    }
+
     /** Right-click: insert a meltable block, otherwise try the held fluid container. */
     public InteractionResult use(final Player player, final InteractionHand hand) {
         final ItemStack stack = player.getItemInHand(hand);
-        if (!stack.isEmpty()) {
-            final CrucibleRecipes.Melt melt = CrucibleRecipes.meltFor(Block.byItem(stack.getItem()));
-            if (melt != null && this.canAccept(melt)) {
-                if (!player.isCreative()) {
-                    stack.shrink(1);
-                }
-                this.solidVolume += melt.solidAmount();
-                this.solidTotal += melt.solidAmount();
-                this.fluidTotal += melt.amount();
-                this.meltFluid = melt.fluid();
-                if (this.pendingStack.isEmpty() || this.pendingStack.getItem() != stack.getItem()) {
-                    this.pendingStack = stack.copyWithCount(1);
-                }
-                this.setChanged();
-                this.sync();
-                return InteractionResult.SUCCESS;
+        if (!stack.isEmpty() && this.insertMeltable(stack, 1, false) > 0) {
+            if (!player.isCreative()) {
+                stack.shrink(1);
             }
+            return InteractionResult.SUCCESS;
         }
         if (this.isWooden()) {
             final FluidStack contained = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);

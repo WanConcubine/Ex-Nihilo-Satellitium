@@ -35,6 +35,13 @@
   草方块与泥土都变菌丝、11 条石子规则 + 自动锤、机器内容物（生存 / 创造都掉）、
   创造模式锤子敲方块零掉落。
 
+**修复（2026-12-29，两线）**
+
+- **坩埚可以自动化投料了**：补上物品能力（单槽输入，插入物品直接进入熔料队列），漏斗 / 管道等
+  可从任意面把可熔方块送进坩埚；1.20.1 线同时补回之前缺失的流体能力（管道可向坩埚注液）。
+- **瓷桶舀取不再复制流体**：只有源流体能被舀起，且舀取会真正移除世界里的源方块（兼容含水方块
+  与模组液体）。此前只改桶内容不移除方块，导致水舀不掉、熔岩可无限复制。
+
 **压缩机三件套（同日，两线）**
 
 - **新增三台机器**：`fuel_compressor` / `electric_compressor` / `solar_compressor`。
@@ -90,6 +97,15 @@
 - **Verified**: `build` plus the guards on both lines; temporary FakePlayer probes for bucket
   pour-out / partial / container refusal, grass and dirt spores, the 11 pebble rules plus the auto
   hammer, machine contents (dropping in both modes), and a creative hammer break dropping nothing.
+
+**Fixes (2026-12-29, both lines)**
+
+- **Crucibles accept automation input now**: added the item capability (a single input slot that feeds the
+  melt queue), so hoppers / pipes can insert meltable blocks from any side; the 1.20.1 line also regains
+  its missing fluid capability (pipes can fill the tank again).
+- **Porcelain bucket pickup no longer duplicates fluids**: only source fluids can be scooped, and scooping
+  really removes the source block from the world (waterlogged blocks and modded fluids included).
+  Previously the bucket only changed its own contents, so water could not be removed and lava was infinite.
 
 **Compressor trio (same day)**
 
