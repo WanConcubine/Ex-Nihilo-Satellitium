@@ -904,3 +904,5 @@ JEI 工具页 / 左键手感未单独验。
 - **客户端预测**：`CrucibleBlock` / `SieveBlock` 客户端分支按真实可处理条件判断；`CrucibleRecipes.hasMelt`
   与 `SieveRegistry.hasDrops` 增加 `clientView` 读客户端表；`BarrelBlockEntity.canUse` 补蘑菇煲分支。
   避免专用服客户端预判不到可熔 / 可筛物品而在服务端落成方块。
+- **瓷桶倒出（2026-12-29 补充）**：对齐原版 `BucketItem` 目标选择：`canPlaceLiquid(当前流体)` 为真
+  才选点击格，否则选相邻格；目标失败回退相邻格；补 `mayUseItemAt`、失败返回 `fail`、创造保留满桶。

@@ -2,6 +2,7 @@ package com.kaifengcrt.exnihilosatellitium.common.item;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -92,24 +93,26 @@ public class PorcelainBucketItem extends Item {
             return InteractionResultHolder.pass(stack);
         }
         final BlockPos pos = hit.getBlockPos();
-        if (!level.mayInteract(player, pos)) {
-            return InteractionResultHolder.pass(stack);
+        final Direction direction = hit.getDirection();
+        final BlockPos adjacent = pos.relative(direction);
+        if (!level.mayInteract(player, pos) || !player.mayUseItemAt(adjacent, direction, stack)) {
+            return InteractionResultHolder.fail(stack);
         }
         final BlockState blockState = level.getBlockState(pos);
         final FluidState state = blockState.getFluidState();
         if (state.isEmpty() || !state.isSource()) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResultHolder.fail(stack);
         }
         final Fluid fluid = state.getType();
         if (fluid == Fluids.EMPTY || !(blockState.getBlock() instanceof BucketPickup pickup)) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResultHolder.fail(stack);
         }
         if (level.isClientSide) {
             return InteractionResultHolder.success(stack);
         }
         final ItemStack picked = pickup.pickupBlock(level, pos, blockState);
         if (picked.isEmpty() && blockState.equals(level.getBlockState(pos))) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResultHolder.fail(stack);
         }
         setContents(stack, new FluidStack(fluid, CAPACITY));
         level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -121,6 +124,9 @@ public class PorcelainBucketItem extends Item {
      * Pours the bucket out. A source block needs a whole bucket, so only a full
      * 1000 mB can be placed; a partial bucket is left alone for the targeted
      * block's own fluid handler (our barrels / crucibles, other mods' tanks).
+     * Placement mirrors vanilla BucketItem: a block that can take this fluid
+     * (cauldron, waterlogged block) is the target, otherwise the adjacent block;
+     * if the first target refuses it, the adjacent block is tried once more.
      */
     private static InteractionResultHolder<ItemStack> emptyIntoWorld(final Level level, final Player player,
                                                                      final InteractionHand hand, final ItemStack stack,
@@ -133,29 +139,33 @@ public class PorcelainBucketItem extends Item {
             return InteractionResultHolder.pass(stack);
         }
         final BlockPos pos = hit.getBlockPos();
-        if (!level.mayInteract(player, pos)) {
-            return InteractionResultHolder.pass(stack);
+        final Direction direction = hit.getDirection();
+        final BlockPos adjacent = pos.relative(direction);
+        if (!level.mayInteract(player, pos) || !player.mayUseItemAt(adjacent, direction, stack)) {
+            return InteractionResultHolder.fail(stack);
         }
         final BlockState state = level.getBlockState(pos);
-        // Liquid containers (cauldrons) are filled at the clicked position; any
-        // other block with a fluid handler has already had its chance to take the
-        // fluid, so do not dump it next to the block when that handler refused it.
-        final boolean liquidContainer = state.getBlock() instanceof LiquidBlockContainer;
-        if (!liquidContainer && FluidUtil.getFluidHandler(level, pos, hit.getDirection()).isPresent()) {
-            return InteractionResultHolder.pass(stack);
-        }
-        final BlockPos target = state.canBeReplaced() || liquidContainer
-                ? pos
-                : pos.relative(hit.getDirection());
+        final BlockPos target = canBlockContainFluid(level, pos, state, contents) ? pos : adjacent;
         if (level.isClientSide) {
             return InteractionResultHolder.success(stack);
         }
-        final FluidActionResult result = FluidUtil.tryPlaceFluid(player, level, hand, target, stack, contents);
-        if (!result.isSuccess()) {
-            return InteractionResultHolder.pass(stack);
+        boolean placed = FluidUtil.tryPlaceFluid(player, level, hand, target, stack, contents).isSuccess();
+        if (!placed && !target.equals(adjacent)) {
+            placed = FluidUtil.tryPlaceFluid(player, level, hand, adjacent, stack, contents).isSuccess();
         }
-        player.setItemInHand(hand, result.getResult());
+        if (!placed) {
+            return InteractionResultHolder.fail(stack);
+        }
+        if (!player.isCreative()) {
+            setContents(stack, FluidStack.EMPTY);
+        }
         return InteractionResultHolder.success(player.getItemInHand(hand));
+    }
+
+    private static boolean canBlockContainFluid(final Level level, final BlockPos pos,
+                                                final BlockState state, final FluidStack contents) {
+        return state.getBlock() instanceof LiquidBlockContainer container
+                && container.canPlaceLiquid(level, pos, state, contents.getFluid());
     }
 
     @Override

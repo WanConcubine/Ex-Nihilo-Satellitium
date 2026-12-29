@@ -26,7 +26,8 @@
 
 **2026-12-29 玩家反馈修复（与主线同步）**：坩埚补 `ForgeCapabilities.ITEM_HANDLER` 单槽输入
 （`CrucibleItemHandler`，插入即进熔料队列），并在 `CrucibleBlockEntity#getCapability` 补回缺失的
-`FLUID_HANDLER`；瓷桶舀取改走 `BucketPickup.pickupBlock`，只认源流体并真正移除世界方块。
+`FLUID_HANDLER`；瓷桶舀取改走 `BucketPickup.pickupBlock`，只认源流体并真正移除世界方块；倒出按
+原版铁桶 `canPlaceLiquid` + 相邻格回退，修复树叶等目标倒不出其他流体。
 本线 `./gradlew build --offline` + 纹理 322/119/220 + core 1 known 通过；**本线未开服实测**。
 
 同轮同类排查：手动筛投料在创造模式不再消耗物品；坩埚 / 手动筛客户端预测按客户端侧表判断
