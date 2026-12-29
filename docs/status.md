@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-12-29 · 当前版本 **1.6.0**（双线；已提交，未打 tag、未发布）
+> 最后更新：2026-12-29 · 当前版本 **1.6.0**（双线；已发布，tag `v1.6.0` / `v1.6.0-1.20.1`）
 > 本文件只写「现在停在哪 / 怎么验的 / 下一步」。1.5.0 之前的批次叙事在 [history.md](history.md)，
 > 架构与取舍在 [DESIGN.md](DESIGN.md)。表尺用 `python3 scripts/table-sizes.py` 生成，不要手抄。
 
@@ -14,9 +14,11 @@ worktree `../Ex-Nihilo-Satellitium-1.20.1`）；M1–M10、datagen、三路径 P
 燃料」的液体容器（Mek 储罐装熔岩实测可烧），自动输出配置界面文字改纯白 + 绿色描边。剩下的是商店上传
 （所有者）、画面 / 手感验收、CI 旧 `ci-logs` 分支清理、P4 JEI 同步。
 
-**1.6.0 未发布**（2026-11-29）：压缩机三件套（5×5、箭头/gauge、虚影、JEI、Jade）+ 2026-11-27 的
-平衡改动（蚕 5%、侵染 30 秒、原生矿锤、瓷桶倒出、石头锤、机器掉落）已提交。版本号已改为 **1.6.0**，
-**未打 tag、未发布**；所有者还要小修小补。
+**1.6.0 已发布**（tag `v1.6.0` / `v1.6.0-1.20.1`，2026-12-29 构建、打 tag 并推送）：
+压缩机三件套（5×5、箭头/gauge、虚影、JEI、Jade；压缩表纳入 `TableId` 全套）+ 2026-11-27 的
+平衡改动（蚕 5%、侵染 30 秒、原生矿锤、石头锤、机器掉落、古代孢子）+ 2026-12-29 的瓷桶 / 坩埚 /
+末影蛋糕 / 手动筛修复；jar 版本、大小与 sha 见 [release-1.6.0.md](release-1.6.0.md)。
+CurseForge / Modrinth 上传待所有者操作。
 
 **2026-12-29 玩家反馈修复（双线）**：坩埚补 `Capabilities.ItemHandler.BLOCK`（`CrucibleItemHandler`，
 槽 0 直接进入熔料队列，漏斗 / 管道任意面可投料；1.20.1 线同时补回此前缺失的
@@ -409,6 +411,7 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 | 1.5.0 发布 | ✅ | 两条线 `mod_version=1.5.0`；tag `v1.5.0` / `v1.5.0-1.20.1`；jar 版本 / 大小 / sha 见 [release-1.5.0.md](release-1.5.0.md) |
 | 1.5.1 发布 | ✅ | 两条线 `mod_version=1.5.1`；tag `v1.5.1` / `v1.5.1-1.20.1`；jar 版本 / 大小 / sha 见 [release-1.5.1.md](release-1.5.1.md) |
 | 1.5.2 发布 | ✅ | 两条线 `mod_version=1.5.2`；tag `v1.5.2` / `v1.5.2-1.20.1`；jar 版本 / 大小 / sha 见 [release-1.5.2.md](release-1.5.2.md) |
+| 1.6.0 发布 | ✅ | 两条线 `mod_version=1.6.0`；tag `v1.6.0` / `v1.6.0-1.20.1`；jar 版本 / 大小 / sha 见 [release-1.6.0.md](release-1.6.0.md) |
 | 木/骨钩耐久（1.20.1） | ✅ | 服务端 FakePlayer + `gameMode.destroyBlock` 破坏橡树树叶：木钩、骨钩各 `damage=1`；修复前为 0 |
 | 木/骨钩耐久（1.21.1） | ✅ | 2026-11-09 修复后服务端实测：`FakePlayer` + `ServerPlayerGameMode#destroyBlock` 破坏橡树树叶，木钩 / 骨钩各 `damage=1`，木锤 `damage=1`，创造模式钩 `damage=0`（临时探针命令，已删除）；修复前该路径因 `wearMainHand` 只认 `HammerItem` 不会扣耐久 |
 | 1.1.1 画面（堆肥混色 / 坩埚树叶） | ✅ | 两版 dev client 临时截图（脚本已删）：腐肉=红褐、树叶=绿、50/50=黄褐、`DirtReady`=原版泥土色；木坩埚 solid 60 / water 50 时显示树叶方块。截图 [images/1.1.1-compost-crucible.png](images/1.1.1-compost-crucible.png) |
