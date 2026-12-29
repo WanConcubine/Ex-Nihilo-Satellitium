@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-12-29 · 当前版本 **1.6.0**（已发布，tag `v1.6.0-1.20.1`）
+> 最后更新：2026-12-29 · 当前版本 **1.6.1**（已发布，tag `v1.6.1-1.20.1`）
 > 先看这 20 行；批次叙事在 [history.md](history.md)，设计与取舍在 [DESIGN.md](DESIGN.md)。
 
 ## 一句话
@@ -25,10 +25,11 @@ jar 版本、大小与 sha 见 [release-1.6.0.md](release-1.6.0.md)。CurseForge
 （含 `verifyTableMirror`，`assets/exnihilosatellitium/compress` 83 文件）+ 纹理 322/119/220 + core 1 known
 通过；**未开服实测**（配置 / dump / KJS / CT 入口与主线同一套源码）。
 
-**2026-12-29 发布后修复（待 1.6.1，与主线同步）**：`HammerRecipes.ruleFor` 改为服务端表为空时
+**1.6.1 已发布（热修，2026-12-29）**：`HammerRecipes.ruleFor` 改为服务端表为空时
 回退 `clientRecipes`（与 `BarrelRecipes` 一致），修复专用服客户端上 `HarvestCheck` / `BreakSpeed`
 读不到锤表、所有锤子（含龙之进化 / 匠魂联动锤）敲石头等方块变慢或像挖不动的问题。
-本线 `build --offline` + core 守卫通过；尚未升版本与发布。
+tag `v1.6.1-1.20.1` 与主线 `v1.6.1` 同步；jar 版本、大小与 sha 见 [release-1.6.1.md](release-1.6.1.md)。
+本线 `build --offline` + core 守卫通过。
 
 **2026-12-29 玩家反馈修复（与主线同步）**：坩埚补 `ForgeCapabilities.ITEM_HANDLER` 单槽输入
 （`CrucibleItemHandler`，插入即进熔料队列），并在 `CrucibleBlockEntity#getCapability` 补回缺失的
@@ -474,6 +475,7 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 | `./gradlew build` | ✅ | 2026-11-13：`BUILD SUCCESSFUL`（`--offline`，Java 17，1.5.0；jar 1007 KB / `50678cbc…`） |
 | 1.5.0 发布 | ✅ | `mod_version=1.5.0`；tag `v1.5.0-1.20.1` 与主线 `v1.5.0` 同步；jar 版本 / 大小 / sha 见 [release-1.5.0.md](release-1.5.0.md) |
 | 1.6.0 发布 | ✅ | `mod_version=1.6.0`；tag `v1.6.0-1.20.1` 与主线 `v1.6.0` 同步；jar 版本 / 大小 / sha 见 [release-1.6.0.md](release-1.6.0.md) |
+| 1.6.1 发布 | ✅ | `mod_version=1.6.1`；tag `v1.6.1-1.20.1` 与主线 `v1.6.1` 同步；jar 版本 / 大小 / sha 见 [release-1.6.1.md](release-1.6.1.md) |
 | `check-textures.py` | ✅ | 322 模型 / 119 blockstate / 220 纹理（2026-12-20 复跑）；七个子模型只引用 vanilla block 贴图 |
 | datagen 三批 | ✅ | `ModRecipes` 143 条；71 blockstate + 29 方块模型 + 157 物品模型；`written: 0` 幂等 |
 | 数据表加载 | ✅ | 全装 + ER + BambooMod：`[materials] 25`、`[sieve] 7 inputs / 173 drops`、`[hammer] 88`、`[barrel] 18`（缺 Thermal 16）、`[compost] 67`、`[crucible] 39/9` |
