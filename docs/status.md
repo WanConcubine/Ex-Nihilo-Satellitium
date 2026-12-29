@@ -1,6 +1,6 @@
 # 当前状态（交接卡）
 
-> 最后更新：2026-12-29 · 当前版本 **1.6.1**（已发布，tag `v1.6.1-1.20.1`）
+> 最后更新：2026-12-29 · 当前版本 **1.6.2**（已发布，tag `v1.6.2-1.20.1`）
 > 先看这 20 行；批次叙事在 [history.md](history.md)，设计与取舍在 [DESIGN.md](DESIGN.md)。
 
 ## 一句话
@@ -25,11 +25,12 @@ jar 版本、大小与 sha 见 [release-1.6.0.md](release-1.6.0.md)。CurseForge
 （含 `verifyTableMirror`，`assets/exnihilosatellitium/compress` 83 文件）+ 纹理 322/119/220 + core 1 known
 通过；**未开服实测**（配置 / dump / KJS / CT 入口与主线同一套源码）。
 
-**2026-12-29 未发布（下一版）：坩埚联动热源**（兑现评论区承诺）：新增根级 `mod` 门控热源
+**1.6.2 已发布（2026-12-29）**：兑现评论区承诺，坩埚新增根级 `mod` 门控热源
 `create:blaze_burner`（`smouldering` 0.2 / `fading` 0.25 / `kindled` 0.35 / `seething` 0.5）、
 `mekanism:fuelwood_heater`（`active=true` 0.3）、`mekanism:resistive_heater`（`active=true` 0.4）、
 `draconicevolution:awakened_draconium_block`（0.5）、`bamboomod:kagaribi`（篝火 0.25）；
-热源基线 9、联动全开 17。本线 build + 守卫通过；待实装模组验证。
+热源基线 9、联动全开 17。tag `v1.6.2-1.20.1` 与主线 `v1.6.2` 同步，jar 见
+[release-1.6.2.md](release-1.6.2.md)。本线 build + 守卫通过；主线 RCON 已验 Mekanism 加热器。
 
 **1.6.1 已发布（热修，2026-12-29）**：`HammerRecipes.ruleFor` 改为服务端表为空时
 回退 `clientRecipes`（与 `BarrelRecipes` 一致），修复专用服客户端上 `HarvestCheck` / `BreakSpeed`
@@ -482,6 +483,7 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 | 1.5.0 发布 | ✅ | `mod_version=1.5.0`；tag `v1.5.0-1.20.1` 与主线 `v1.5.0` 同步；jar 版本 / 大小 / sha 见 [release-1.5.0.md](release-1.5.0.md) |
 | 1.6.0 发布 | ✅ | `mod_version=1.6.0`；tag `v1.6.0-1.20.1` 与主线 `v1.6.0` 同步；jar 版本 / 大小 / sha 见 [release-1.6.0.md](release-1.6.0.md) |
 | 1.6.1 发布 | ✅ | `mod_version=1.6.1`；tag `v1.6.1-1.20.1` 与主线 `v1.6.1` 同步；jar 版本 / 大小 / sha 见 [release-1.6.1.md](release-1.6.1.md) |
+| 1.6.2 发布 | ✅ | `mod_version=1.6.2`；tag `v1.6.2-1.20.1` 与主线 `v1.6.2` 同步；jar 版本 / 大小 / sha 见 [release-1.6.2.md](release-1.6.2.md) |
 | `check-textures.py` | ✅ | 322 模型 / 119 blockstate / 220 纹理（2026-12-20 复跑）；七个子模型只引用 vanilla block 贴图 |
 | datagen 三批 | ✅ | `ModRecipes` 143 条；71 blockstate + 29 方块模型 + 157 物品模型；`written: 0` 幂等 |
 | 数据表加载 | ✅ | 全装 + ER + BambooMod：`[materials] 25`、`[sieve] 7 inputs / 173 drops`、`[hammer] 88`、`[barrel] 18`（缺 Thermal 16）、`[compost] 67`、`[crucible] 39/9` |
