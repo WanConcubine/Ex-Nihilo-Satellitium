@@ -1,0 +1,6 @@
+{
+  "mod": "mekanism",
+  "block": "mekanism:fuelwood_heater",
+  "properties": { "active": "true" },
+  "speed": 0.3
+}

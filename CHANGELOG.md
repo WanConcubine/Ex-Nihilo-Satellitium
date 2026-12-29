@@ -1,5 +1,29 @@
 # 更新记录
 
+## 1.7.0 — 未发布（2026-12-29；坩埚联动热源，双线）
+
+### 中文
+
+- **坩埚新增联动热源**（兑现玩家承诺，两条线同步，根级 `"mod"` 门控）：
+  - Create：`create:blaze_burner` 按 `blaze` 状态 `smouldering` 0.2 / `fading` 0.25 /
+    `kindled` 0.35 / `seething` 0.5；
+  - Mekanism：`mekanism:fuelwood_heater`（`active=true`）0.3、`mekanism:resistive_heater`
+    （`active=true`）0.4；
+  - 龙之进化：`draconicevolution:awakened_draconium_block` 0.5；
+  - BambooMod（1.20.1）：`bamboomod:kagaribi`（篝火）0.25。
+- 热源表基线 9 条，联动全开 17 条；未装对应模组时对应条目跳过。
+
+### English
+
+- **New compat crucible heat sources** (promised in the comments, both lines, root `"mod"` gated):
+  - Create: `create:blaze_burner` by `blaze` state — `smouldering` 0.2 / `fading` 0.25 /
+    `kindled` 0.35 / `seething` 0.5;
+  - Mekanism: `mekanism:fuelwood_heater` (`active=true`) 0.3 and `mekanism:resistive_heater`
+    (`active=true`) 0.4;
+  - Draconic Evolution: `draconicevolution:awakened_draconium_block` 0.5;
+  - BambooMod (1.20.1): `bamboomod:kagaribi` 0.25.
+- Heat table: 9 baseline entries, 17 with all supported mods; entries are skipped when the mod is absent.
+
 ## 1.6.1 — 2026-12-29（专用服客户端锤表回退，双线同步）
 
 > 两条线同版本（主线 1.21.1 + 1.20.1）；tag `v1.6.1` / `v1.6.1-1.20.1`。

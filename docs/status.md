@@ -25,6 +25,12 @@ jar 版本、大小与 sha 见 [release-1.6.0.md](release-1.6.0.md)。CurseForge
 （含 `verifyTableMirror`，`assets/exnihilosatellitium/compress` 83 文件）+ 纹理 322/119/220 + core 1 known
 通过；**未开服实测**（配置 / dump / KJS / CT 入口与主线同一套源码）。
 
+**2026-12-29 未发布（下一版）：坩埚联动热源**（兑现评论区承诺）：新增根级 `mod` 门控热源
+`create:blaze_burner`（`smouldering` 0.2 / `fading` 0.25 / `kindled` 0.35 / `seething` 0.5）、
+`mekanism:fuelwood_heater`（`active=true` 0.3）、`mekanism:resistive_heater`（`active=true` 0.4）、
+`draconicevolution:awakened_draconium_block`（0.5）、`bamboomod:kagaribi`（篝火 0.25）；
+热源基线 9、联动全开 17。本线 build + 守卫通过；待实装模组验证。
+
 **1.6.1 已发布（热修，2026-12-29）**：`HammerRecipes.ruleFor` 改为服务端表为空时
 回退 `clientRecipes`（与 `BarrelRecipes` 一致），修复专用服客户端上 `HarvestCheck` / `BreakSpeed`
 读不到锤表、所有锤子（含龙之进化 / 匠魂联动锤）敲石头等方块变慢或像挖不动的问题。
@@ -415,7 +421,7 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 
 ## 功能现状
 
-- 核心循环与主线一致：12 桶、7 输入筛表、6 基础锤 + 9 材质锤 + 3 Bamboo 宝石锤 + 3 DE 锤 + 1 匠魂锤（装匠魂时）/ 2 钩、39 熔点 + 9 热源、巫水/瓷桶/11 木坩埚/
+- 核心循环与主线一致：12 桶、7 输入筛表、6 基础锤 + 9 材质锤 + 3 Bamboo 宝石锤 + 3 DE 锤 + 1 匠魂锤（装匠魂时）/ 2 钩、39 熔点 + 9 基线热源（联动全开 17）、巫水/瓷桶/11 木坩埚/
   蚕/8 人偶（含 2 只热力条件人偶、村民人偶）、四台机器 + 压缩三件套 + 自动输出。
 - 村民/蜂蜜：村民人偶、脑白金、糖水/浓缩蜂蜜汁（source block + 桶）、养蜂、蜂箱配方。
 - 数据布局：`recipes/`、`loot_tables/`、`tags/blocks|items/`，标签命名空间 `forge:`；
@@ -489,7 +495,7 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 | Tinkers 钴 / 种子 / 熔炼 | ✅ | 钴 → `tconstruct:cobalt_ingot`；两个黏液草种子条件注册；95 条匠魂熔炼 + 2 条铸造（共 97）加载无报错（含 ER yellorium 10 + 叶绿素 3） |
 | M10 机器 | ✅ | 电动/内能 × 筛/锤、插件、漏斗、自动输出 RCON 全过；JEI 箭头点击已修 |
 | 桶 / 堆肥 / 固化 | ✅ | RCON：堆肥成土、满桶固化、牛奶史莱姆、比较器/雨水 |
-| 坩埚 / 巫水 / 瓷桶 | ✅ / ⚠️ | 39+9 表、篝火/熔炉速率、巫水发酵与转化、瓷桶 capability；2026-11-27 瓷桶满桶倒出 / 半桶不放已验；2026-12-29 补坩埚物品能力（并补回流体能力）与瓷桶舀取移除源方块，本线仅构建通过、未开服实测；主线 RCON 已验漏斗侧向投料 |
+| 坩埚 / 巫水 / 瓷桶 | ✅ / ⚠️ | 39+9 基线表（联动热源全开 17）、篝火/熔炉速率、巫水发酵与转化、瓷桶 capability；2026-11-27 瓷桶满桶倒出 / 半桶不放已验；2026-12-29 补坩埚物品能力（并补回流体能力）与瓷桶舀取移除源方块，本线仅构建通过、未开服实测；主线 RCON 已验漏斗侧向投料与 Mekanism 加热器 `active=true/false`（0.3 融化 / 关闭不融化）；Create / DE / Bamboo 热源仅数据与构建验证 |
 | 同类低级错误排查（2026-12-29） | ✅ / ⚠️ | 手动筛创造投料不再消耗；坩埚 / 手动筛客户端预测走客户端表 fallback（`hasMelt` / `hasDrops`）；木桶 `canUse` 补蘑菇煲；本线 `build --offline` + 纹理/core 守卫通过，未进游戏目视 |
 | 蚕 / 人偶 | ✅ | 侵染进度/扩散、8 种人偶（含热力 2 只、村民）生成与和平掉落 RCON 验过；2026-11-27：600 tick（30 秒）成熟、钩表蚕 0.05 |
 | 石头锤 / 孢子 / 机器掉落（2026-11-27） | ✅ / ⚠️ | 临时 FakePlayer：11 条石子规则 `x4-4`、自动锤石头出 4 圆石石子、圆石→砂砾 / 砂砾→沙子不变；草方块 / 泥土 → 菌丝、圆石 PASS；机器内容物：生存 / 创造都掉；创造模式锤子 / 钩子零掉落。**真实玩家右键与 JEI 未目视** |
