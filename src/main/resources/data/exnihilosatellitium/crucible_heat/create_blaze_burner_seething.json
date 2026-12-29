@@ -1,0 +1,6 @@
+{
+  "mod": "create",
+  "block": "create:blaze_burner",
+  "properties": { "blaze": "seething" },
+  "speed": 0.5
+}

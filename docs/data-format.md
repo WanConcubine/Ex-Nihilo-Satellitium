@@ -821,8 +821,15 @@ config/自动发现留给后续 schema 修订（见 [tech-debt.md](tech-debt.md)
 - `speed` 是 mB/tick（0 < speed ≤ 4）。
 - `properties` 可选；列出的每个状态属性都必须匹配（大小写不敏感），
   所以 `lit=true` 可以区分点燃/熄灭的熔炉、篝火。
-- 当前 9 条：火把 0.1、熔岩 0.2、火 0.3、燃烧的熔炉/高炉/烟熏炉 0.15、
+- 当前 9 条基线：火把 0.1、熔岩 0.2、火 0.3、燃烧的熔炉/高炉/烟熏炉 0.15、
   篝火 0.25、灵魂篝火 0.35、灵魂火 0.4。
+- 模组联动热源（根级 `"mod"` 门控，全部装入后热源共 17 条）：
+  - Create：`create:blaze_burner` 按 `blaze` 状态 `smouldering` 0.2 / `fading` 0.25 /
+    `kindled` 0.35 / `seething` 0.5；
+  - Mekanism：`mekanism:fuelwood_heater`（`active=true`）0.3、`mekanism:resistive_heater`
+    （`active=true`）0.4；
+  - 龙之进化：`draconicevolution:awakened_draconium_block` 0.5；
+  - BambooMod（1.20.1）：`bamboomod:kagaribi`（篝火）0.25。
 - 热源必须在坩埚**正下方**（`pos.below()`）。
 
 ### 配置

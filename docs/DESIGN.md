@@ -658,7 +658,10 @@ JEI 看不到，加一条转化要改 Java；`compost` 虽然数据驱动，但 
 3. **热源数据表** `data/<ns>/crucible_heat/*.json`：火把 0.1、熔岩 0.2、火 0.3、
    燃烧的熔炉/高炉/烟熏炉 0.15、**篝火 0.25、灵魂篝火 0.35、灵魂火 0.4**
    （后三者是本项目新增，1.7.10 原版没有）。支持 `properties` 精确匹配
-   （例如 `lit=true`，未点燃的篝火不算热源）。
+   （例如 `lit=true`，未点燃的篝火不算热源）。模组联动热源全部用根级 `mod` 门控：
+   Create `create:blaze_burner`（`blaze=smouldering/fading/kindled/seething` → 0.2/0.25/0.35/0.5）、
+   Mekanism 固体燃料/电阻型加热器（`active=true` → 0.3/0.4）、龙之进化觉醒龙块 0.5、
+   BambooMod `bamboomod:kagaribi`（篝火）0.25；全开共 17 条。
 4. **熔点表** `data/<ns>/crucible_melt/*.json`：圆石/石头/砂砾/花岗岩/闪长岩/安山岩
    （含磨制、深板岩、凝灰岩、方解石）250 mB 熔岩；下界岩 1000 mB；雪块 500 mB 水；
    冰 1000 mB 水；**沙子/红沙/尘土各 100 mB 熔岩**。`amount` 同时是熔料体积（1:1）。

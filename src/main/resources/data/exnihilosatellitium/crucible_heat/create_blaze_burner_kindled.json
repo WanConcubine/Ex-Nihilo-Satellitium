@@ -1,0 +1,6 @@
+{
+  "mod": "create",
+  "block": "create:blaze_burner",
+  "properties": { "blaze": "kindled" },
+  "speed": 0.35
+}
