@@ -41,6 +41,9 @@
   可从任意面把可熔方块送进坩埚；1.20.1 线同时补回之前缺失的流体能力（管道可向坩埚注液）。
 - **瓷桶舀取不再复制流体**：只有源流体能被舀起，且舀取会真正移除世界里的源方块（兼容含水方块
   与模组液体）。此前只改桶内容不移除方块，导致水舀不掉、熔岩可无限复制。
+- **瓷桶倒出对齐原版铁桶**：按 `canPlaceLiquid(当前流体)` 决定含水方块 / 容器格还是相邻格，放不下时
+  回退相邻格；补 `mayUseItemAt`、失败返回 `fail`、创造模式保留满桶。修复对树叶等方块右键倒不出
+  熔岩/其他流体的差异。
 - **末影蛋糕**：手持其他物品右键不再被直接吃掉 / 传送，改为正常放置物品（恢复空手才吃的约定）。
 - **手动筛**：创造模式投料不再消耗物品；服务端 ticker 不再注册到客户端。
 - **交互预测**：坩埚 / 手动筛按客户端表判断可熔 / 可筛物品，避免专用服客户端出现幽灵放置；
@@ -110,6 +113,10 @@
 - **Porcelain bucket pickup no longer duplicates fluids**: only source fluids can be scooped, and scooping
   really removes the source block from the world (waterlogged blocks and modded fluids included).
   Previously the bucket only changed its own contents, so water could not be removed and lava was infinite.
+- **Porcelain bucket pouring matches vanilla buckets**: uses `canPlaceLiquid(current fluid)` to choose the
+  clicked waterloggable/container block or the adjacent block, falls back to the adjacent block when placing
+  fails, checks `mayUseItemAt`, returns `fail` on failure, and keeps the full bucket in creative. Fixes lava /
+  other fluids being unpourable on leaves.
 - **End Cake**: right-clicking with another item no longer eats / teleports you; the item is placed normally
   (empty-hand-only eating restored).
 - **Manual sieve**: loading items in creative no longer consumes them; the server ticker is no longer

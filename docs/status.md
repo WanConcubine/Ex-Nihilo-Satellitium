@@ -21,7 +21,9 @@ worktree `../Ex-Nihilo-Satellitium-1.20.1`）；M1–M10、datagen、三路径 P
 **2026-12-29 玩家反馈修复（双线）**：坩埚补 `Capabilities.ItemHandler.BLOCK`（`CrucibleItemHandler`，
 槽 0 直接进入熔料队列，漏斗 / 管道任意面可投料；1.20.1 线同时补回此前缺失的
 `ForgeCapabilities.FLUID_HANDLER`）；瓷桶舀取改走 `BucketPickup.pickupBlock`，只认源流体并真正移除
-世界方块（修复水舀不掉、熔岩可无限复制）。主线 dev 服 RCON 验过侧向漏斗投圆石；瓷桶舀取/倾倒尚未
+世界方块（修复水舀不掉、熔岩可无限复制）。倒出按原版铁桶流程重写：用 `canPlaceLiquid(当前流体)`
+决定倒入点击格还是相邻格，放不下时回退相邻格（修复熔岩/已含水树叶右键无反应），并补 `mayUseItemAt`、
+创造模式不消耗满桶、失败返回 `fail`。主线 dev 服 RCON 验过侧向漏斗投圆石；瓷桶舀取/倾倒尚未
 进游戏目视。详见下方验证表与 [DESIGN §65](DESIGN.md)。
 
 同轮同类排查（双线）：末影蛋糕主线补回“仅空手才吃 / 传送”，手持物品改为正常放置（与 1.20.1 对齐）；
@@ -442,7 +444,7 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 | 矿物链 | ✅ | 4 碎块→矿块→熔炼 RCON 通过；14 金属 + 11 矿物按候选解析；`gems` 缺模组整条不注册（含 ER 三条） |
 | 蚕 / 侵染树叶 | ⚠️ | 进度/扩散 RCON 验过；2026-11-27 两线 RCON：`InfestTicks=600` 时 `Progress=1.0`（30 秒），钩表蚕 0.05（10 张）；右键、变白渲染、破坏掉线未目视 |
 | 瓷桶 / 木坩埚 / 人偶 | ⚠️ | 组件/熔化/生成 RCON 验过；2026-11-27 瓷桶满桶倒出 / 半桶不放已用 FakePlayer 验过；2026-12-29 瓷桶舀取改为走 `BucketPickup` 真正移除源方块（水 / 岩浆 / 巫水；**未进游戏目视**）；坩埚漏斗投料主线 RCON 已验、1.20.1 仅构建；11 变种外观未目视 |
-| 坩埚自动化 / 瓷桶舀取（2026-12-29） | ✅ / ⚠️ | 主线 dev 服 RCON：侧向漏斗（`facing=west`）装 1 圆石投入坩埚，1 秒后 `SolidVolume=229.5`、`FluidTotal=250`、`MeltFluid=minecraft:lava`、`PendingStack=minecraft:cobblestone`，漏斗清空（已清理测试方块与 forceload）；两线 `./gradlew build --offline`、主线纹理/core/data/branch-sync 守卫、1.20.1 纹理/core 守卫通过；**瓷桶舀水 / 熔岩、1.20.1 开服实测未验** |
+| 坩埚自动化 / 瓷桶舀取（2026-12-29） | ✅ / ⚠️ | 主线 dev 服 RCON：侧向漏斗（`facing=west`）装 1 圆石投入坩埚，1 秒后 `SolidVolume=229.5`、`FluidTotal=250`、`MeltFluid=minecraft:lava`、`PendingStack=minecraft:cobblestone`，漏斗清空（已清理测试方块与 forceload）；瓷桶倒出改按原版铁桶 `canPlaceLiquid` + 相邻格回退；两线 `./gradlew build --offline`、主线纹理/core/data/branch-sync 守卫、1.20.1 纹理/core 守卫通过；**瓷桶舀水 / 熔岩、1.20.1 开服实测未验** |
 | 同类低级错误排查（2026-12-29） | ✅ / ⚠️ | 修复末影蛋糕空手契约、手动筛创造投料消耗、主线筛 ticker 客户端保护、坩埚/筛客户端预测（`hasMelt` / `hasDrops` 按客户端表）、1.20.1 木桶蘑菇煲预测；两线 `build --offline` + 纹理/core/data/branch-sync 守卫通过。**本批交互未进游戏目视** |
 | M10 机器 | ✅ | 电动/内能 × 筛/锤、插件、管道、自动输出（下推/关闭/换面/20 tick 重试）RCON 全过 |
 | 内能燃料容器（熔岩桶） | ✅ | 2026-11-25 玩家反馈 + RCON：旧代码 1 个熔岩桶退 2 个空桶（1.20.1 实测）。修后空桶留在燃料槽（自动输出关）/ 被推进箱子（自动输出开），8 煤炭烧 1 剩 7 不被弹出，空瓷桶同样推出，两线 `build` 与守卫通过 |

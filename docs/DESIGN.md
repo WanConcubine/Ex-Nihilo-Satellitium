@@ -2308,7 +2308,9 @@ JEI 目视、1.20.1 开服实测。
   `ITEM_HANDLER` 与之前缺失的 `FLUID_HANDLER`。
 - **瓷桶舀取**：只接受 `state.isSource()` 的流体，并要求方块实现 `BucketPickup`；调用
   `pickupBlock` 真正移除源方块（兼容水logged 方块与模组液体），成功后才写入桶内容并触发
-  `GameEvent.FLUID_PICKUP`；流动液体不再被当成满桶舀起。满桶倒出仍走 `FluidUtil.tryPlaceFluid`。
+  `GameEvent.FLUID_PICKUP`；流动液体不再被当成满桶舀起。满桶倒出对齐原版 `BucketItem`：
+  `canPlaceLiquid(当前流体)` 为真才把点击格当目标，否则目标为相邻格；目标失败再回退相邻格；
+  补 `mayUseItemAt`、失败返回 `fail`、创造保留满桶（修复熔岩倒在树叶上放不出来）。
 
 **验证**：主线 dev 服 RCON 侧向漏斗投圆石 → 坩埚 `SolidVolume=229.5` / `FluidTotal=250` /
 `MeltFluid=minecraft:lava` / `PendingStack=minecraft:cobblestone`，漏斗清空；两线 `build --offline`
