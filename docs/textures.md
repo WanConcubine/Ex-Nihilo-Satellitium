@@ -74,6 +74,14 @@ assets/exnihilosatellitium/textures/
   锤子机器仍是 16×16 cube_all。
 - 机器仪表是三张独立贴图：`energy_fill.png`（8×42）、`progress_fill.png`（27×6，箭头形）、
   `flame.png`（14×14）；都生成在 256×256 画布左上角，screen 按比例裁剪 src。
+- **压缩机（2026-12-30 重绘）**：14 张 32×32 贴图 + 3 个模型 JSON，全部由
+  `python3 art/blocks/compressor/generate.py` 生成（Python + Pillow，唯一来源，改外观就改脚本重跑）：
+  `machine_frame_side_compressor_{fuel,electric,solar}`（底座色带）、`machine_compressor_bed`
+  （底座顶面 + 模具凹槽）、`machine_compressor_gauge`（压力表，显式 `uv` 整面映射）、
+  `machine_compressor_tank_{side,end,top}`（卧罐明暗 / 端盖 / 顶脊）、`machine_compressor_strap`
+  （箍带 + 排气管 + 轮毂侧面）、`machine_compressor_pump_{fuel,electric,solar}`（鳍片 + 底部色带）、
+  `machine_compressor_wheel`（皮带轮辐条面）、`machine_compressor_wheel_rim`（橡胶踏面）。
+  预览：[compressor-model.png](images/compressor-model.png)。
 - **巫水流体不再自绘**：直接复用原版 `minecraft:block/water_still` / `water_flow`
   （灰度图），运行时乘 `IClientFluidTypeExtensions#getTintColor` 的紫色
   `0xFF6B44A8`。这样流动/动画全部跟原版水一致，只是颜色不同。

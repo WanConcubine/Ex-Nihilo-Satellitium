@@ -2257,8 +2257,9 @@ T 形锤上不是像镐就是像砖头，是这次返工的主因。
 - **配方表**：`data/<ns>/compress/*.json`，默认 83 条（材料破碎/粉碎/粉末 → 三档矿块，
   5 种石子 → 方块），宝石条目 `mod` 门控。**暂未**进 `TableId` / snapshot / KubeJS / CT；JEI 已读取客户端表（59 条 / 箭头跳转）。
   （2026-12-27 已补齐，见 §64。）
-- **美术**：复用机器压机几何 + 3 张新侧面（按 tier 换色带）和一张压盘顶面；
-  `art/blocks/compressor/generate.py` 生成。GUI 用**原生槽位**（`inventory.png`）+ 复用 M10 的箭头 /
+- **美术**：2026-12-30 重绘为「卧式储气罐 + 泵头 + 皮带轮」模型（见 §66）；
+  初版是复用机器压机几何 + 3 张新侧面（按 tier 换色带）和一张压盘顶面，已替换。
+  `art/blocks/compressor/generate.py` 生成（贴图 + 3 个模型 JSON）。GUI 用**原生槽位**（`inventory.png`）+ 复用 M10 的箭头 /
 能量 / 燃料贴图（10×44 gauge + 图标，带深色底框）+ 新太阳图标；箭头在两组 5×5 缓存中间，没有整张 GUI 贴图。
 
 **验证**（RCON + 临时手动 tick，验完已删）：内能 8 破碎 → 2 矿砾，1 煤烧 2 次共 10 burn；
@@ -2329,3 +2330,40 @@ JEI 目视、1.20.1 开服实测。
   `meltable || container`、筛子 `wouldHandle`），并给 `CrucibleRecipes.hasMelt` /
   `SieveRegistry.hasDrops` 增加 `clientView` 读取客户端表，避免专用服客户端预判失败导致幽灵放置；
   1.20.1 `BarrelBlockEntity.canUse` 补齐蘑菇煲分支。
+
+## 66. 压缩机模型重绘：卧式储气罐 + 皮带轮（2026-12-30，双线）
+
+**为什么**：§63 的压缩机直接复用了锤机压机几何（四柱 + 顶板 + 铁砧 + 轴），
+只换了侧面色带和一张压盘顶面，三台压缩机没有自己的辨识度、也和筛 / 锤看起来像同一台机器。
+按美术候选流程出 3 套方向（A 压头 + 压力表 / B 卧式储气罐 / C 柜式压缩机），
+所有者选 **B**，并要求罐体再大一点、加一个皮带轮。
+
+**做法**：
+
+- **重写生成器** `art/blocks/compressor/generate.py`：同时产出 14 张贴图（32×32，`machine_*`
+  前缀，`check-textures.py` 放行）与 3 个手写模型 JSON；旧的 `machine_compressor_top.png` 删除。
+  `art/blocks/compressor/generate.py` 是唯一来源，改外观要改脚本重跑，不要手改 PNG/JSON。
+- **几何（18 个 element，占据 1..15 × 0..14 × 1..15）**：
+  - 底座沿用 1..15 × 0..3 的色带底座，顶面改为带凹槽模具口的 `machine_compressor_bed`；
+  - **卧式储气罐** 1..13.5 × 3..10 × 1.5..14.5（比候选一版 12×6×10 更大），
+    侧面 `tank_side`（圆柱明暗渐变）、顶面 `tank_top`（高光中脊）、两端 `tank_end`（圆盖铆钉）；
+  - 两条箍带（x 3.1..3.9 / 10.1..10.9，y 2.6..10.4，z 1.1..14.9）包住罐体；
+  - **泵头** 5..11 × 10..13 × 5..11（散热鳍片 + 底部色带），顶面整面贴压力表 `gauge`
+    （显式 `uv [0,0,16,16]`，红指针）；
+  - 排气短管 3..5 × 10..13 × 3..5 + 法兰 2.7..5.3 × 13..14；
+  - **皮带轮**在罐体东端（x 13.5..14.8）：10×10 单位的像素圆（`wheel_cells` 半径 5 的格点掩码
+    → `wheel_rows` 合并成 10 行箱体，行间无重叠、不共面），面贴图 `wheel`（辐条 + 轮毂 + 胎圈），
+    踏面 `wheel_rim`（橡胶带纹），轮毂轴头 13.5..15 × 7..9 × 7..9 凸出轮面 0.2；
+  - 共面处理：罐体不画 `down`（底座顶面已在 y=3）、泵头 / 排气短管不画 `down`（罐顶 y=10）、
+    排气短管不画 `up`（法兰盖住）、皮带轮最底行不画 `down`（落底座顶面）、
+    罐体以下的行不画 `west`（贴罐端面），避免相邻方块表面 z-fighting。
+- **三档区分**：底座色带（内能橙 / 电动绿 / 光能黄）与泵头底部色带同步换色，
+  罐体 / 皮带轮 / 压力表三档共用；模型 JSON 仅 `side` 与 `pump` 贴图不同。
+- **未改代码**：碰撞箱 `CompressorBlock.SHAPE`（1..15 × 0..14 × 1..15）与新模型边界一致，
+  blockstate / 物品模型 / 掉落 / JEI / Jade 均不需要改。
+- **预览**：[compressor-model.png](images/compressor-model.png)（电动 3/4 视图 + 三档小图）。
+
+**验证**：两线 `./gradlew build --offline` 通过；主线 `check-textures.py`（314 models / 119 blockstates /
+207 textures）、`check-core-imports.py`、`check-data-paths.py`、`check-branch-sync.py`（34 known）通过；
+1.20.1 分支 `check-textures.py`（322 / 119 / 230）、`check-core-imports.py`（1 known）通过。
+贴图 / 模型由离线渲染器（与 `BlockElement.uvsByFace` 默认 UV 规则一致）核对；**未进游戏目视**。
