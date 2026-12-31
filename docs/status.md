@@ -506,6 +506,7 @@ Mek / Thermal / Create / IE / Tinkers / TiT / AE2 / Extreme Reactors / 龙之进
 | 村民 / 蜂蜜 | ✅ / ⚠️ | 两个新物品 `/summon` 正常、配方由 datagen 生成；data merge 验证 30 秒换液、蜜蜂生成（`PersistenceRequired`）；流体有 source block + 桶，桶内改四面盒渲染；脑白金已改为 `EntityInteract`（免 Shift）；真实右键 / 玻璃瓶抽取 / JEI 未测 |
 | 压缩机三件套（2026-11-28） | ✅ / ⚠️ | RCON：内能 4 破碎 → 1 矿砾（1 煤 1 次 5 burn）、电动 500→450 FE、光能露天工作；第 9 页输入可工作；拆容量 411→219（旧布局）；自动输出进下方箱子；`[compress] 47`。**GUI / JEI / 真实右键未目视** |
 | 压缩机模型重绘（2026-12-30） | ✅ / ⚠️ | 与主线同步：卧罐 + 泵头 + 皮带轮模型 / 14 张贴图由 `art/blocks/compressor/generate.py` 生成；`build --offline`、`check-textures`（322/119/230）、core（1 known）通过；**未进游戏目视** |
+| 压缩机工作动画（2026-12-30） | ✅ / ⚠️ | 与主线同步：皮带轮圆盘交给 `CompressorRenderer`（BER）按工作周期旋转；物品模型保留静态圆盘（`HAND_MODELS` +3，删 generated 物品模型）；`build --offline`、`check-textures`（322/119/230）、core（1 known）通过；**未进游戏目视** |
 | 客户端画面 | ✅ / ⚠️ | 1.4.0 机器 GUI 压暗已由作者实机确认；其余新物品/流体、热力人偶、TiT/AE2 物品、自动输出抽屉、JEI 页仍未目视 |
 | 合成 / 右键手感 | ⚠️ | 全部配方 JSON 已加载，但没有玩家逐项实测 |
 

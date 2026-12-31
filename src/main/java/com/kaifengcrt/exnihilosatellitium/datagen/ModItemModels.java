@@ -42,7 +42,8 @@ import java.util.Set;
 public final class ModItemModels extends ItemModelProvider {
 
     /** Hand-built item geometry/icons: these keep their JSON files. */
-    private static final Set<String> HAND_MODELS = Set.of("electric_hammer", "fuel_hammer", "end_cake");
+    private static final Set<String> HAND_MODELS = Set.of("electric_hammer", "fuel_hammer",
+            "end_cake", "fuel_compressor", "electric_compressor", "solar_compressor");
 
     /**
      * Flat items whose models are hand-written because the item is conditional.
