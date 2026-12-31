@@ -2366,7 +2366,7 @@ JEI 目视、1.20.1 开服实测。
 **验证**：两线 `./gradlew build --offline` 通过；主线 `check-textures.py`（314 models / 119 blockstates /
 207 textures）、`check-core-imports.py`、`check-data-paths.py`、`check-branch-sync.py`（34 known）通过；
 1.20.1 分支 `check-textures.py`（322 / 119 / 230）、`check-core-imports.py`（1 known）通过。
-贴图 / 模型由离线渲染器（与 `BlockElement.uvsByFace` 默认 UV 规则一致）核对；**未进游戏目视**。
+贴图 / 模型由离线渲染器（与 `BlockElement.uvsByFace` 默认 UV 规则一致）核对；2026-12-31 所有者 dev client 实机验收通过。
 同轮加了工作动画，见 §67。
 
 ## 67. 压缩机工作动画：皮带轮旋转 BER（2026-12-30，双线）
@@ -2390,5 +2390,7 @@ JEI 目视、1.20.1 开服实测。
 
 **验证**：两线 `./gradlew build --offline`、主线 `check-textures`（314/119/207）/ core / data /
 branch-sync、1.20.1 `check-textures`（322/119/230）/ core（1 known）通过；离线渲染核对了物品模型
-（静态圆盘）与方块模型（留 hub）的拆分。**BER 旋转未进游戏目视**；`runData` 本机因 `run/mods`
-带科技模组无法运行（既有环境限制，与本次无关）。
+（静态圆盘）与方块模型（留 hub）的拆分；2026-12-31 所有者 dev client 实机验收通过。
+实机踩掉两坑：① 缺 `config.jade.plugin_exnihilosatellitium.compressor` 翻译导致客户端启动清资源包（1.6.0 遗漏，已补）；
+② `MultiBufferSource` 切换 RenderType 会结束上一个共享 `BufferBuilder`，face/rim 两个 consumer 交错写会崩
+`Not building!`，改成先整段画盘面再整段画踏面。`runData` 本机因 `run/mods` 带科技模组无法运行（既有环境限制，与本次无关）。
