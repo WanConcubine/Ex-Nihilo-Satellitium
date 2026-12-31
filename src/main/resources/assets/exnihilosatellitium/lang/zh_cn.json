@@ -117,6 +117,7 @@
   "block.exnihilosatellitium.zinc_ore_gravel": "锌矿沙砾",
   "block.exnihilosatellitium.zinc_ore_sand": "锌矿沙子",
   "config.jade.plugin_exnihilosatellitium.barrel": "木桶信息",
+  "config.jade.plugin_exnihilosatellitium.compressor": "压缩机信息",
   "config.jade.plugin_exnihilosatellitium.crucible": "坩埚信息",
   "config.jade.plugin_exnihilosatellitium.infested_leaves": "侵染树叶信息",
   "config.jade.plugin_exnihilosatellitium.sieve": "筛子信息",
