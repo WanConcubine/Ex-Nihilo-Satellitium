@@ -118,7 +118,8 @@ KJS / CT）、压缩机复制 M10 机器逻辑、每 tick `setChanged()` / 菜�
   方块模型 2026-12-30 重绘为「卧式储气罐 + 泵头 + 皮带轮」（§66）：底座色带 + 13.5×7×13 卧罐 + 双箍带 +
   鳍片泵头（顶面压力表）+ 排气短管法兰 + 东端 10×10 像素圆皮带轮（辐条 / 轮毂 / 橡胶踏面），
   三档靠底座与泵头底部的色带区分；`art/blocks/compressor/generate.py` 同时生成 14 张贴图与 3 个模型 JSON，
-  `machine_compressor_top.png` 已删。
+  `machine_compressor_top.png` 已删。2026-12-30 同轮加了工作动画：圆盘交给 BER `CompressorRenderer` 旋转
+  （`BlockEntityRenderer`，工作周期一圈，停工静止），方块模型只留 hub，物品模型保留静态圆盘。
 - **验证**（RCON + 临时手动 tick 命令，验完已删）：内能 8 破碎 → 2 矿砾、1 煤耗 5 burn（2 次共 10）；
   电动 500 FE 起 1 次后 450（50 FE/次，20/8×20）；光能露天 4 破碎 → 1 矿砾、盖住后不工作；
   5 页（4 扩容）/ 9 页（8 扩容）的输入页可工作；拆扩容量时高页物品并回当前页（旧 6×4 槽 411 → 219；新 5×5 对应 428 → 228）；
@@ -461,6 +462,7 @@ Thermal 时生效（本地目前只有 1.20.1 版），主线没装就按基线�
 | 石头锤 / 瓷桶 / 孢子 / 机器内容物（2026-11-27） | ✅ / ⚠️ | 两线 RCON + 临时 FakePlayer：石头 / 平滑石头 / 三种石头（含磨制）/ 深板岩三种 → `x4-4` 对应石子，自动锤石头出 4 圆石石子，圆石→砂砾、砂砾→沙子不变；瓷桶 1000 mB 右键石头把熔岩放成源方块并清空，500 mB 不放，对准石桶不放（留给容器交互）；古代孢子右键草方块 / 泥土 → 菌丝，圆石 PASS；机器内容物：生存 / 创造都掉（创造原来是跳过的）；创造模式用锤子 / 钩子敲方块不掉落（与空手一致）。**JEI 新条目、真实玩家右键未目视** |
 | 压缩机三件套（2026-11-27） | ✅ / ⚠️ | RCON：内能 8 破碎 → 2 矿砾（1 煤 2 次共 10 burn）、电动 500→450 FE（50 FE/次）、光能露天工作 / 盖住不工作；输入页 1..9（容量）可工作；拆容量后高页物品并回（旧槽 411→219（新 5×5 对应 428→228））；自动输出推进下方箱子；本机 Mek+ER 下 `[compress] 59`（全开 83）。1.20.1 同样实测：内能 4 破碎 → 1 矿砾、电动 500→450 FE、光能露天、第 9 页、拆容量 411→219（旧布局）、自动输出。**GUI 已目视（1.21.1，scale 3，5×5 / 228 高 / 中间箭头 + 10×44 gauge / 控件在输入下方 / 空格虚影）；真实右键开 GUI；自动输出抽屉；JEI 分类与箭头跳转；Jade 状态/数量/燃烧/光照** |
 | 压缩机模型重绘（2026-12-30） | ✅ / ⚠️ | 模型 + 贴图由 `art/blocks/compressor/generate.py` 生成（14 张贴图 + 3 个模型 JSON）；两线 `build --offline`、主线 `check-textures`（314/119/207）/ core / data / branch-sync（34 known）、1.20.1 `check-textures`（322/119/230）/ core（1 known）通过；离线渲染核对 [images/compressor-model.png](images/compressor-model.png)。**未进游戏目视** |
+| 压缩机工作动画（2026-12-30） | ✅ / ⚠️ | 皮带轮圆盘移出方块模型，由 `client/CompressorRenderer` 按工作周期旋转（`phase*360°`，速度升级更快，停工回 0°）；物品模型保留静态圆盘（手写几何，`HAND_MODELS` +3，删除 3 个 generated 物品模型）；两线 `build --offline` + 纹理/core/data/branch-sync 通过；离线渲染核对了模型拆分。**BER 旋转未进游戏目视** |
 | 压缩表进 TableId（#82/#87，2026-12-27） | ✅ / ⚠️ | 两线 `./gradlew build --offline`（含 `verifyTableMirror`）通过，`build/resources/main/assets/exnihilosatellitium/compress` 镜像 83 文件；主线 `check-textures` 314/119/197、`check-core-imports` 0 leak、`check-data-paths` 301/78/76、`check-wiki` 78 JSON / `check-wiki-json` 74 段、`check-branch-sync` 34 known 全过；1.20.1 线 build + 纹理 322/119/220 + core 1 known。主线 dev 服（`run/mods`：Mek+ER+AE2+KJS+CT+JEI）RCON：`/exnihilo tables` 含 `compress 58`；`/exnihilo dump compress` 58 行、`dump all` 有 `# compress 60 lines`；数据包 `patch: true` 把 `iron_broken` 改到 `minecraft:iron_ingot`、`remove: true` 删掉 `andesite_pebble`；KJS `CompressEvents.add('minecraft:cobblestone','minecraft:stone')` 与 CT `mods.exnihilosatellitium.Compress.add("minecraft:sand","minecraft:glass")` 各一行出现在 dump；`/exnihilo customize compress replace/add/remove` 生效（60→60 / 60→61 / 61→60），`clear command` 后回到 60 行；`/reload` 后 `[compress] loaded 60 recipes (0 tag files, 2 patches, 2 overlay)`；对已有输入 `add` 打 `[customize] compress add ignored for ...`；`[snapshot] selftest OK: 239 file(s), 33492 chars, codec ok, 448 line(s) identical (schema 1)`（含 compress）。fixture 测完已恢复。**未验**：专用服客户端 JEI 压缩分类（需进客户端）、1.20.1 开服实测、JEI 页条目数 |
 | 材质锤（主线） | ⚠️ | 9 把金属锤：`build` + 纹理 / 数据 / 核心守卫通过（当前数字见上方守卫行）；RCON `summon item` 9/9 注册且名字正确；**未进游戏**验合成、耐久、JEI |
 | DE 锤（主线） | ✅ | `wyvern_hammer` / `draconic_hammer` / `chaotic_hammer`：真装 DE 3.1.4.633 后三把注册；模块 GUI / 能量模块可用；手锤与自动锤均 256/次扣电、空电停机；作者实机确认。聚合实际合成 / AOE / JEI 未目视 |

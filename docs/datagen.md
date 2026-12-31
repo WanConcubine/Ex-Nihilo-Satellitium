@@ -134,7 +134,8 @@ datagen 里 `ItemStack` 必须指向**已注册**的 `Item`，而这些模组不
 
 - `models/block/`：`barrel_base`、`crucible_base`、`ore_{gravel,sand,dust}_block`、
   `sieve_frame`、`sieve_mesh_{wood,silk,iron}`、四台机器（`electric_*` / `fuel_*`）。
-- `models/item/`：`electric_hammer`、`fuel_hammer`。
+- `models/item/`：`electric_hammer`、`fuel_hammer`、`fuel_compressor`、`electric_compressor`、
+  `solar_compressor`（图标要有静态锤头 / 静态皮带轮圆盘，属手绘几何）。
 - `textures/**` 全部仍由 Python/art 流程出图，datagen 不碰 PNG。
 
 ### 4.3 实现要点

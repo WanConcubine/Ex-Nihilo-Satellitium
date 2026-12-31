@@ -45,6 +45,7 @@ public final class ClientEvents {
         event.registerBlockEntityRenderer(ModBlockEntities.INFESTED_LEAVES.get(), InfestedLeavesRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ELECTRIC_MACHINE.get(), MachineRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FUEL_MACHINE.get(), MachineRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COMPRESSOR.get(), CompressorRenderer::new);
     }
 
     /** M10: machine GUIs. */

@@ -81,7 +81,7 @@ assets/exnihilosatellitium/textures/
   `machine_compressor_tank_{side,end,top}`（卧罐明暗 / 端盖 / 顶脊）、`machine_compressor_strap`
   （箍带 + 排气管 + 轮毂侧面）、`machine_compressor_pump_{fuel,electric,solar}`（鳍片 + 底部色带）、
   `machine_compressor_wheel`（皮带轮辐条面）、`machine_compressor_wheel_rim`（橡胶踏面）。
-  预览：[compressor-model.png](images/compressor-model.png)。
+  预览：[compressor-model.png](images/compressor-model.png)。皮带轮圆盘不由方块模型渲染，改由 `client/CompressorRenderer` 旋转绘制（物品模型保留静态圆盘，贴图不变）。
 - **巫水流体不再自绘**：直接复用原版 `minecraft:block/water_still` / `water_flow`
   （灰度图），运行时乘 `IClientFluidTypeExtensions#getTintColor` 的紫色
   `0xFF6B44A8`。这样流动/动画全部跟原版水一致，只是颜色不同。

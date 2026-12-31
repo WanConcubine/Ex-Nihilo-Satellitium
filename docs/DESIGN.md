@@ -2367,3 +2367,28 @@ JEI 目视、1.20.1 开服实测。
 207 textures）、`check-core-imports.py`、`check-data-paths.py`、`check-branch-sync.py`（34 known）通过；
 1.20.1 分支 `check-textures.py`（322 / 119 / 230）、`check-core-imports.py`（1 known）通过。
 贴图 / 模型由离线渲染器（与 `BlockElement.uvsByFace` 默认 UV 规则一致）核对；**未进游戏目视**。
+同轮加了工作动画，见 §67。
+
+## 67. 压缩机工作动画：皮带轮旋转 BER（2026-12-30，双线）
+
+**为什么**：锤机有锤头起落、筛机有输入抖动，压缩机只有 `animateTick` 粒子，工作时不"动"。
+
+**做法**：
+
+- **把皮带轮圆盘移出方块模型**，交给 `client/CompressorRenderer`（`BlockEntityRenderer<CompressorBlockEntity>`）：
+  按工作周期 `phase * 360°` 绕轮毂中心（y=8, z=8 px → 0.5, 0.5）旋转；`phase` 与锤机同款
+  `((gameTime % ticks) + partialTick) / ticks`，速度升级（ticks 变短）会转得更快；停工时角度 0，
+  与物品模型一致。`animating = isActive() || 输入页有物品`（与 `MachineRenderer` 同回退）。
+- **方块模型只留 hub 轴头**；物品模型（`models/item/{fuel,electric,solar}_compressor.json`）
+  保留静态圆盘手写几何（与锤机头同一先例），`ModItemModels.HAND_MODELS` 加这三项，删除
+  `src/generated` 里原来 parent 指向方块模型的物品模型。
+- **几何与 UV**：圆盘仍是 10 行像素圆箱体（`wheel_rows()` 同步写进 BER 的 `ROWS` 常量）；
+  东面 `u=(16-z)/16, v=(16-y)/16`、西面 `u=z/16, v=(16-y)/16`、踏面整张贴图，均按
+  `BlockElement.uvsByFace` 默认 UV 复刻；西面内缩 0.02 px（13.52）避免与罐端面（13.5）共面。
+- `art/blocks/compressor/generate.py`：`build_model(tier, with_wheel)` 生成两份输出
+  （方块模型不带圆盘，物品模型带静态圆盘）。
+
+**验证**：两线 `./gradlew build --offline`、主线 `check-textures`（314/119/207）/ core / data /
+branch-sync、1.20.1 `check-textures`（322/119/230）/ core（1 known）通过；离线渲染核对了物品模型
+（静态圆盘）与方块模型（留 hub）的拆分。**BER 旋转未进游戏目视**；`runData` 本机因 `run/mods`
+带科技模组无法运行（既有环境限制，与本次无关）。

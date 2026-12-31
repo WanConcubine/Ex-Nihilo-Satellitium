@@ -16,7 +16,13 @@ Writes into ``src/main/resources/assets/exnihilosatellitium``:
     machine_compressor_wheel_rim.png    belt rim (rubber) for the tread faces
   models/block/
     fuel_compressor.json, electric_compressor.json, solar_compressor.json
-    (same geometry, only the side + pump textures differ per tier)
+    (same geometry, only the side + pump textures differ per tier; the pulley
+    disc is NOT here - it is drawn by client/CompressorRenderer so it can spin
+    while the machine works, only the hub stays in the block model)
+  models/item/
+    fuel_compressor.json, electric_compressor.json, solar_compressor.json
+    (hand-written full geometry with the static pulley disc, so the item icon
+    is complete; skipped by datagen via ModItemModels.HAND_MODELS)
 
 The old press-frame geometry (recoloured hammer machine + press top) is replaced
 by the tank + pump + pulley design. The pulley sits on the tank's east end:
@@ -36,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / "src/main/resources/assets/exnihilosatellitium"
 TEX = ASSETS / "textures/block"
 MODELS = ASSETS / "models/block"
+ITEM_MODELS = ASSETS / "models/item"
 
 EDGE = (44, 49, 54)
 DARK = (70, 77, 83)
@@ -305,7 +312,7 @@ def side4(name):
     return {d: name for d in ("north", "south", "west", "east")}
 
 
-def build_model(tier: str) -> dict:
+def build_model(tier: str, with_wheel: bool = True) -> dict:
     side = f"exnihilosatellitium:block/machine_frame_side_compressor_{tier}"
     tex = {
         "particle": side,
@@ -343,17 +350,20 @@ def build_model(tier: str) -> dict:
             "west": {"texture": "#strap"}, "east": {"texture": "#strap"}}},
         box([2.7, 13, 2.7], [5.3, 14, 5.3], all6("#strap")),
     ]
-    # belt pulley on the east tank end
-    for y0, y1, z0, z1 in wheel_rows():
-        faces = {"east": "#wheel",
-                 "north": rim(), "south": rim(), "up": rim(), "down": rim()}
-        if y0 <= 3:
-            # lowest row sits on the plinth top: skip its down face
-            del faces["down"]
-        if y0 >= 10:
-            # rows above the tank top expose their west side
-            faces["west"] = "#wheel"
-        elements.append(box([13.5, y0, z0], [14.8, y1, z1], faces))
+    # belt pulley disc on the east tank end: static copy only in the item model;
+    # the block model leaves it to CompressorRenderer so it can spin.
+    # (the hub below stays in the block model as the fixed axle cap)
+    if with_wheel:
+        for y0, y1, z0, z1 in wheel_rows():
+            faces = {"east": "#wheel",
+                     "north": rim(), "south": rim(), "up": rim(), "down": rim()}
+            if y0 <= 3:
+                # lowest row sits on the plinth top: skip its down face
+                del faces["down"]
+            if y0 >= 10:
+                # rows above the tank top expose their west side
+                faces["west"] = "#wheel"
+            elements.append(box([13.5, y0, z0], [14.8, y1, z1], faces))
     # hub / axle stub; west face omitted (against the tank end)
     elements.append({
         "from": [13.5, 7, 7], "to": [15, 9, 9], "faces": {
@@ -372,9 +382,12 @@ def main() -> None:
     for tier in TIERS:
         side_elevation(tier).save(TEX / f"machine_frame_side_compressor_{tier}.png")
         pump_tex(tier).save(TEX / f"machine_compressor_pump_{tier}.png")
-        model = build_model(tier)
         (MODELS / f"{tier}_compressor.json").write_text(
-            json.dumps(model, indent=2) + "\n", encoding="utf-8")
+            json.dumps(build_model(tier, with_wheel=False), indent=2) + "\n",
+            encoding="utf-8")
+        (ITEM_MODELS / f"{tier}_compressor.json").write_text(
+            json.dumps(build_model(tier, with_wheel=True), indent=2) + "\n",
+            encoding="utf-8")
     die_bed().save(TEX / "machine_compressor_bed.png")
     gauge_face().save(TEX / "machine_compressor_gauge.png")
     tank_side().save(TEX / "machine_compressor_tank_side.png")
