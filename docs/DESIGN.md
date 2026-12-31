@@ -889,6 +889,10 @@ JEI 工具页 / 左键手感未单独验。
   贴图 14 张 / 模型 3 个由 `art/blocks/compressor/generate.py` 生成；碰撞箱未改。
 - **工作动画（2026-12-30，与主线同步）**：皮带轮圆盘从方块模型移出，由 `client/CompressorRenderer` 按工作周期旋转
   （`phase*360°`，停工静止）；方块模型只留 hub，物品模型保留静态圆盘（手写几何，`HAND_MODELS` +3）。
+- **实机验收（2026-12-31）**：模型 / 贴图与主线逐字节相同，主线 dev client 验收通过；本线未单独开客户端。
+  同轮同步两坑修复：缺 `config.jade.plugin_exnihilosatellitium.compressor` 翻译导致客户端启动清资源包；
+  `MultiBufferSource` 切换 RenderType 会结束上一个共享 `BufferBuilder`，face/rim 两个 consumer 交错写会崩
+  `Not building!`，改为先整段画盘面再整段画踏面。
 
 ## 玩家反馈修复：坩埚自动化与瓷桶舀取（2026-12-29，与主线同步）
 
