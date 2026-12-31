@@ -61,10 +61,16 @@ public final class CompressorRenderer implements BlockEntityRenderer<CompressorB
         pose.translate(0.0F, 0.5F, 0.5F);
         pose.mulPose(Axis.XP.rotationDegrees(angle));
         pose.translate(0.0F, -0.5F, -0.5F);
+        // One render type at a time: switching RenderType ends the previous
+        // shared BufferBuilder, so never interleave the two consumers.
         final VertexConsumer face = buffer.getBuffer(RenderType.entityCutout(WHEEL_TEXTURE));
+        for (final int[] row : ROWS) {
+            this.renderFaces(pose, face, row[0], row[1], row[2], row[3],
+                    packedLight, packedOverlay);
+        }
         final VertexConsumer rim = buffer.getBuffer(RenderType.entityCutout(RIM_TEXTURE));
         for (final int[] row : ROWS) {
-            this.renderRow(pose, face, rim, row[0], row[1], row[2], row[3],
+            this.renderRims(pose, rim, row[0], row[1], row[2], row[3],
                     packedLight, packedOverlay);
         }
         pose.popPose();
@@ -80,12 +86,12 @@ public final class CompressorRenderer implements BlockEntityRenderer<CompressorB
     }
 
     /**
-     * One disc row box; UVs replicate the baked model's default UVs so the
-     * resting pose matches the item model pixel for pixel.
+     * Disc row east/west faces; UVs replicate the baked model's default UVs so
+     * the resting pose matches the item model pixel for pixel.
      */
-    private void renderRow(final PoseStack pose, final VertexConsumer face, final VertexConsumer rim,
-                           final int y0, final int y1, final int z0, final int z1,
-                           final int light, final int overlay) {
+    private void renderFaces(final PoseStack pose, final VertexConsumer face,
+                             final int y0, final int y1, final int z0, final int z1,
+                             final int light, final int overlay) {
         final Matrix4f matrix = pose.last().pose();
         final float fy0 = y0 / 16.0F;
         final float fy1 = y1 / 16.0F;
@@ -103,8 +109,17 @@ public final class CompressorRenderer implements BlockEntityRenderer<CompressorB
                 X0, fy1, fz0, z0 / 16.0F, (16 - y1) / 16.0F,
                 X0, fy0, fz0, z0 / 16.0F, (16 - y0) / 16.0F,
                 X0, fy0, fz1, z1 / 16.0F, (16 - y0) / 16.0F);
-        // rim faces: the model stretches uv [0,0,16,16] over the whole face, so
-        // the FaceInfo vertex order maps to (0,0) (0,1) (1,1) (1,0)
+    }
+
+    /** Disc row tread faces; the model stretches uv [0,0,16,16] over each face. */
+    private void renderRims(final PoseStack pose, final VertexConsumer rim,
+                            final int y0, final int y1, final int z0, final int z1,
+                            final int light, final int overlay) {
+        final Matrix4f matrix = pose.last().pose();
+        final float fy0 = y0 / 16.0F;
+        final float fy1 = y1 / 16.0F;
+        final float fz0 = z0 / 16.0F;
+        final float fz1 = z1 / 16.0F;
         this.quad(rim, matrix, light, overlay, 0, -1, 0,
                 X0, fy0, fz1, 0, 0, X0, fy0, fz0, 0, 1,
                 X1, fy0, fz0, 1, 1, X1, fy0, fz1, 1, 0);
